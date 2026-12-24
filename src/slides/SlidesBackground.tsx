@@ -1,11 +1,12 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { BookOpenCheck, Cpu, Globe2, MapPin } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { StepReveal } from '../components/MathBlocks';
 
-/* ── SLIDE 07: SEPARADOR 02 · ANTECEDENTES ── */
-export const Slide07BackgroundDivider: React.FC<SlideProps> = ({ step }) => {
+/* ── SLIDE 07: SEPARADOR 02 · ANTECEDENTES (ENTRADA AUTOMÁTICA ESCALONADA) ── */
+export const Slide07BackgroundDivider: React.FC<SlideProps> = () => {
   const timeline = [
     { year: '1929', place: 'EE. UU.', title: 'Lester S. Hill', detail: 'Publica el primer cifrado matricial poligráfico en The American Mathematical Monthly' },
     { year: '2001', place: 'UMass, EE. UU.', title: 'M. Eisenberg', detail: 'Proyecto computacional de álgebra lineal y cifrado de Hill con Mathematica' },
@@ -31,7 +32,12 @@ export const Slide07BackgroundDivider: React.FC<SlideProps> = ({ step }) => {
 
       <div className="mt-10 grid grid-cols-4 gap-5">
         {timeline.map((item, idx) => (
-          <StepReveal key={item.year} visible={step >= 1 || idx <= 1} dimmedWhenHidden delay={idx * 0.04}>
+          <motion.div
+            key={item.year}
+            initial={{ opacity: 0, transform: 'translateY(10px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: 0.3, delay: 0.1 + idx * 0.12, ease: [0.23, 1, 0.32, 1] }}
+          >
             <div
               className={`rounded-2xl p-5 border h-full ${
                 idx === 3
@@ -52,7 +58,7 @@ export const Slide07BackgroundDivider: React.FC<SlideProps> = ({ step }) => {
               <p className="font-display text-[19px] font-bold text-[#0F172A]">{item.title}</p>
               <p className="mt-2 text-[15.5px] text-[#475569] leading-snug">{item.detail}</p>
             </div>
-          </StepReveal>
+          </motion.div>
         ))}
       </div>
     </div>

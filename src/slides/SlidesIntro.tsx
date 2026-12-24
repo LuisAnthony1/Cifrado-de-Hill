@@ -20,10 +20,19 @@ import { SlideProps } from '../types/presentation';
 import { SlideLayout, SectionDivider } from '../components/SlidePrimitives';
 import { FormulaBanner, MatrixGrid, StepReveal, VectorColumn } from '../components/MathBlocks';
 import { ALFABETO, DEFAULT_KEY_K } from '../lib/hillMath';
+import { useAutoCycle } from '../hooks/useAutoCycle';
 
-/* ── SLIDE 01: CARÁTULA FORMAL UNSAAC (CON LOGOS OFICIALES Y SIN MENSAJES GUÍA) ── */
-export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
-  const activePhase = step % 3;
+const COVER_PHASES = [
+  { row: 0, pIdx: 0, cIdx: 0, mode: 'enc' as const, equation: 'Fila 1 · 2(18) + 3(4) + 1(3) = 51 ≡ 24 → X' },
+  { row: 1, pIdx: 1, cIdx: 1, mode: 'enc' as const, equation: 'Fila 2 · 1(18) + 1(4) + 2(3) = 28 ≡ 1 → B' },
+  { row: 2, pIdx: 2, cIdx: 2, mode: 'enc' as const, equation: 'Fila 3 · 3(18) + 2(4) + 1(3) = 65 ≡ 11 → L' },
+  { row: null, pIdx: null, cIdx: null, mode: 'dec' as const, equation: 'Reversible en ℤ₂₇ · K⁻¹ · «XBL» ≡ «RED» ✓' },
+];
+
+/* ── SLIDE 01: CARÁTULA FORMAL UNSAAC (ANIMACIÓN EN BUCLE AUTOMÁTICO TIPO GIF) ── */
+export const Slide01Cover: React.FC<SlideProps> = ({ goToSlide }) => {
+  const { index: phaseIdx } = useAutoCycle(COVER_PHASES.length, 1350, 0);
+  const phase = COVER_PHASES[phaseIdx];
 
   return (
     <div className="w-full h-full grid grid-cols-12 gap-8 px-13 pt-10 pb-8 items-center select-none">
@@ -114,7 +123,7 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
               </p>
             </div>
             <p className="text-[13px] font-semibold text-[#64748B] pt-2 border-t border-[#EDF2F8]">
-              30 de octubre de 2026
+              Diciembre del 2026
             </p>
           </div>
         </div>
@@ -132,14 +141,14 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
             </span>
           </div>
 
-          {/* Animated equation diagram */}
-          <div className="flex items-center justify-center gap-3 py-3">
+          {/* Animated equation diagram cycling automatically in a GIF-like loop */}
+          <div className="flex items-center justify-center gap-3 py-2.5">
             <MatrixGrid
               values={DEFAULT_KEY_K}
               label="K (Clave)"
               tone="cobalt"
               size="xs"
-              highlightRow={activePhase === 1 ? 0 : activePhase === 2 ? 2 : null}
+              highlightRow={phase.row}
             />
             <span className="tabular-math text-lg font-bold text-[#64748B]">·</span>
             <VectorColumn
@@ -148,7 +157,7 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
               label="P (PIN)"
               tone="emerald"
               size="xs"
-              highlightIndex={activePhase === 1 ? 0 : null}
+              highlightIndex={phase.pIdx}
             />
             <span className="tabular-math text-lg font-bold text-[#64748B]">≡</span>
             <VectorColumn
@@ -157,15 +166,40 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
               label="C (Cifrado)"
               tone="amber"
               size="xs"
-              highlightIndex={activePhase === 2 ? 2 : null}
+              highlightIndex={phase.cIdx}
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <FormulaBanner tone="cobalt" className="text-[13.5px] px-3 py-2.5 whitespace-nowrap">
+          {/* Live animated equation ticker */}
+          <div className="mt-2 rounded-xl bg-[#F8FAFC] border border-[#DCE3EE] px-3 py-1.5 text-center overflow-hidden">
+            <motion.p
+              key={phaseIdx}
+              initial={{ opacity: 0, transform: 'translateY(5px)' }}
+              animate={{ opacity: 1, transform: 'translateY(0px)' }}
+              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+              className={`tabular-math text-[12.5px] font-bold whitespace-nowrap ${
+                phase.mode === 'dec' ? 'text-[#5B21B6]' : 'text-[#0F172A]'
+              }`}
+            >
+              {phase.equation}
+            </motion.p>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <FormulaBanner
+              tone="cobalt"
+              className={`text-[13.5px] px-3 py-2.5 whitespace-nowrap transition-shadow duration-300 ${
+                phase.mode === 'enc' ? 'ring-2 ring-[#1D4ED8]/25 shadow-xs' : 'opacity-75'
+              }`}
+            >
               C ≡ K · P (mod 27)
             </FormulaBanner>
-            <FormulaBanner tone="violet" className="text-[13.5px] px-3 py-2.5 whitespace-nowrap">
+            <FormulaBanner
+              tone="violet"
+              className={`text-[13.5px] px-3 py-2.5 whitespace-nowrap transition-shadow duration-300 ${
+                phase.mode === 'dec' ? 'ring-2 ring-[#5B21B6]/30 shadow-xs' : 'opacity-75'
+              }`}
+            >
               P ≡ K⁻¹ · C (mod 27)
             </FormulaBanner>
           </div>

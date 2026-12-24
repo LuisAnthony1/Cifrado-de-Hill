@@ -1,16 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { AccentTone, toneClasses } from './MathBlocks';
+import { useStaticMode } from '../hooks/useAutoCycle';
 
 /**
  * Standard content slide container locked to the 1280x720 fixed stage.
  * - Larger +2px typography scale for effortless classroom projection legibility.
  * - Ergonomic bottomControls dock so touchscreen presenters reach buttons easily at the bottom.
+ * - Top-right slide counter removed (already shown at bottom-right); on desktop the section pill
+ *   renders persistently in DeckShell so unchanged section badges never refresh on slide transitions.
  */
 export const SlideLayout: React.FC<{
   title: string;
   subtitle?: string;
-  slideNumber: number;
+  slideNumber?: number;
   sectionLabel: string;
   rightBadge?: React.ReactNode;
   bottomControls?: React.ReactNode;
@@ -18,12 +21,13 @@ export const SlideLayout: React.FC<{
 }> = ({
   title,
   subtitle,
-  slideNumber,
   sectionLabel,
   rightBadge,
   bottomControls,
   children,
 }) => {
+  const isStaticMode = useStaticMode();
+
   return (
     <div className="w-full h-full flex flex-col px-11 pt-9 pb-7 select-none">
       {/* Top editorial header row (static badges only; interactive controls live at the bottom) */}
@@ -40,13 +44,19 @@ export const SlideLayout: React.FC<{
         </div>
         <div className="flex items-center gap-3 shrink-0 pt-1">
           {rightBadge}
-          <div className="flex items-center gap-2 rounded-full bg-white border border-[#DCE3EE] px-4 py-1.5 text-[13px] font-semibold text-[#475569] shadow-xs">
-            <span>{sectionLabel}</span>
-            <span className="text-[#CBD5E1]">|</span>
-            <span className="tabular-math text-[#1D4ED8] font-bold">
-              {String(slideNumber).padStart(2, '0')} / 35
-            </span>
-          </div>
+          {isStaticMode ? (
+            <div className="flex items-center rounded-full bg-white border border-[#DCE3EE] px-4 py-1.5 text-[13px] font-semibold text-[#475569] shadow-xs">
+              <span>{sectionLabel}</span>
+            </div>
+          ) : (
+            /* Width-matched invisible spacer reserving exact room for DeckShell's stationary section pill */
+            <div
+              aria-hidden="true"
+              className="flex items-center rounded-full border border-transparent px-4 py-1.5 text-[13px] font-semibold invisible select-none pointer-events-none"
+            >
+              <span>{sectionLabel}</span>
+            </div>
+          )}
         </div>
       </header>
 
@@ -78,7 +88,7 @@ export const SectionDivider: React.FC<{
   imageSrc?: string;
   imageAlt?: string;
   highlights?: string[];
-  step: number;
+  step?: number;
 }> = ({
   indexNumber,
   title,
@@ -88,7 +98,6 @@ export const SectionDivider: React.FC<{
   imageSrc,
   imageAlt,
   highlights = [],
-  step,
 }) => {
   const palette = toneClasses(tone);
 
@@ -129,13 +138,9 @@ export const SectionDivider: React.FC<{
 
         {formula && (
           <motion.div
-            initial={false}
-            animate={{
-              opacity: step >= 1 || highlights.length === 0 ? 1 : 0.35,
-              transform:
-                step >= 1 || highlights.length === 0 ? 'translateY(0px)' : 'translateY(6px)',
-            }}
-            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            initial={{ opacity: 0, transform: 'translateY(8px)' }}
+            animate={{ opacity: 1, transform: 'translateY(0px)' }}
+            transition={{ duration: 0.34, delay: 0.14, ease: [0.23, 1, 0.32, 1] }}
             className={`mt-7 inline-flex self-start text-[21px] font-semibold px-6 py-3.5 rounded-2xl border ${
               /[≡·()ᵀ]/.test(formula) ? 'tabular-math text-[24px] font-bold' : ''
             } ${palette.bg} ${palette.border} ${palette.text}`}
@@ -149,12 +154,9 @@ export const SectionDivider: React.FC<{
             {highlights.map((item, idx) => (
               <motion.span
                 key={item}
-                initial={false}
-                animate={{
-                  opacity: step >= 1 || idx === 0 ? 1 : 0.3,
-                  transform: step >= 1 || idx === 0 ? 'scale(1)' : 'scale(0.97)',
-                }}
-                transition={{ duration: 0.25, delay: idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
+                initial={{ opacity: 0, transform: 'translateY(6px) scale(0.97)' }}
+                animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
+                transition={{ duration: 0.28, delay: 0.22 + idx * 0.08, ease: [0.23, 1, 0.32, 1] }}
                 className="rounded-xl bg-white border border-[#DCE3EE] px-4 py-2 text-[15px] font-semibold text-[#334155] shadow-xs"
               >
                 {item}

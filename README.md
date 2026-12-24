@@ -15,7 +15,7 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 | **Escuela Profesional** | Ingeniería Informática y de Sistemas |
 | **Asignatura** | Álgebra Lineal Computacional |
 | **Docente** | Elizabeth Carpio Joyas |
-| **Ciclo Académico** | 2026-II (30 de octubre de 2026 — Cusco, Perú) |
+| **Ciclo Académico** | 2026-II (Diciembre del 2026 — Cusco, Perú) |
 | **Integrantes** | Luis Anthony Mamani Mescco · Pier Apolo Ninantay Gonzales · Sadhu Jeffrey Gonza Zapata · Fabrissio J. Chaman |
 
 ---
@@ -23,10 +23,11 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 ## Características Principales
 
 - **35 Diapositivas Fijas sin Scroll (`100vw × 100dvh`):** Cada pantalla se adapta con precisión a escritorio, proyector 16:9 y móvil en horizontal sin desplazamiento vertical ni horizontal.
-- **Modo Presentación en Escritorio (Botón Play en esquina inferior izquierda):** Un botón discreto solo icono **Play** en la esquina inferior izquierda activa pantalla completa (`Fullscreen API`) y desaparece durante la proyección (`Esc` sale limpiamente).
-- **Lectura Vertical Fluida en Móvil:** En pantallas móviles (`< 768px`) la web se adapta automáticamente a un recorrido vertical natural sin botón Play y con las 35 láminas ya completadas y separadas por líneas sutiles, sin peleas con rotación ni pantalla completa.
+- **Modo Presentación en Escritorio (Cápsula «Empezar» en esquina inferior izquierda):** Una cápsula compacta **▶ Empezar** en la esquina inferior izquierda activa pantalla completa (`Fullscreen API`) y desaparece durante la proyección (`Esc` sale limpiamente).
+- **Navegación Segura por Cuartos Laterales (1/4 · 2/4 · 1/4):** Solo los clics en el **cuarto izquierdo** (anterior) y el **cuarto derecho** (siguiente) navegan la presentación; los **2/4 centrales** ignoran clics para evitar cambios accidentales al señalar o interactuar (también disponible vía flechas inferiores y teclado).
+- **Lectura Vertical Fluida en Móvil:** En pantallas móviles (`< 768px`) la web se adapta automáticamente a un recorrido vertical natural sin botón Empezar y con las 35 láminas ya completadas y separadas por líneas sutiles.
 - **Accesos Directos desde la Portada:** Enlaces integrados al **Informe completo (PDF)**, a los **4 scripts Python reales** dentro de este repositorio y al **Repositorio GitHub**.
-- **Coreografía Paso a Paso por Diapositiva:** Hacer clic en la pantalla o presionar `→` / `Espacio` revela animadamente cada paso matemático o línea de código dentro de la diapositiva antes de avanzar a la siguiente lámina.
+- **Animaciones Automáticas + Revelado Pedagógico:** Las demostraciones puramente visuales (Portada, multiplicaciones en bucle, mapa $\mathbb{Z}_{27}$, transposición $\text{Cof}(K) \leftrightarrow \text{Adj}(K)$, verificación $K \cdot K^{-1}$ y recorrido de código) corren en bucle automático tipo GIF (con pausa manual al tocar controles), mientras el clic se reserva para revelar información nueva — nunca cambia de diapositiva sin interacción.
 - **Animaciones Matemáticas Reales en $\mathbb{Z}_{27}$:**
   - Reloj interactivo de aritmética modular ($\mathbb{Z}_{12}$).
   - Mapa interactivo de los 27 elementos de $\mathbb{Z}_{27}$ (18 unidades invertibles vs. 9 múltiplos de 3 prohibidos).

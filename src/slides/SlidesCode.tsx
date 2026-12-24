@@ -16,6 +16,7 @@ import {
   RunnerMode,
   runPythonSimulation,
 } from '../data/pythonCode';
+import { useAutoCycle } from '../hooks/useAutoCycle';
 
 /* Animated highlighter-sweep VS Code / IDLE colored Python viewer with live example callouts */
 const AnimatedCodeStage: React.FC<{
@@ -270,49 +271,70 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
   );
 };
 
-/* ── SLIDE 31: CÓDIGO PYTHON REAL COLOREADO ESTILO VS CODE (1/2) · HILL.PY ── */
-export const Slide31CodeWalkthrough1: React.FC<SlideProps> = ({ step, setStep }) => (
-  <SlideLayout
-    title="Código Python Animado (1/2): Núcleo Algebraico en Hill.py"
-    subtitle="Recorrido con colores estilo VS Code / IDLE y ejemplos de salida reales para explicar cada función."
-    slideNumber={31}
-    sectionLabel="Código Python"
-    bottomControls={
-      <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
-        {HILL_CORE_ANNOTATIONS.map((a, idx) => (
-          <button
-            key={a.badge}
-            type="button"
-            onClick={() => setStep(idx)}
-            className={`pressable text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
-              Math.min(step, HILL_CORE_ANNOTATIONS.length - 1) === idx
-                ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
-            }`}
-          >
-            {idx + 1}. {a.badge}
-          </button>
-        ))}
-      </div>
-    }
-  >
-    <AnimatedCodeStage
-      filename="Hill.py — Núcleo Algebraico (Sarrus, Cofactores e Inversa)"
-      code={HILL_CORE_CODE}
-      annotations={HILL_CORE_ANNOTATIONS}
-      activeStep={step}
-      onSelectStep={setStep}
-    />
-  </SlideLayout>
-);
+/* ── SLIDE 31: CÓDIGO PYTHON REAL COLOREADO ESTILO VS CODE (1/2) · HILL.PY EN BUCLE AUTOMÁTICO ── */
+export const Slide31CodeWalkthrough1: React.FC<SlideProps> = () => {
+  const { index: activeIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(
+    HILL_CORE_ANNOTATIONS.length,
+    3000,
+    0,
+  );
+
+  return (
+    <SlideLayout
+      title="Código Python Animado (1/2): Núcleo Algebraico en Hill.py"
+      subtitle="Recorrido automático función por función con colores estilo VS Code / IDLE; toca cualquier bloque para fijarlo."
+      slideNumber={31}
+      sectionLabel="Código Python"
+      bottomControls={
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+          {HILL_CORE_ANNOTATIONS.map((a, idx) => (
+            <button
+              key={a.badge}
+              type="button"
+              onClick={() => selectManual(idx)}
+              className={`pressable text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
+                activeIdx === idx
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
+              }`}
+            >
+              {idx + 1}. {a.badge}
+            </button>
+          ))}
+          {!isAuto && (
+            <button
+              type="button"
+              onClick={resumeAuto}
+              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+            >
+              <Play className="w-3 h-3 fill-current" /> Auto
+            </button>
+          )}
+        </div>
+      }
+    >
+      <AnimatedCodeStage
+        filename="Hill.py — Núcleo Algebraico (Sarrus, Cofactores e Inversa)"
+        code={HILL_CORE_CODE}
+        annotations={HILL_CORE_ANNOTATIONS}
+        activeStep={activeIdx}
+        onSelectStep={selectManual}
+      />
+    </SlideLayout>
+  );
+};
 
 /* ── SLIDE 32: CÓDIGO PYTHON (2/2) + COMPILADOR / EJECUTOR EN VIVO EN LA WEB ── */
-export const Slide32CodeWalkthrough2: React.FC<SlideProps> = ({ step, setStep }) => {
+export const Slide32CodeWalkthrough2: React.FC<SlideProps> = () => {
+  const { index: activeAnnIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(
+    HILL_BLOCKS_ANNOTATIONS.length,
+    3200,
+    0,
+  );
   const [runnerMode, setRunnerMode] = useState<RunnerMode>('min');
   const [liveInput, setLiveInput] = useState('RED');
   const [runNonce, setRunNonce] = useState(0);
 
-  const activeAnnIdx = Math.min(step, HILL_BLOCKS_ANNOTATIONS.length - 1);
   const activeAnn = HILL_BLOCKS_ANNOTATIONS[activeAnnIdx];
   const [startLine, endLine] = activeAnn.lines;
   const pal = toneClasses(activeAnn.accent);
@@ -387,12 +409,12 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = ({ step, setStep })
               <span className="code-literal text-[12.5px] font-bold text-[#0F172A]">
                 Hill.py — Vectorización, Relleno y Bloques
               </span>
-              <div data-interactive="true" className="flex gap-1">
+              <div data-interactive="true" className="flex items-center gap-1">
                 {HILL_BLOCKS_ANNOTATIONS.map((a, idx) => (
                   <button
                     key={a.badge}
                     type="button"
-                    onClick={() => setStep(idx)}
+                    onClick={() => selectManual(idx)}
                     className={`pressable text-[10.5px] font-bold px-2 py-0.5 rounded-full cursor-pointer ${
                       idx === activeAnnIdx
                         ? 'bg-[#1D4ED8] text-white'
@@ -402,6 +424,16 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = ({ step, setStep })
                     {idx + 1}
                   </button>
                 ))}
+                {!isAuto && (
+                  <button
+                    type="button"
+                    onClick={resumeAuto}
+                    title="Reanudar recorrido automático"
+                    className="pressable inline-flex items-center gap-0.5 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+                  >
+                    <Play className="w-2.5 h-2.5 fill-current" />
+                  </button>
+                )}
               </div>
             </div>
 

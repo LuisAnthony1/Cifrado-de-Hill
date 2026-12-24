@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { SlideDefinition } from '../types/presentation';
+import { StaticModeContext } from '../hooks/useAutoCycle';
 
 const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 720;
@@ -268,6 +269,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
 
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (showOverview) return;
+    if (window.getSelection()?.toString()) return;
     const target = e.target as HTMLElement | null;
     if (
       target?.closest(
@@ -278,9 +280,11 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     }
     const rect = e.currentTarget.getBoundingClientRect();
     const clickRatio = (e.clientX - rect.left) / rect.width;
-    if (clickRatio < 0.12) {
+    // Screen split into 4 quarters: only outer 1/4 left (prev) & outer 1/4 right (next) navigate;
+    // middle 2/4 (25%–75%) intentionally ignores clicks so presenters can click freely without accidental advances.
+    if (clickRatio < 0.25) {
       retreat();
-    } else {
+    } else if (clickRatio > 0.75) {
       advance();
     }
   };
@@ -326,27 +330,29 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
   /* ── MOBILE MODE (<768px): Natural continuous vertical scrolling, NO Play button, NO entrance animations, all slides completed ── */
   if (isMobileView) {
     return (
-      <MotionConfig reducedMotion="always">
-        <div className="mobile-deck">
-          {slides.map((slideDef) => {
-            const SlideComponent = slideDef.component;
-            return (
-              <section
-                key={slideDef.id}
-                id={`mobile-slide-${slideDef.number}`}
-                className="mobile-slide-section"
-              >
-                <SlideComponent
-                  step={slideDef.maxStep}
-                  maxStep={slideDef.maxStep}
-                  goToSlide={(idx) => goToSlide(idx, slides[idx]?.maxStep ?? 0)}
-                  setStep={() => {}}
-                />
-              </section>
-            );
-          })}
-        </div>
-      </MotionConfig>
+      <StaticModeContext.Provider value={true}>
+        <MotionConfig reducedMotion="always">
+          <div className="mobile-deck">
+            {slides.map((slideDef) => {
+              const SlideComponent = slideDef.component;
+              return (
+                <section
+                  key={slideDef.id}
+                  id={`mobile-slide-${slideDef.number}`}
+                  className="mobile-slide-section"
+                >
+                  <SlideComponent
+                    step={slideDef.maxStep}
+                    maxStep={slideDef.maxStep}
+                    goToSlide={(idx) => goToSlide(idx, slides[idx]?.maxStep ?? 0)}
+                    setStep={() => {}}
+                  />
+                </section>
+              );
+            })}
+          </div>
+        </MotionConfig>
+      </StaticModeContext.Provider>
     );
   }
 
@@ -363,17 +369,18 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         laserEnabled ? 'cursor-none' : 'cursor-default'
       }`}
     >
-      {/* Minimal icon-only PLAY trigger at the BOTTOM-LEFT corner (disappears in fullscreen; ESC exits cleanly) */}
+      {/* Single capsule "Empezar" fullscreen trigger at BOTTOM-LEFT corner (disappears in fullscreen; ESC exits cleanly) */}
       {!isPresenting && !isFullscreen && (
         <div data-interactive="true" className="fixed bottom-3 left-3.5 z-40">
           <button
             type="button"
             onClick={() => void togglePresentation()}
-            title="Iniciar presentación en pantalla completa (F)"
-            aria-label="Iniciar presentación en pantalla completa"
-            className="pressable w-9 h-9 rounded-full flex items-center justify-center shadow-md border bg-[#1D4ED8] border-[#1E40AF] text-white hover:bg-[#1E40AF] transition-colors cursor-pointer"
+            title="Empezar presentación en pantalla completa (F)"
+            aria-label="Empezar presentación en pantalla completa"
+            className="pressable h-9 pl-3 pr-4 rounded-full inline-flex items-center gap-2 shadow-md border bg-[#1D4ED8] border-[#1E40AF] text-white hover:bg-[#1E40AF] transition-colors cursor-pointer"
           >
-            <Play className="w-4 h-4 translate-x-[1px] fill-current" strokeWidth={2} />
+            <Play className="w-3.5 h-3.5 fill-current shrink-0" strokeWidth={2} />
+            <span className="text-[13px] font-bold tracking-[-0.01em] leading-none">Empezar</span>
           </button>
         </div>
       )}
@@ -447,24 +454,44 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         }}
         className="relative shrink-0 overflow-hidden"
       >
+        {/* Persistent section pill (no top slide counter; never refreshes when consecutive slides share the same section) */}
+        {!currentSlide.isDivider && currentSlide.section !== 'portada' && (
+          <div className="absolute top-10 right-11 z-20 pointer-events-none">
+            <div className="flex items-center rounded-full bg-white border border-[#DCE3EE] px-4 py-1.5 text-[13px] font-semibold text-[#475569] shadow-xs overflow-hidden">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={currentSlide.sectionLabel}
+                  initial={{ opacity: 0, transform: 'translateY(4px)' }}
+                  animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                  exit={{ opacity: 0, transform: 'translateY(-4px)' }}
+                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                  className="inline-block whitespace-nowrap"
+                >
+                  {currentSlide.sectionLabel}
+                </motion.span>
+              </AnimatePresence>
+            </div>
+          </div>
+        )}
+
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div
             key={currentSlide.id}
             custom={direction}
             initial={{
               opacity: 0,
-              transform: direction === 1 ? 'translateX(28px) scale(0.99)' : 'translateX(-28px) scale(0.99)',
+              transform: direction === 1 ? 'translateX(18px)' : 'translateX(-18px)',
             }}
             animate={{
               opacity: 1,
-              transform: 'translateX(0px) scale(1)',
+              transform: 'translateX(0px)',
             }}
             exit={{
               opacity: 0,
-              transform: direction === 1 ? 'translateX(-22px) scale(0.99)' : 'translateX(22px) scale(0.99)',
+              transform: direction === 1 ? 'translateX(-14px)' : 'translateX(14px)',
             }}
             transition={{
-              duration: 0.24,
+              duration: 0.2,
               ease: [0.23, 1, 0.32, 1],
             }}
             className="w-full h-full"

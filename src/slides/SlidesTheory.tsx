@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { CheckCircle2, Play, RotateCcw, XCircle } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { FormulaBanner, MatrixGrid, StepReveal, VectorColumn } from '../components/MathBlocks';
 import { FlyingDotProductBar } from '../components/MathMotion';
 import { ALFABETO, DEFAULT_KEY_K, extendedGcd, gcd } from '../lib/hillMath';
+import { useAutoCycle } from '../hooks/useAutoCycle';
 
-/* ── SLIDE 10: ESPACIOS VECTORIALES Y MULTIPLICACIÓN MATRICIAL ANIMADA ── */
-export const Slide10VectorSpaces: React.FC<SlideProps> = ({ step }) => {
-  const [demoRow, setDemoRow] = useState(0);
+/* ── SLIDE 10: ESPACIOS VECTORIALES Y MULTIPLICACIÓN MATRICIAL EN BUCLE AUTOMÁTICO ── */
+export const Slide10VectorSpaces: React.FC<SlideProps> = () => {
+  const { index: demoRow, isAuto, selectManual, resumeAuto } = useAutoCycle(3, 2200, 0);
   const internalAxioms = [
     '1. u + v ∈ V (Cerradura)',
     '2. u + v = v + u (Conmutativa)',
@@ -33,12 +34,12 @@ export const Slide10VectorSpaces: React.FC<SlideProps> = ({ step }) => {
       sectionLabel="Marco Matemático"
       bottomControls={
         <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
-          <span className="text-[13px] font-bold text-[#475569]">Animar producto (3×3)·(3×1):</span>
+          <span className="text-[13px] font-bold text-[#475569]">Producto (3×3)·(3×1):</span>
           {[0, 1, 2].map((r) => (
             <button
               key={r}
               type="button"
-              onClick={() => setDemoRow(r)}
+              onClick={() => selectManual(r)}
               className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
                 demoRow === r
                   ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
@@ -48,6 +49,15 @@ export const Slide10VectorSpaces: React.FC<SlideProps> = ({ step }) => {
               Fila {r + 1}
             </button>
           ))}
+          {!isAuto && (
+            <button
+              type="button"
+              onClick={resumeAuto}
+              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+            >
+              <Play className="w-3 h-3 fill-current" /> Auto
+            </button>
+          )}
         </div>
       }
     >
@@ -122,17 +132,15 @@ export const Slide10VectorSpaces: React.FC<SlideProps> = ({ step }) => {
           </div>
         </div>
 
-        {/* Moving numbers choreography demonstrating how row x column multiplies */}
-        <StepReveal visible={step >= 1} dimmedWhenHidden>
-          <FlyingDotProductBar
-            animKey={`s10-${demoRow}-${step}`}
-            rowLabel={`Movimiento Fila ${demoRow + 1} × P`}
-            rowValues={DEFAULT_KEY_K[demoRow]}
-            colValues={[18, 4, 3]}
-            colLetters={['R', 'E', 'D']}
-            resultLetter={['X', 'B', 'L'][demoRow]}
-          />
-        </StepReveal>
+        {/* Moving numbers choreography looping smoothly across rows 1 -> 2 -> 3 */}
+        <FlyingDotProductBar
+          animKey={`s10-${demoRow}`}
+          rowLabel={`Movimiento Fila ${demoRow + 1} × P`}
+          rowValues={DEFAULT_KEY_K[demoRow]}
+          colValues={[18, 4, 3]}
+          colLetters={['R', 'E', 'D']}
+          resultLetter={['X', 'B', 'L'][demoRow]}
+        />
       </div>
     </SlideLayout>
   );
@@ -408,9 +416,16 @@ export const Slide12Congruence: React.FC<SlideProps> = ({ step }) => {
   );
 };
 
-/* ── SLIDE 13: EL ANILLO Z27 Y EL ALFABETO ESPAÑOL (CONTROLES ABAJO) ── */
+/* ── SLIDE 13: EL ANILLO Z27 Y EL ALFABETO ESPAÑOL (BUCLE AUTOMÁTICO + CONTROLES ABAJO) ── */
+const RING_PRESETS = ['RED', 'XBL', 'SOL', 'Ñ'] as const;
+
 export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
-  const [preset, setPreset] = useState<'RED' | 'XBL' | 'SOL' | 'Ñ'>('RED');
+  const { index: presetIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(
+    RING_PRESETS.length,
+    2400,
+    0,
+  );
+  const preset = RING_PRESETS[presetIdx];
   const highlighted = new Set([...preset]);
 
   return (
@@ -422,11 +437,11 @@ export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
       bottomControls={
         <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
           <span className="text-[13px] font-bold text-[#475569]">Resaltar bloque:</span>
-          {(['RED', 'XBL', 'SOL', 'Ñ'] as const).map((word) => (
+          {RING_PRESETS.map((word, idx) => (
             <button
               key={word}
               type="button"
-              onClick={() => setPreset(word)}
+              onClick={() => selectManual(idx)}
               className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
                 preset === word
                   ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
@@ -436,6 +451,15 @@ export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
               {word === 'Ñ' ? 'Solo Ñ' : `"${word}"`}
             </button>
           ))}
+          {!isAuto && (
+            <button
+              type="button"
+              onClick={resumeAuto}
+              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+            >
+              <Play className="w-3 h-3 fill-current" /> Auto
+            </button>
+          )}
         </div>
       }
     >
@@ -560,9 +584,13 @@ export const Slide14ModInverse: React.FC<SlideProps> = ({ step }) => (
   </SlideLayout>
 );
 
-/* ── SLIDE 15: ¿POR QUÉ Z27 ES ANILLO Y NO CUERPO? (+ ILUSTRACIÓN Z27 IA) ── */
+/* ── SLIDE 15: ¿POR QUÉ Z27 ES ANILLO Y NO CUERPO? (BUCLE AUTOMÁTICO + TOQUE LIBRE) ── */
+const RING_TOUR = [8, 9, 2, 3, 17, 0];
+
 export const Slide15RingVsField: React.FC<SlideProps> = () => {
-  const [selected, setSelected] = useState<number>(8);
+  const [manualNumber, setManualNumber] = useState<number | null>(null);
+  const { index: tourIdx } = useAutoCycle(RING_TOUR.length, 2100, 0, manualNumber !== null);
+  const selected = manualNumber ?? RING_TOUR[tourIdx];
   const selectedGcd = gcd(selected, 27);
   const selectedInv = selectedGcd === 1 ? extendedGcd(selected, 27).inverse : null;
 
@@ -598,7 +626,7 @@ export const Slide15RingVsField: React.FC<SlideProps> = () => {
                 <button
                   key={n}
                   type="button"
-                  onClick={() => setSelected(n)}
+                  onClick={() => setManualNumber(n)}
                   className={`pressable h-12 rounded-xl border tabular-math text-[17px] font-bold transition-all cursor-pointer ${
                     active
                       ? forbidden
@@ -635,11 +663,23 @@ export const Slide15RingVsField: React.FC<SlideProps> = () => {
                   : `MCD(${selected}, 27) = ${selectedGcd} ≠ 1 → Sin inverso (múltiplo de 3)`}
               </span>
             </div>
-            {selectedInv !== null && (
-              <span className="tabular-math text-[13px] font-bold bg-white/85 px-3 py-1 rounded-lg">
-                {selected} · {selectedInv} = {selected * selectedInv} ≡ 1
-              </span>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {selectedInv !== null && (
+                <span className="tabular-math text-[13px] font-bold bg-white/85 px-3 py-1 rounded-lg">
+                  {selected} · {selectedInv} = {selected * selectedInv} ≡ 1
+                </span>
+              )}
+              {manualNumber !== null && (
+                <button
+                  type="button"
+                  data-interactive="true"
+                  onClick={() => setManualNumber(null)}
+                  className="pressable inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-lg bg-white/90 text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+                >
+                  <Play className="w-3 h-3 fill-current" /> Auto
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -756,8 +796,12 @@ const K_2X2 = [
   [1, 2],
 ];
 
-export const Slide17Example2x2: React.FC<SlideProps> = ({ step, setStep }) => {
-  const activeBlockIdx = Math.min(step, ALGEBRA_BLOCKS.length - 1);
+export const Slide17Example2x2: React.FC<SlideProps> = () => {
+  const { index: activeBlockIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(
+    ALGEBRA_BLOCKS.length,
+    2200,
+    0,
+  );
   const current = ALGEBRA_BLOCKS[activeBlockIdx];
 
   return (
@@ -773,7 +817,7 @@ export const Slide17Example2x2: React.FC<SlideProps> = ({ step, setStep }) => {
             <button
               key={b.block}
               type="button"
-              onClick={() => setStep(idx)}
+              onClick={() => selectManual(idx)}
               className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
                 activeBlockIdx === idx
                   ? 'bg-[#B45309] text-white border-[#B45309]'
@@ -783,6 +827,15 @@ export const Slide17Example2x2: React.FC<SlideProps> = ({ step, setStep }) => {
               {b.block} → {b.out.join('')}
             </button>
           ))}
+          {!isAuto && (
+            <button
+              type="button"
+              onClick={resumeAuto}
+              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+            >
+              <Play className="w-3 h-3 fill-current" /> Auto
+            </button>
+          )}
         </div>
       }
     >
@@ -814,7 +867,7 @@ export const Slide17Example2x2: React.FC<SlideProps> = ({ step, setStep }) => {
                   <tr
                     key={row.block}
                     data-interactive="true"
-                    onClick={() => setStep(idx)}
+                    onClick={() => selectManual(idx)}
                     className={`cursor-pointer transition-colors ${
                       activeBlockIdx === idx ? 'bg-[#FFFBEB]' : 'bg-white hover:bg-[#F8FAFC]'
                     }`}

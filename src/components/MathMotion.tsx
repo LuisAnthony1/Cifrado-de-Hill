@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { RotateCw } from 'lucide-react';
 import { AccentTone, toneClasses } from './MathBlocks';
+import { useStaticMode } from '../hooks/useAutoCycle';
 
 /**
  * Flying-number dot product choreography:
@@ -32,6 +33,7 @@ export const FlyingDotProductBar: React.FC<{
   animKey,
 }) => {
   const [replayCount, setReplayCount] = useState(0);
+  const isStaticMode = useStaticMode();
   const rPal = toneClasses(rowTone);
   const cPal = toneClasses(colTone);
   const resPal = toneClasses(resultTone);
@@ -119,15 +121,17 @@ export const FlyingDotProductBar: React.FC<{
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setReplayCount((c) => c + 1)}
-        title="Repetir animación de multiplicación"
-        className="pressable shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#EDF2F8] hover:bg-[#DCE3EE] text-[#334155] px-3 py-1.5 text-xs font-bold cursor-pointer"
-      >
-        <RotateCw className="w-3.5 h-3.5 text-[#1D4ED8]" />
-        Animar
-      </button>
+      {!isStaticMode && (
+        <button
+          type="button"
+          onClick={() => setReplayCount((c) => c + 1)}
+          title="Repetir animación de multiplicación"
+          className="pressable shrink-0 inline-flex items-center gap-1.5 rounded-full bg-[#EDF2F8] hover:bg-[#DCE3EE] text-[#334155] px-3 py-1.5 text-xs font-bold cursor-pointer"
+        >
+          <RotateCw className="w-3.5 h-3.5 text-[#1D4ED8]" />
+          Animar
+        </button>
+      )}
     </div>
   );
 };

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeftRight, CheckCircle2 } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2, Play } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { MatrixGrid, StepReveal, VectorColumn } from '../components/MathBlocks';
 import { AnimatedTransposeMatrix, FlyingDotProductBar } from '../components/MathMotion';
 import { calcularCofactores, DEFAULT_INV_K, DEFAULT_KEY_K } from '../lib/hillMath';
+import { useAutoCycle } from '../hooks/useAutoCycle';
 
 /* ── SLIDE 23: FLUJO DE DESENCRIPTACIÓN (7 PASOS) Y LAPLACE ── */
 const FLOW_STEPS = [
@@ -94,24 +95,40 @@ export const Slide23DecryptFlowLaplace: React.FC<SlideProps> = ({ step }) => (
   </SlideLayout>
 );
 
-/* ── SLIDE 24: COFACTORES + TRANSPOSICIÓN ANIMADA EN MOVIMIENTO (CONTROLES ABAJO) ── */
-export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step, setStep }) => {
+/* ── SLIDE 24: COFACTORES + TRANSPOSICIÓN ANIMADA EN BUCLE AUTOMÁTICO (CONTROLES ABAJO) ── */
+const COFACTOR_TOUR = [0, 1, 2, 4, 5, 8];
+
+export const Slide24CofactorsAdjugate: React.FC<SlideProps> = () => {
   const { details, cofMatrix } = calcularCofactores(DEFAULT_KEY_K);
-  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [manualCofIdx, setManualCofIdx] = useState<number | null>(null);
+  const { index: cofTourPos } = useAutoCycle(
+    COFACTOR_TOUR.length,
+    2400,
+    0,
+    manualCofIdx !== null,
+  );
+  const {
+    index: transposePhase,
+    isAuto: isTransposeAuto,
+    selectManual: setTransposeManual,
+    resumeAuto: resumeTransposeAuto,
+  } = useAutoCycle(2, 2600, 1);
+
+  const selectedIdx = manualCofIdx ?? COFACTOR_TOUR[cofTourPos];
   const current = details[selectedIdx];
-  const transposed = step >= 1;
+  const transposed = transposePhase === 1;
 
   return (
     <SlideLayout
       title="Cálculo de los Nueve Cofactores y Transposición a Adj(K)"
-      subtitle="Toca cualquier celda de K para extraer su menor 2×2 y pulsa «Transponer» abajo para ver cruzar los números."
+      subtitle="Los menores 2×2 y la transposición Cof(K) ↔ Adj(K) se animan automáticamente; toca cualquier celda para fijarla."
       slideNumber={24}
       sectionLabel="Desencriptación"
       bottomControls={
-        <div className="flex items-center gap-2.5 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
           <button
             type="button"
-            onClick={() => setStep(0)}
+            onClick={() => setTransposeManual(0)}
             className={`pressable text-[13.5px] font-bold px-4 py-1.5 rounded-full border cursor-pointer ${
               !transposed
                 ? 'bg-[#B45309] text-white border-[#B45309]'
@@ -122,7 +139,7 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step, setStep }
           </button>
           <button
             type="button"
-            onClick={() => setStep(transposed ? 0 : 1)}
+            onClick={() => setTransposeManual(transposed ? 0 : 1)}
             className={`pressable inline-flex items-center gap-1.5 text-[13.5px] font-bold px-4 py-1.5 rounded-full border cursor-pointer ${
               transposed
                 ? 'bg-[#5B21B6] text-white border-[#5B21B6]'
@@ -130,8 +147,20 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step, setStep }
             }`}
           >
             <ArrowLeftRight className="w-4 h-4" />
-            {transposed ? 'Adj(K) Transpuesta (Volver)' : 'Animar Transposición → Adj(K)'}
+            {transposed ? 'Adj(K) Transpuesta' : 'Transponer → Adj(K)'}
           </button>
+          {(!isTransposeAuto || manualCofIdx !== null) && (
+            <button
+              type="button"
+              onClick={() => {
+                setManualCofIdx(null);
+                resumeTransposeAuto();
+              }}
+              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+            >
+              <Play className="w-3 h-3 fill-current" /> Auto
+            </button>
+          )}
         </div>
       }
     >
@@ -146,7 +175,7 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step, setStep }
               crossedRow={current.row}
               crossedCol={current.col}
               highlightCells={[[current.row, current.col]]}
-              onCellClick={(r, c) => setSelectedIdx(r * 3 + c)}
+              onCellClick={(r, c) => setManualCofIdx(r * 3 + c)}
               size="sm"
             />
 
@@ -192,7 +221,7 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step, setStep }
                 <button
                   key={`${d.row}-${d.col}`}
                   type="button"
-                  onClick={() => setSelectedIdx(idx)}
+                  onClick={() => setManualCofIdx(idx)}
                   className={`pressable text-left rounded-xl px-3 py-1.5 border tabular-math text-[13px] transition-all cursor-pointer ${
                     active
                       ? 'bg-[#5B21B6] border-[#5B21B6] text-white shadow-sm'
@@ -317,33 +346,39 @@ const IDENTITY: number[][] = [
   [0, 0, 1],
 ];
 
+const IDENTITY_POSITIONS = [
+  [0, 0, 'F1×C1 (28≡1)'],
+  [0, 1, 'F1×C2 (54≡0)'],
+  [1, 1, 'F2×C2 (28≡1)'],
+  [2, 2, 'F3×C3 (28≡1)'],
+] as const;
+
 export const Slide26IdentityCheck: React.FC<SlideProps> = () => {
-  const [cell, setCell] = useState<[number, number]>([0, 0]);
-  const [r, c] = cell;
+  const [manualCell, setManualCell] = useState<[number, number] | null>(null);
+  const { index: autoIdx } = useAutoCycle(
+    IDENTITY_POSITIONS.length,
+    2200,
+    0,
+    manualCell !== null,
+  );
+  const [r, c] = manualCell ?? [IDENTITY_POSITIONS[autoIdx][0], IDENTITY_POSITIONS[autoIdx][1]];
   const kRow = DEFAULT_KEY_K[r];
   const invCol = [DEFAULT_INV_K[0][c], DEFAULT_INV_K[1][c], DEFAULT_INV_K[2][c]];
 
   return (
     <SlideLayout
       title="Verificación Algebraica: K · K⁻¹ ≡ I₃ (mod 27)"
-      subtitle="Toca cualquier celda del producto (o los botones abajo) para ver moverse la fila de K y la columna de K⁻¹."
+      subtitle="Las filas de K y columnas de K⁻¹ se multiplican en bucle automático; toca cualquier celda para fijar una posición."
       slideNumber={26}
       sectionLabel="Desencriptación"
       bottomControls={
         <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
           <span className="text-[13px] font-bold text-[#475569]">Probar posición:</span>
-          {(
-            [
-              [0, 0, 'F1×C1 (28≡1)'],
-              [0, 1, 'F1×C2 (54≡0)'],
-              [1, 1, 'F2×C2 (28≡1)'],
-              [2, 2, 'F3×C3 (28≡1)'],
-            ] as const
-          ).map(([nr, nc, lbl]) => (
+          {IDENTITY_POSITIONS.map(([nr, nc, lbl]) => (
             <button
               key={lbl}
               type="button"
-              onClick={() => setCell([nr, nc])}
+              onClick={() => setManualCell([nr, nc])}
               className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
                 r === nr && c === nc
                   ? 'bg-[#047857] text-white border-[#047857]'
@@ -353,6 +388,15 @@ export const Slide26IdentityCheck: React.FC<SlideProps> = () => {
               {lbl}
             </button>
           ))}
+          {manualCell !== null && (
+            <button
+              type="button"
+              onClick={() => setManualCell(null)}
+              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+            >
+              <Play className="w-3 h-3 fill-current" /> Auto
+            </button>
+          )}
         </div>
       }
     >
@@ -367,7 +411,7 @@ export const Slide26IdentityCheck: React.FC<SlideProps> = () => {
             label="Producto Entero"
             tone="amber"
             highlightCells={[[r, c]]}
-            onCellClick={(nr, nc) => setCell([nr, nc])}
+            onCellClick={(nr, nc) => setManualCell([nr, nc])}
             size="sm"
           />
           <span className="tabular-math text-xl font-bold text-[#047857]">≡</span>
@@ -376,7 +420,7 @@ export const Slide26IdentityCheck: React.FC<SlideProps> = () => {
             label="I₃ (mod 27)"
             tone="emerald"
             highlightCells={[[r, c]]}
-            onCellClick={(nr, nc) => setCell([nr, nc])}
+            onCellClick={(nr, nc) => setManualCell([nr, nc])}
             size="sm"
           />
         </div>
@@ -434,16 +478,15 @@ const RECOVERY_EXAMPLES = {
   },
 };
 
-export const Slide27PinRecovery: React.FC<SlideProps> = ({ step }) => {
-  const [activeKey, setActiveKey] = useState<'red' | 'sol'>('red');
-  const [rowIdx, setRowIdx] = useState(0);
-  const effectiveKey = step >= 2 ? 'sol' : activeKey;
+export const Slide27PinRecovery: React.FC<SlideProps> = ({ step, setStep }) => {
+  const { index: rowIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(3, 2200, 0);
+  const effectiveKey = step >= 1 ? 'sol' : 'red';
   const ex = RECOVERY_EXAMPLES[effectiveKey];
 
   return (
     <SlideLayout
       title={`Recuperación Exacta: ${ex.cipherLabel} → ${ex.plainLabel}`}
-      subtitle="Observa cómo cada fila de K⁻¹ multiplica al vector cifrado C para reconstruir exactamente el PIN original."
+      subtitle="Cada fila de K⁻¹ multiplica automáticamente al vector cifrado C para reconstruir exactamente el PIN original."
       slideNumber={27}
       sectionLabel="Desencriptación"
       bottomControls={
@@ -451,8 +494,8 @@ export const Slide27PinRecovery: React.FC<SlideProps> = ({ step }) => {
           <button
             type="button"
             onClick={() => {
-              setActiveKey('red');
-              setRowIdx(0);
+              setStep(0);
+              resumeAuto();
             }}
             className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
               effectiveKey === 'red'
@@ -465,8 +508,8 @@ export const Slide27PinRecovery: React.FC<SlideProps> = ({ step }) => {
           <button
             type="button"
             onClick={() => {
-              setActiveKey('sol');
-              setRowIdx(0);
+              setStep(1);
+              resumeAuto();
             }}
             className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
               effectiveKey === 'sol'
@@ -481,7 +524,7 @@ export const Slide27PinRecovery: React.FC<SlideProps> = ({ step }) => {
             <button
               key={i}
               type="button"
-              onClick={() => setRowIdx(i)}
+              onClick={() => selectManual(i)}
               className={`pressable tabular-math text-[13px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
                 rowIdx === i
                   ? 'bg-[#5B21B6] text-white border-[#5B21B6]'
@@ -491,6 +534,15 @@ export const Slide27PinRecovery: React.FC<SlideProps> = ({ step }) => {
               Fila {i + 1} → {ex.pLetters[i]}
             </button>
           ))}
+          {!isAuto && (
+            <button
+              type="button"
+              onClick={resumeAuto}
+              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+            >
+              <Play className="w-3 h-3 fill-current" /> Auto
+            </button>
+          )}
         </div>
       }
     >
@@ -551,7 +603,7 @@ export const Slide27PinRecovery: React.FC<SlideProps> = ({ step }) => {
                 <tr
                   key={row.ch}
                   data-interactive="true"
-                  onClick={() => setRowIdx(i)}
+                  onClick={() => selectManual(i)}
                   className={`cursor-pointer ${
                     rowIdx === i ? 'bg-[#ECFDF5]' : 'bg-white hover:bg-[#F8FAFC]'
                   }`}

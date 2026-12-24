@@ -40,7 +40,7 @@ A diferencia de una presentación estática (PPTX/Canva), cada diapositiva es un
 ## Brand Commitments
 
 - **Tema claro obligatorio (solicitado explícitamente por el usuario):** A diferencia de las diapositivas previas de fondo oscuro, esta web debe diseñarse en **tema claro** con tonalidades agradables y armónicas de alto contraste pensadas para legibilidad en aula y pantalla.
-- **Identidad institucional UNSAAC:** Universidad Nacional de San Antonio Abad del Cusco — Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica — Escuela Profesional de Ingeniería Informática y de Sistemas — Ciclo 2026-II (30 de octubre de 2026).
+- **Identidad institucional UNSAAC:** Universidad Nacional de San Antonio Abad del Cusco — Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica — Escuela Profesional de Ingeniería Informática y de Sistemas — Ciclo 2026-II (Diciembre del 2026).
 
 ## Evidence on Hand
 
