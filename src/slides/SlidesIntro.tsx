@@ -3,13 +3,14 @@ import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   ArrowRight,
+  CheckCircle2,
   Database,
+  FlaskConical,
   KeyRound,
   Lock,
   Play,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Target,
 } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
@@ -23,33 +24,37 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
 
   return (
     <div className="w-full h-full grid grid-cols-12 gap-8 px-14 pt-12 pb-9 items-center select-none">
-      {/* Left: Institutional authority & title */}
-      <div className="col-span-7 flex flex-col justify-between h-full py-2">
+      {/* Left: Title leads immediately (no eyebrow above H1) + institutional provenance + metadata */}
+      <div className="col-span-7 flex flex-col justify-center gap-6 h-full py-2">
         <div>
-          <div className="inline-flex items-center gap-2.5 rounded-full bg-white border border-[#DCE3EE] px-4 py-1.5 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-[#1D4ED8]" />
-            <span className="text-[13px] font-semibold text-[#334155]">
-              Universidad Nacional de San Antonio Abad del Cusco · UNSAAC
+          <h1 className="font-display text-[60px] leading-[1.02] font-extrabold tracking-[-0.035em] text-[#0F172A]">
+            Cifrado de Hill en{' '}
+            <span className="text-[#1D4ED8] inline-flex items-baseline">
+              <span>ℤ</span>
+              <sub className="text-[0.46em] font-extrabold -bottom-[0.14em] ml-[2px] relative tabular-math">
+                27
+              </sub>
             </span>
-          </div>
-
-          <p className="mt-3 text-[14px] font-medium text-[#64748B]">
-            Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica · Ingeniería
-            Informática y de Sistemas
-          </p>
-
-          <h1 className="mt-5 font-display text-[58px] leading-[1.02] font-extrabold tracking-[-0.035em] text-[#0F172A]">
-            Cifrado de Hill en <span className="text-[#1D4ED8]">ℤ₂₇</span>
           </h1>
 
-          <p className="mt-4 text-[21px] leading-[1.35] font-medium text-[#334155] max-w-[44ch]">
+          <p className="mt-4 text-[21px] leading-[1.35] font-medium text-[#334155] max-w-[44ch] [text-wrap:balance]">
             Implementación Matricial del Cifrado de Hill para la Protección de Credenciales en
             Sistemas de Información
           </p>
+
+          <div className="mt-4 pt-3.5 border-t border-[#DCE3EE] text-[14px] text-[#475569] space-y-0.5">
+            <p className="font-bold text-[#0F172A]">
+              Universidad Nacional de San Antonio Abad del Cusco (UNSAAC)
+            </p>
+            <p>
+              Facultad de Ingeniería Eléctrica, Electrónica, Informática y Mecánica · Escuela
+              Profesional de Ingeniería Informática y de Sistemas
+            </p>
+          </div>
         </div>
 
         {/* Team + Course metadata grid */}
-        <div className="grid grid-cols-12 gap-4 mt-6">
+        <div className="grid grid-cols-12 gap-4">
           <div className="col-span-7 surface-card rounded-2xl p-4">
             <p className="text-xs font-semibold text-[#64748B] mb-2.5">Integrantes del Equipo</p>
             <ul className="grid grid-cols-1 gap-1.5 text-[14px] font-semibold text-[#0F172A]">
@@ -82,8 +87,7 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
                 Docente: <strong className="text-[#0F172A]">Elizabeth Carpio Joyas</strong>
               </p>
               <p className="text-[#64748B]">
-                Ciclo: <strong className="text-[#1D4ED8] tabular-math">2026-II</strong> · Cusco,
-                Perú
+                Ciclo: <strong className="text-[#0F172A]">2026-II</strong> · Cusco, Perú
               </p>
             </div>
             <p className="text-[12px] font-medium text-[#64748B] pt-2 border-t border-[#EDF2F8]">
@@ -144,16 +148,17 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
           </div>
 
           <div className="mt-4 pt-3.5 border-t border-[#EDF2F8] flex items-center justify-between text-xs text-[#64748B]">
-            <span className="tabular-math font-semibold text-[#047857]">
-              det(K) = 8 · MCD(8, 27) = 1 ✔
+            <span className="inline-flex items-center gap-1.5 tabular-math font-semibold text-[#047857]">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              det(K) = 8 · MCD(8, 27) = 1
             </span>
             <button
               type="button"
               data-interactive="true"
               onClick={() => goToSlide(27)}
-              className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#1E293B] cursor-pointer"
+              className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#1D4ED8] text-white px-3.5 py-1.5 text-xs font-semibold hover:bg-[#1E40AF] shadow-xs cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#FDE68A]" />
+              <FlaskConical className="w-3.5 h-3.5" />
               Ir al Laboratorio
             </button>
           </div>
@@ -164,8 +169,8 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
             <Play className="w-3.5 h-3.5 text-[#1D4ED8] fill-current" />
             Pulsa el botón superior para pantalla completa
           </span>
-          <span className="tabular-math font-semibold text-[#334155]">
-            Clic o → para avanzar
+          <span className="font-semibold text-[#334155]">
+            Clic o flecha derecha para avanzar
           </span>
         </div>
       </div>
@@ -515,7 +520,7 @@ export const Slide05HillIntro: React.FC<SlideProps> = ({ step }) => {
             />
             <p className="mt-2.5 px-2 text-xs text-[#64748B] flex items-center justify-between">
               <span>Transformación simultánea de vectores columna (3×1) mediante K (3×3)</span>
-              <span className="tabular-math font-semibold text-[#1D4ED8]">Hill, 1929</span>
+              <span className="font-semibold text-[#334155]">Hill, 1929</span>
             </p>
           </div>
         </div>

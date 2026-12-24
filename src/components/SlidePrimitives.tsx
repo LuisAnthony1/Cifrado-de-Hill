@@ -23,7 +23,7 @@ export const SlideLayout: React.FC<{
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-1.5 text-[16px] leading-snug text-[#475569] max-w-[82ch]">
+            <p className="mt-1.5 text-[16px] leading-snug text-[#475569] max-w-[72ch] [text-wrap:balance]">
               {subtitle}
             </p>
           )}
@@ -76,7 +76,7 @@ export const SectionDivider: React.FC<{
     <div className="w-full h-full grid grid-cols-12 items-center gap-10 px-14 py-12 select-none relative">
       <div className="absolute top-10 right-14">
         <span
-          className={`tabular-math text-xs font-bold px-3.5 py-1.5 rounded-full border ${palette.bg} ${palette.border} ${palette.text}`}
+          className={`text-xs font-bold px-3.5 py-1.5 rounded-full border ${palette.bg} ${palette.border} ${palette.text}`}
         >
           Sección {indexNumber}
         </span>
@@ -109,7 +109,9 @@ export const SectionDivider: React.FC<{
               transform: step >= 1 || highlights.length === 0 ? 'translateY(0px)' : 'translateY(6px)',
             }}
             transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
-            className={`mt-7 inline-flex self-start tabular-math text-[22px] font-bold px-6 py-3.5 rounded-2xl border ${palette.bg} ${palette.border} ${palette.text}`}
+            className={`mt-7 inline-flex self-start text-[19px] font-semibold px-6 py-3.5 rounded-2xl border ${
+              /[≡·()ᵀ]/.test(formula) ? 'tabular-math text-[22px] font-bold' : ''
+            } ${palette.bg} ${palette.border} ${palette.text}`}
           >
             {formula}
           </motion.div>

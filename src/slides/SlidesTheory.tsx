@@ -119,8 +119,25 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
   const remainder = ((totalHours % 12) + 12) % 12;
   const displayHour = remainder === 0 ? 12 : remainder;
   const handRad = ((remainder * 30 - 90) * Math.PI) / 180;
-  const handTipX = 130 + Math.cos(handRad) * 74;
-  const handTipY = 130 + Math.sin(handRad) * 74;
+  const handTipX = 130 + Math.cos(handRad) * 62;
+  const handTipY = 130 + Math.sin(handRad) * 62;
+
+  // Orbital clockwise wrap-around arc from startHour (10) -> remainder along radius 76
+  const startAngleDeg = startHour * 30 - 90;
+  const sweepSteps = ((remainder - startHour) % 12 + 12) % 12 || 12;
+  const sweepDeg = sweepSteps * 30;
+  const arcR = 74;
+  const startRad = (startAngleDeg * Math.PI) / 180;
+  const endRad = ((startAngleDeg + sweepDeg) * Math.PI) / 180;
+  const arcStartX = 130 + Math.cos(startRad) * arcR;
+  const arcStartY = 130 + Math.sin(startRad) * arcR;
+  const arcEndX = 130 + Math.cos(endRad) * arcR;
+  const arcEndY = 130 + Math.sin(endRad) * arcR;
+  const largeArc = sweepDeg > 180 ? 1 : 0;
+  const orbitalPath =
+    sweepSteps === 12
+      ? `M 130 ${130 - arcR} A ${arcR} ${arcR} 0 1 1 129.99 ${130 - arcR}`
+      : `M ${arcStartX.toFixed(1)} ${arcStartY.toFixed(1)} A ${arcR} ${arcR} 0 ${largeArc} 1 ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)}`;
 
   return (
     <SlideLayout
@@ -130,34 +147,65 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
       sectionLabel="Marco Matemático"
     >
       <div className="grid grid-cols-12 gap-8 items-center h-full">
-        {/* Interactive SVG clock */}
+        {/* Interactive SVG clock with orbital wrap-around arc & origin highlight */}
         <div className="col-span-5 flex flex-col items-center justify-center">
           <div className="surface-elevated rounded-full p-5 relative">
-            <svg viewBox="0 0 260 260" className="w-[270px] h-[270px]">
-              <circle cx="130" cy="130" r="118" fill="#FFFFFF" stroke="#DCE3EE" strokeWidth="2.5" />
-              <circle cx="130" cy="130" r="96" fill="#F6F8FB" stroke="#E2E8F0" strokeWidth="1" strokeDasharray="4 4" />
+            <svg viewBox="0 0 260 260" className="w-[276px] h-[276px]">
+              <circle cx="130" cy="130" r="120" fill="#FFFFFF" stroke="#DCE3EE" strokeWidth="2.5" />
+              <circle cx="130" cy="130" r="98" fill="#F6F8FB" stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 4" />
+
+              {/* Radial minute/hour precision ticks */}
+              {Array.from({ length: 24 }).map((_, t) => {
+                const rad = ((t * 15 - 90) * Math.PI) / 180;
+                const inner = t % 2 === 0 ? 110 : 114;
+                return (
+                  <line
+                    key={t}
+                    x1={130 + Math.cos(rad) * inner}
+                    y1={130 + Math.sin(rad) * inner}
+                    x2={130 + Math.cos(rad) * 118}
+                    y2={130 + Math.sin(rad) * 118}
+                    stroke={t % 2 === 0 ? '#94A3B8' : '#CBD5E1'}
+                    strokeWidth={t % 2 === 0 ? '1.5' : '1'}
+                    strokeLinecap="round"
+                  />
+                );
+              })}
+
+              {/* Clockwise orbital wrap-around sweep arc from 10h past 12h to target */}
+              <path
+                d={orbitalPath}
+                fill="none"
+                stroke="#B45309"
+                strokeWidth="3"
+                strokeDasharray="6 4"
+                strokeLinecap="round"
+                opacity="0.7"
+              />
+
               {/* 12 clock markers */}
               {Array.from({ length: 12 }).map((_, i) => {
                 const angle = ((i * 30 - 90) * Math.PI) / 180;
                 const x = 130 + Math.cos(angle) * 96;
                 const y = 130 + Math.sin(angle) * 96;
                 const active = i === remainder;
+                const isOrigin = i === startHour;
                 return (
                   <g key={i}>
                     <circle
                       cx={x}
                       cy={y}
-                      r={active ? 16 : 12}
-                      fill={active ? '#1D4ED8' : '#FFFFFF'}
-                      stroke={active ? '#1D4ED8' : '#CBD5E1'}
-                      strokeWidth="1.5"
+                      r={active ? 15 : isOrigin ? 14 : 12}
+                      fill={active ? '#1D4ED8' : isOrigin ? '#ECFDF5' : '#FFFFFF'}
+                      stroke={active ? '#1D4ED8' : isOrigin ? '#047857' : '#CBD5E1'}
+                      strokeWidth={active || isOrigin ? '2' : '1.5'}
                     />
                     <text
                       x={x}
                       y={y + 4}
                       textAnchor="middle"
                       className="tabular-math text-[12px] font-bold"
-                      fill={active ? '#FFFFFF' : '#334155'}
+                      fill={active ? '#FFFFFF' : isOrigin ? '#047857' : '#334155'}
                     >
                       {i === 0 ? '12' : i}
                     </text>
@@ -165,24 +213,36 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
                 );
               })}
 
-              {/* Animated hand mathematically anchored at exact center (130, 130) */}
+              {/* Animated hand mathematically anchored at (130, 130) with clean clearance before outer circle */}
               <motion.line
                 x1={130}
                 y1={130}
                 animate={{ x2: handTipX, y2: handTipY }}
                 transition={{ type: 'spring', stiffness: 180, damping: 20 }}
                 stroke="#1D4ED8"
-                strokeWidth="4.5"
+                strokeWidth="4"
                 strokeLinecap="round"
               />
               <motion.circle
                 animate={{ cx: handTipX, cy: handTipY }}
                 transition={{ type: 'spring', stiffness: 180, damping: 20 }}
-                r="5.5"
+                r="4.5"
                 fill="#B45309"
               />
-              <circle cx="130" cy="130" r="7" fill="#0F172A" />
+              <circle cx="130" cy="130" r="6.5" fill="#0F172A" />
             </svg>
+          </div>
+
+          <div className="mt-2.5 flex items-center gap-4 text-[11px] font-semibold text-[#64748B]">
+            <span className="inline-flex items-center gap-1.5 text-[#047857]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ECFDF5] border border-[#047857]" /> Inicio: 10 h
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[#B45309]">
+              <span className="w-3 border-t-2 border-dashed border-[#B45309]" /> Recorrido +{addedHours} h
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[#1D4ED8]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" /> Residuo: {displayHour} h
+            </span>
           </div>
 
           {/* Interactive hour controls */}

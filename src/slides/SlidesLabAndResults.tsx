@@ -97,19 +97,29 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 max-w-[210px] mx-auto my-1">
-              {matrix.map((row, rIdx) =>
-                row.map((val, cIdx) => (
-                  <input
-                    key={`${rIdx}-${cIdx}`}
-                    type="number"
-                    value={val}
-                    aria-label={`Celda K fila ${rIdx + 1} columna ${cIdx + 1}`}
-                    onChange={(e) => updateCell(rIdx, cIdx, e.target.value)}
-                    className="w-full h-10 rounded-lg border border-[#BFDBFE] bg-[#F8FAFF] text-center tabular-math text-base font-bold text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white outline-none"
-                  />
-                )),
-              )}
+            <div className="inline-flex items-stretch mx-auto my-1 px-1 py-1">
+              <span
+                aria-hidden="true"
+                className="w-2.5 shrink-0 border-y-2 border-l-2 rounded-l-[4px] border-[#1D4ED8] opacity-75"
+              />
+              <div className="grid grid-cols-3 gap-2 px-2 py-0.5 w-[184px]">
+                {matrix.map((row, rIdx) =>
+                  row.map((val, cIdx) => (
+                    <input
+                      key={`${rIdx}-${cIdx}`}
+                      type="number"
+                      value={val}
+                      aria-label={`Celda K fila ${rIdx + 1} columna ${cIdx + 1}`}
+                      onChange={(e) => updateCell(rIdx, cIdx, e.target.value)}
+                      className="w-full h-10 rounded-lg border border-[#BFDBFE] bg-[#F8FAFF] text-center tabular-math text-base font-bold text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white outline-none"
+                    />
+                  )),
+                )}
+              </div>
+              <span
+                aria-hidden="true"
+                className="w-2.5 shrink-0 border-y-2 border-r-2 rounded-r-[4px] border-[#1D4ED8] opacity-75"
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-1.5 mt-2">
@@ -147,8 +157,9 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
                   <span className="px-2.5 py-1 rounded-md bg-[#EDE9FE] text-[#5B21B6]">
                     det⁻¹ = {result.analysis.invDet}
                   </span>
-                  <span className="px-2.5 py-1 rounded-md bg-[#D1FAE5] text-[#065F46]">
-                    K·K⁻¹ = I₃ ✔
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#D1FAE5] text-[#065F46]">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    K·K⁻¹ = I₃
                   </span>
                 </div>
               </div>
@@ -227,8 +238,15 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
                       [{b.cipherVec.join(', ')}]
                     </span>
                     <span className="col-span-2 font-extrabold text-[#B45309]">{b.cipherChars}</span>
-                    <span className="col-span-2 font-extrabold text-[#5B21B6]">
-                      {b.decryptedChars ? `${b.decryptedChars} ✔` : '—'}
+                    <span className="col-span-2 inline-flex items-center gap-1 font-extrabold text-[#5B21B6]">
+                      {b.decryptedChars ? (
+                        <>
+                          {b.decryptedChars}
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#047857]" />
+                        </>
+                      ) : (
+                        '—'
+                      )}
                     </span>
                   </div>
                 ))

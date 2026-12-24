@@ -94,6 +94,14 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
+/* Disable ligatures on Python code so != and -> render literally as valid syntax */
+.code-literal {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
 .font-display {
   font-family: var(--font-display);
 }

@@ -135,11 +135,11 @@ Cada color tiene un significado matemático inmutable; ningún acento se usa de 
 - **Math / Code** (600–700, `11.2px–24px`, `tabular-nums`): Exclusivo para matrices, vectores, congruencias y scripts de `Hill.py`.
 
 ### Named Rules
-**The Tabular Integrity Rule.** Ninguna matriz, tabla de residuos o bloque de código usa cifras proporcionales; toda alineación numérica usa `tabular-nums` para evitar saltos horizontales al animar pasos.
+**The Tabular Integrity Rule.** Ninguna matriz, tabla de residuos o bloque de código usa cifras proporcionales; toda alineación numérica usa `tabular-nums`, y los bloques de código Python desactivan ligaduras (`font-variant-ligatures: none`) para mostrar sintaxis exacta (`!=`, `->`).
 
 ## Layout
 
-Escenario fijo 16:9 (`1280 × 720`) escalado proporcionalmente (`min(vw / 1280, vh / 720)`) dentro de un contenedor `100vw × 100dvh` con `overflow: hidden`. Esto garantiza cero scroll vertical u horizontal en proyectores 1080p, laptops 1366×768 y smartphones en orientación horizontal. Las grillas internas utilizan una cuadrícula de 12 columnas con márgenes exteriores generosos (`px-12 pt-11 pb-8`) y divisores hairline de 1px.
+Escenario fijo 16:9 (`1280 × 720`) escalado proporcionalmente (`min(vw / 1280, vh / 720)`) dentro de un contenedor `100vw × 100dvh` con `overflow: hidden`. En dispositivos móviles en orientación vertical (`vh > vw && vw < 768px`), presenta una portada móvil nativa de lectura cómoda que invita a iniciar en pantalla completa horizontal (rotación automática en Android y guía de giro en iOS). Las grillas internas utilizan una cuadrícula de 12 columnas con márgenes exteriores generosos (`px-12 pt-11 pb-8`) y divisores hairline de 1px.
 
 ## Elevation & Depth
 

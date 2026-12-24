@@ -45,7 +45,7 @@ const AnimatedCodeStage: React.FC<{
         </div>
 
         <div className="px-3 py-2 bg-white flex-1 flex flex-col justify-center overflow-hidden">
-          <pre className="tabular-math text-[11.2px] leading-[1.38] m-0">
+          <pre className="code-literal text-[11.2px] leading-[1.38] m-0">
             {lines.map((line, idx) => {
               const lineNo = idx + 1;
               const isHighlighted = lineNo >= startLine && lineNo <= endLine;
@@ -53,18 +53,19 @@ const AnimatedCodeStage: React.FC<{
                 <motion.div
                   key={lineNo}
                   animate={{
-                    opacity: isHighlighted ? 1 : 0.42,
                     transform: isHighlighted ? 'translateX(3px)' : 'translateX(0px)',
                   }}
                   transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
                   className={`flex items-start px-2 py-[0.5px] rounded-md transition-colors ${
-                    isHighlighted ? `${activePalette.bg} font-semibold` : ''
+                    isHighlighted
+                      ? `${activePalette.bg} font-semibold text-[#0F172A]`
+                      : 'text-[#475569]'
                   }`}
                 >
-                  <span className="w-6 shrink-0 select-none text-[10.5px] text-[#94A3B8] text-right pr-2.5">
+                  <span className="w-6 shrink-0 select-none text-[10.5px] text-[#64748B] text-right pr-2.5">
                     {lineNo}
                   </span>
-                  <code className="text-[#0F172A] whitespace-pre">{line || ' '}</code>
+                  <code className="whitespace-pre">{line || ' '}</code>
                 </motion.div>
               );
             })}
@@ -243,19 +244,19 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = ({ step, setStep })
             </div>
 
             <div className="p-3 bg-white flex-1 flex flex-col justify-center">
-              <pre className="tabular-math text-[12px] leading-[1.55] m-0">
+              <pre className="code-literal text-[12px] leading-[1.55] m-0">
                 {HILL_BLOCKS_CODE.split('\n').map((line, idx) => {
                   const n = idx + 1;
                   const on = n >= startLine && n <= endLine;
                   return (
                     <div
                       key={n}
-                      className={`flex px-2 py-[1px] rounded transition-all duration-200 ${
-                        on ? `${pal.bg} font-semibold opacity-100` : 'opacity-40'
+                      className={`flex px-2 py-[1px] rounded transition-colors duration-200 ${
+                        on ? `${pal.bg} font-semibold text-[#0F172A]` : 'text-[#475569]'
                       }`}
                     >
-                      <span className="w-5 text-right pr-2 text-[#94A3B8] select-none">{n}</span>
-                      <code className="text-[#0F172A] whitespace-pre">{line || ' '}</code>
+                      <span className="w-5 text-right pr-2 text-[#64748B] select-none">{n}</span>
+                      <code className="whitespace-pre">{line || ' '}</code>
                     </div>
                   );
                 })}

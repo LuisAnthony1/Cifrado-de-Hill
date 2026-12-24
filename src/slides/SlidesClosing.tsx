@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
-import { FormulaBanner, MatrixGrid, StepReveal } from '../components/MathBlocks';
+import { MatrixGrid, StepReveal } from '../components/MathBlocks';
 import { DEFAULT_KEY_K } from '../lib/hillMath';
 
 /* ── SLIDE 33: CONCLUSIONES ── */
@@ -135,9 +135,9 @@ export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
               <span className="tabular-math font-bold">MES→BAJ</span>) para recuperar la clave
               secreta K:
             </p>
-            <FormulaBanner tone="crimson" className="mt-3 text-sm py-2">
+            <div className="mt-3 rounded-xl bg-[#FFE4E6]/80 px-4 py-2.5 text-center tabular-math text-sm font-bold text-[#9F1239]">
               K ≡ C′ · (P′)⁻¹ (mod 27) &nbsp;·&nbsp; det(P′) = 3 110 ≡ 5 (coprimo)
-            </FormulaBanner>
+            </div>
           </div>
 
           <div className="flex items-center justify-around my-2">
@@ -146,20 +146,20 @@ export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
             <MatrixGrid values={DEFAULT_KEY_K} label="K Expuesta" tone="crimson" size="sm" />
           </div>
 
-          <p className="text-xs font-semibold text-[#9F1239] bg-white border border-[#FECDD3] rounded-xl px-3.5 py-2">
+          <p className="text-xs font-semibold text-[#9F1239] pt-3 border-t border-[#FECDD3]">
             Conclusión práctica: nunca usar Hill en producción para contraseñas ni credenciales reales.
           </p>
         </div>
 
-        {/* Right: Modern Production Stack + AI illustration */}
+        {/* Right: Modern Production Stack + AI illustration (borderless tinted bands, zero nested bordered cards) */}
         <StepReveal
           visible={step >= 1 || view === 'production'}
           dimmedWhenHidden={view === 'both'}
           className={`${
             view === 'attack' ? 'hidden' : view === 'production' ? 'col-span-12' : 'col-span-6'
-          } surface-elevated rounded-2xl p-5 flex flex-col justify-between border-[#DDD6FE]`}
+          } surface-elevated rounded-2xl p-5 flex flex-col justify-center gap-4 border-[#DDD6FE]`}
         >
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#EDF2F8]">
             <div className="flex-1">
               <div className="flex items-center gap-2 text-[#5B21B6] mb-1.5">
                 <ShieldCheck className="w-5 h-5" />
@@ -175,26 +175,26 @@ export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
             <img
               src="/assets/modern-security-shield.jpg"
               alt="Bloques 4x4 en anillo cerámico representando AES-256 y Argon2id"
-              className="w-44 h-32 object-cover rounded-2xl border border-[#DCE3EE] shrink-0 shadow-xs"
+              className="w-48 h-32 object-cover rounded-2xl shrink-0"
             />
           </div>
 
-          <div className="space-y-3 mt-3 text-[12.5px] leading-snug">
-            <div className="rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] p-3">
+          <div className="space-y-2.5 text-[13px] leading-snug">
+            <div className="rounded-xl bg-[#F5F3FF] px-3.5 py-3">
               <strong className="text-[#5B21B6]">1. Argon2id (Contraseñas · NIST SP 800-63B-4):</strong>{' '}
               <span className="text-[#334155]">
                 Hash lento resistente a GPU con <em>salt</em> único por usuario; neutraliza tablas
                 arcoíris y no es reversible.
               </span>
             </div>
-            <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] p-3">
+            <div className="rounded-xl bg-[#EFF6FF] px-3.5 py-3">
               <strong className="text-[#1D4ED8]">2. AES-256-GCM (Cifrado reversible · NIST FIPS 197):</strong>{' '}
               <span className="text-[#334155]">
                 Conserva multiplicación matricial (MixColumns 4×4 en GF(2⁸)), pero intercala{' '}
                 <strong>SubBytes no lineal</strong> en 14 rondas impidiendo el ataque algebraico.
               </span>
             </div>
-            <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-3">
+            <div className="rounded-xl bg-[#ECFDF5] px-3.5 py-3">
               <strong className="text-[#047857]">3. Consultas Parametrizadas (OWASP):</strong>{' '}
               <span className="text-[#334155]">
                 Defensa primaria contra SQLi + línea futura académica: matrices n×n con vector de
@@ -209,34 +209,50 @@ export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
 };
 
 /* ── SLIDE 35: REFERENCIAS BIBLIOGRÁFICAS (APA 7) Y CIERRE ── */
-const REFERENCES = [
-  'Cancellieri, L. N., Savoie, L., Klimovsky, E., & Gaitán, M. (2020). Encriptación de datos mediante el cifrado de Hill: recurso didáctico para matrices invertibles. UTN.',
+const REFERENCES_LEFT = [
+  'Cancellieri, L. N., Savoie, L., Klimovsky, E., & Gaitán, M. (2020). Encriptación de datos mediante el cifrado de Hill: recurso didáctico para matrices invertibles. Universidad Tecnológica Nacional.',
   'Daemen, J., & Rijmen, V. (2002). The design of Rijndael: AES — The Advanced Encryption Standard. Springer.',
   'Eisenberg, M. (2001). Hill ciphers: A linear algebra project with Mathematica. Proceedings of the 12th ICTCM (pp. 100–104). Addison-Wesley.',
   'Grossman, S. I. (2012). Álgebra lineal (7.ª ed.). McGraw-Hill Interamericana.',
-  'Herrera Damiani, J. (2014). Optimización en la seguridad de almacenamiento de datos, utilizando protocolos criptográficos mediante técnicas genéticas [Tesis, UCSM].',
+  'Herrera Damiani, J. (2014). Optimización en la seguridad de almacenamiento de datos, utilizando protocolos criptográficos mediante técnicas genéticas [Tesis de pregrado, UCSM].',
   'Hill, L. S. (1929). Cryptography in an algebraic alphabet. The American Mathematical Monthly, 36(6), 306–312.',
-  'Jáuregui, F. P., Panduro, J. J. R., Ortega, S., & Becerra, E. (2015). Circuito custom DSP en FPGAs para determinante 3×3 y matriz inversa. Redalyc.',
-  'Kolman, B., & Hill, D. R. (2006). Álgebra lineal (8.ª ed.). Pearson. · Lay, D. C. (2012). Álgebra lineal y sus aplicaciones (4.ª ed.). Pearson.',
-  'NIST. (2001). Advanced Encryption Standard (AES) (FIPS PUB 197). · NIST. (2025). Digital identity guidelines (NIST SP 800-63B-4).',
-  'Roldán López, J. (2022). Aritmética modular - Parte 1. Dialnet. · Stinson, D. R., & Paterson, M. B. (2018). Cryptography: Theory and practice (4.ª ed.). CRC Press.',
+  'Jáuregui, F. P., Panduro, J. J. R., Ortega, S., & Becerra, E. (2015). Implementación de un circuito custom DSP en FPGAs para determinante 3×3 y matriz inversa. Redalyc.',
+];
+
+const REFERENCES_RIGHT = [
+  'Kolman, B., & Hill, D. R. (2006). Álgebra lineal (8.ª ed.). Pearson Educación.',
+  'Lay, D. C. (2012). Álgebra lineal y sus aplicaciones (4.ª ed.). Pearson Educación.',
+  'National Institute of Standards and Technology. (2001). Advanced Encryption Standard (AES) (FIPS PUB 197).',
+  'National Institute of Standards and Technology. (2025). Digital identity guidelines: Authentication and authenticator management (NIST SP 800-63B-4).',
+  'Roldán López, J. (2022). Desarrollo de destrezas en resolución de problemas: Aritmética modular - Parte 1. Dialnet.',
+  'Stinson, D. R., & Paterson, M. B. (2018). Cryptography: Theory and practice (4.ª ed.). CRC Press.',
 ];
 
 export const Slide35ReferencesClosing: React.FC<SlideProps> = ({ goToSlide }) => (
   <SlideLayout
     title="Referencias Bibliográficas (APA 7.ª Edición) y Cierre"
-    subtitle="Fuentes académicas, libros de álgebra lineal y estándares internacionales que respaldan el estudio."
+    subtitle="Fuentes académicas, tratados de álgebra lineal y estándares criptográficos internacionales."
     slideNumber={35}
     sectionLabel="Referencias"
   >
     <div className="flex flex-col justify-between h-full gap-4">
-      <div className="surface-card rounded-2xl p-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[12.5px] leading-snug text-[#334155]">
-        {REFERENCES.map((ref, idx) => (
-          <div key={idx} className="flex items-start gap-2">
-            <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0 mt-0.5" />
-            <span>{ref}</span>
-          </div>
-        ))}
+      <div className="surface-card rounded-2xl p-5 flex-1 grid grid-cols-2 gap-x-7 text-[12.2px] leading-[1.42] text-[#334155]">
+        <ul className="space-y-2">
+          {REFERENCES_LEFT.map((ref, idx) => (
+            <li key={idx} className="flex items-start gap-2">
+              <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0 mt-0.5" />
+              <span>{ref}</span>
+            </li>
+          ))}
+        </ul>
+        <ul className="space-y-2">
+          {REFERENCES_RIGHT.map((ref, idx) => (
+            <li key={idx} className="flex items-start gap-2">
+              <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0 mt-0.5" />
+              <span>{ref}</span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Memorable closing bar */}

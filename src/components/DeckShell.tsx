@@ -68,7 +68,8 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
   const [showOverview, setShowOverview] = useState(false);
   const [laserEnabled, setLaserEnabled] = useState(false);
   const [scale, setScale] = useState(1);
-  const [isPortraitMobile, setIsPortraitMobile] = useState(false);
+  const [isPortraitNarrow, setIsPortraitNarrow] = useState(false);
+  const [allowPortraitView, setAllowPortraitView] = useState(false);
   const [dismissedRotateHint, setDismissedRotateHint] = useState(false);
 
   // Touch swipe state (momentum-based per Emil Design Eng)
@@ -91,10 +92,11 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     const nextScale = Math.min(vw / STAGE_WIDTH, vh / STAGE_HEIGHT);
     setScale(nextScale);
 
-    const portrait = vh > vw && isMobileOrTouchDevice();
-    setIsPortraitMobile(portrait);
+    const portrait = vh > vw && vw < 768;
+    setIsPortraitNarrow(portrait);
     if (!portrait) {
       setDismissedRotateHint(false);
+      setAllowPortraitView(false);
     }
   }, []);
 
@@ -409,7 +411,8 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         </button>
       </div>
 
-      {/* Whisper-quiet bottom-right presenter micro-controls */}
+      {/* Whisper-quiet bottom-right presenter micro-controls (hidden while portrait launch cover is active) */}
+      {!(isPortraitNarrow && !allowPortraitView && !isPresenting) && (
       <div
         data-interactive="true"
         className={`fixed bottom-3 right-3.5 z-40 flex items-center gap-1 rounded-full px-1.5 py-1 bg-white/85 backdrop-blur-md border border-[#DCE3EE] shadow-xs transition-opacity duration-200 ${
@@ -467,21 +470,68 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
           <Crosshair className="w-3 h-3" />
         </button>
       </div>
+      )}
 
-      {/* Subtle portrait-mobile prompt guiding user to tap Play to auto-rotate */}
-      {isPortraitMobile && !isPresenting && (
+      {/* Dedicated legible Portrait Mobile Cover (eliminates tiny 30% scaled desktop preview on phones) */}
+      {isPortraitNarrow && !allowPortraitView && !isPresenting && (
         <div
           data-interactive="true"
-          className="fixed bottom-12 left-1/2 -translate-x-1/2 z-30 w-max max-w-[88vw]"
+          className="fixed inset-0 z-35 bg-[#F6F8FB] flex flex-col justify-between px-6 pt-16 pb-8 select-none"
         >
-          <button
-            type="button"
-            onClick={() => void togglePresentation()}
-            className="pressable inline-flex items-center gap-2 rounded-full bg-white border border-[#BFDBFE] px-4 py-2 text-xs font-semibold text-[#1D4ED8] shadow-sm cursor-pointer"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            <span>Toca Play para iniciar en horizontal</span>
-          </button>
+          <div className="flex-1 flex flex-col justify-center">
+            <h1 className="font-display text-[36px] leading-[1.06] font-extrabold tracking-[-0.03em] text-[#0F172A]">
+              Cifrado de Hill en{' '}
+              <span className="text-[#1D4ED8] inline-flex items-baseline">
+                <span>ℤ</span>
+                <sub className="text-[0.52em] font-extrabold -bottom-[0.14em] ml-[2px] relative tabular-math">
+                  27
+                </sub>
+              </span>
+            </h1>
+            <p className="mt-3 text-[15px] leading-relaxed text-[#334155]">
+              Implementación Matricial para la Protección de Credenciales en Sistemas de
+              Información · <strong>UNSAAC 2026-II</strong>
+            </p>
+
+            {/* Clean mobile-native mathematical preview */}
+            <div className="mt-6 surface-elevated rounded-2xl p-4 space-y-3">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#475569]">
+                <span>35 diapositivas interactivas</span>
+                <span className="tabular-math font-bold text-[#047857]">det(K) = 8 · mod 27</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl bg-[#F6F8FB] border border-[#DCE3EE] px-4 py-3 tabular-math text-sm font-bold">
+                <span className="text-[#047857]">PIN «RED»</span>
+                <span className="text-[#1D4ED8]">× K</span>
+                <span className="text-[#B45309]">«XBL»</span>
+                <span className="text-[#5B21B6]">× K⁻¹</span>
+                <span className="text-[#047857]">«RED»</span>
+              </div>
+              <p className="text-xs text-[#64748B] leading-snug">
+                Luis A. Mamani · Pier A. Ninantay · Sadhu J. Gonza · Fabrissio J. Chaman
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={() => void togglePresentation()}
+              className="pressable w-full rounded-full bg-[#1D4ED8] text-white py-3.5 px-5 text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              Iniciar Presentación en Horizontal
+            </button>
+            <p className="text-center text-xs text-[#64748B]">
+              En Android gira automáticamente a pantalla completa; en iOS rota tu teléfono.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAllowPortraitView(true)}
+              className="pressable w-full py-2 text-xs font-semibold text-[#475569] underline underline-offset-4 cursor-pointer"
+            >
+              Explorar vista previa en vertical
+            </button>
+          </div>
         </div>
       )}
 
@@ -555,7 +605,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
 
       {/* Mobile portrait guidance overlay (graceful fallback when iOS/Safari blocks screen.orientation.lock) */}
       <AnimatePresence>
-        {isPresenting && isPortraitMobile && !dismissedRotateHint && (
+        {isPresenting && isPortraitNarrow && !dismissedRotateHint && (
           <motion.div
             data-interactive="true"
             initial={{ opacity: 0 }}
