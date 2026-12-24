@@ -26,7 +26,7 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 - **Modo Presentación en Escritorio (Cápsula «Empezar» en esquina inferior izquierda):** Una cápsula compacta **▶ Empezar** en la esquina inferior izquierda activa pantalla completa (`Fullscreen API`) y desaparece durante la proyección (`Esc` sale limpiamente).
 - **Navegación Segura por Cuartos Laterales (1/4 · 2/4 · 1/4):** Solo los clics en el **cuarto izquierdo** (anterior) y el **cuarto derecho** (siguiente) navegan la presentación; los **2/4 centrales** ignoran clics para evitar cambios accidentales al señalar o interactuar (también disponible vía flechas inferiores y teclado).
 - **Lectura Vertical Fluida en Móvil:** En pantallas móviles (`< 768px`) la web se adapta automáticamente a un recorrido vertical natural sin botón Empezar y con las 35 láminas ya completadas y separadas por líneas sutiles.
-- **Accesos Directos desde la Portada:** Enlaces integrados al **Informe completo (PDF)**, a los **4 scripts Python reales** dentro de este repositorio y al **Repositorio GitHub**.
+- **Accesos Directos y Descarga PDF:** Portada con enlaces al **Informe (PDF)**, a los **4 scripts Python reales** y al **Repositorio GitHub**; la diapositiva final incluye **«Descargar Presentación (PDF)»** con las 35 láminas vectoriales 16:9 idénticas a la presentación web.
 - **Animaciones Automáticas + Revelado Pedagógico:** Las demostraciones puramente visuales (Portada, multiplicaciones en bucle, mapa $\mathbb{Z}_{27}$, transposición $\text{Cof}(K) \leftrightarrow \text{Adj}(K)$, verificación $K \cdot K^{-1}$ y recorrido de código) corren en bucle automático tipo GIF (con pausa manual al tocar controles), mientras el clic se reserva para revelar información nueva — nunca cambia de diapositiva sin interacción.
 - **Animaciones Matemáticas Reales en $\mathbb{Z}_{27}$:**
   - Reloj interactivo de aritmética modular ($\mathbb{Z}_{12}$).
@@ -52,7 +52,8 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 │   ├── Encriptacion y Desencriptacion Hill Paso a Paso.py
 │   └── Menu desifrado y cifrado Hill.py
 ├── public/
-│   ├── docs/                    # Informe académico oficial (PDF + DOCX)
+│   ├── docs/                    # Informe académico y Presentación exportada (35 págs. 16:9)
+│   │   ├── Presentacion_Cifrado_de_Hill_UNSAAC.pdf
 │   │   ├── Informe_Cifrado_de_Hill_UNSAAC.pdf
 │   │   └── Informe_Cifrado_de_Hill_UNSAAC.docx
 │   └── assets/                  # Logos oficiales UNSAAC/EPISI, og-preview y visuales IA

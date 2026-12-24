@@ -351,3 +351,62 @@ input[type='number'] {
   flex-wrap: wrap !important;
   padding-top: 12px !important;
 }
+
+/* ── Exact 16:9 Vector PDF Export Mode (?print=1) ── */
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+html.print-mode-root,
+html.print-mode-root body,
+html.print-mode-root #root {
+  width: 1280px !important;
+  height: auto !important;
+  overflow: visible !important;
+  background-color: var(--bg-canvas) !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+.print-deck {
+  width: 1280px;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.print-slide-page {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--bg-canvas);
+  page-break-after: always;
+  break-after: page;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.print-slide-page:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+html.print-mode-root .print-hide {
+  display: none !important;
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    width: 1280px !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

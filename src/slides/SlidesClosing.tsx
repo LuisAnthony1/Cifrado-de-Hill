@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  Download,
   ExternalLink,
   FlaskConical,
   RotateCcw,
@@ -323,9 +324,9 @@ export const Slide35ReferencesClosing: React.FC<SlideProps> = ({ goToSlide }) =>
         </ul>
       </div>
 
-      {/* Memorable closing bar with Official UNSAAC & Carrera Logos */}
-      <div className="surface-elevated rounded-2xl px-6 py-4 border-[#BFDBFE] bg-[#F8FAFF] flex items-center justify-between gap-5">
-        <div className="flex items-center gap-4">
+      {/* Memorable closing bar with Official UNSAAC & Carrera Logos + Direct PDF Presentation Download */}
+      <div className="surface-elevated rounded-2xl px-5 py-3.5 border-[#BFDBFE] bg-[#F8FAFF] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
             <img
               src="/assets/logo-unsaac.png"
@@ -340,32 +341,40 @@ export const Slide35ReferencesClosing: React.FC<SlideProps> = ({ goToSlide }) =>
               />
             </div>
           </div>
-          <div>
-            <h2 className="font-display text-[30px] font-extrabold tracking-tight text-[#0F172A] leading-tight">
+          <div className="min-w-0">
+            <h2 className="font-display text-[25px] font-extrabold tracking-tight text-[#0F172A] leading-tight">
               ¿Preguntas? <span className="text-[#1D4ED8]">Muchas gracias por su atención.</span>
             </h2>
-            <p className="mt-0.5 text-[15px] text-[#475569]">
-              UNSAAC · Escuela Profesional de Ingeniería Informática y de Sistemas · Álgebra Lineal
-              Computacional 2026-II
+            <p className="mt-0.5 text-[14px] text-[#475569] truncate">
+              UNSAAC · Ingeniería Informática y de Sistemas · Álgebra Lineal Computacional 2026-II
             </p>
           </div>
         </div>
 
-        <div data-interactive="true" className="flex items-center gap-2.5 shrink-0">
+        <div data-interactive="true" className="print-hide flex items-center gap-2 shrink-0">
+          <a
+            href="/docs/Presentacion_Cifrado_de_Hill_UNSAAC.pdf"
+            download="Presentacion_Cifrado_de_Hill_UNSAAC.pdf"
+            title="Descargar las 35 diapositivas completas en PDF (16:9)"
+            className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#047857] text-white px-4 py-2.5 text-[13px] font-bold hover:bg-[#065F46] shadow-sm cursor-pointer whitespace-nowrap"
+          >
+            <Download className="w-4 h-4 shrink-0" />
+            Descargar Presentación (PDF)
+          </a>
           <button
             type="button"
             onClick={() => goToSlide(27)}
-            className="pressable inline-flex items-center gap-2 rounded-full bg-[#1D4ED8] text-white px-4.5 py-2.5 text-[13.5px] font-bold hover:bg-[#1E40AF] shadow-sm cursor-pointer"
+            className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#1D4ED8] text-white px-3.5 py-2.5 text-[13px] font-bold hover:bg-[#1E40AF] shadow-sm cursor-pointer whitespace-nowrap"
           >
-            <FlaskConical className="w-4 h-4" />
-            Abrir Laboratorio
+            <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+            Laboratorio
           </button>
           <button
             type="button"
             onClick={() => goToSlide(0)}
-            className="pressable inline-flex items-center gap-1.5 rounded-full bg-white border border-[#CBD5E1] text-[#334155] px-4 py-2.5 text-[13.5px] font-bold hover:border-[#94A3B8] cursor-pointer"
+            className="pressable inline-flex items-center gap-1.5 rounded-full bg-white border border-[#CBD5E1] text-[#334155] px-3.5 py-2.5 text-[13px] font-bold hover:border-[#94A3B8] cursor-pointer whitespace-nowrap"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
             Inicio
           </button>
         </div>

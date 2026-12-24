@@ -50,7 +50,7 @@ export function useAutoCycle(
 
   return {
     index: disabled ? initialIndex : index,
-    isAuto: !isManual && !disabled,
+    isAuto: !isManual || disabled,
     selectManual,
     resumeAuto,
   };

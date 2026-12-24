@@ -65,6 +65,18 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
   const [isMobileView, setIsMobileView] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false,
   );
+  const isPrintMode = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('print') === '1';
+  }, []);
+
+  useEffect(() => {
+    if (!isPrintMode) return;
+    document.documentElement.classList.add('print-mode-root');
+    return () => {
+      document.documentElement.classList.remove('print-mode-root');
+    };
+  }, [isPrintMode]);
 
   // Touch swipe state for tablet landscape mode
   const touchStartX = useRef<number | null>(null);
@@ -326,6 +338,41 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     const subFraction = currentSlide.maxStep > 0 ? step / (currentSlide.maxStep + 1) : 0;
     return ((slideIdx + subFraction + 0.15) / totalSlides) * 100;
   }, [currentSlide.maxStep, slideIdx, slides.length, step]);
+
+  /* ── PRINT / PDF EXPORT MODE (?print=1): Exact 35 pages at 1280×720 with every slide completed ── */
+  if (isPrintMode) {
+    return (
+      <StaticModeContext.Provider value={true}>
+        <MotionConfig reducedMotion="always">
+          <div className="print-deck">
+            {slides.map((slideDef) => {
+              const SlideComponent = slideDef.component;
+              const printStep = slideDef.number === 27 ? 0 : slideDef.maxStep;
+              return (
+                <section
+                  key={slideDef.id}
+                  className="print-slide-page atelier-grid"
+                >
+                  <SlideComponent
+                    step={printStep}
+                    maxStep={slideDef.maxStep}
+                    goToSlide={() => {}}
+                    setStep={() => {}}
+                  />
+                  {/* Subtle slide page number in the exact bottom-right corner matching the presentation */}
+                  <div className="absolute bottom-2.5 right-4 z-30 pointer-events-none">
+                    <span className="tabular-math text-[11px] font-semibold text-[#64748B]/80">
+                      {String(slideDef.number).padStart(2, '0')} / {slides.length}
+                    </span>
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </MotionConfig>
+      </StaticModeContext.Provider>
+    );
+  }
 
   /* ── MOBILE MODE (<768px): Natural continuous vertical scrolling, NO Play button, NO entrance animations, all slides completed ── */
   if (isMobileView) {
