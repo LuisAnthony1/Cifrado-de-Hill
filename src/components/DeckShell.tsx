@@ -14,6 +14,59 @@ import { StaticModeContext } from '../hooks/useAutoCycle';
 const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 720;
 const MOBILE_BREAKPOINT = 768;
+const SESSION_POS_KEY = 'hill-deck-position-v1';
+
+function resolveInitialPosition(slides: SlideDefinition[]): { slideIdx: number; step: number } {
+  if (typeof window === 'undefined' || slides.length === 0) {
+    return { slideIdx: 0, step: 0 };
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const compact = params.get('s');
+  if (compact) {
+    const [sPart, stPart] = compact.split('.');
+    const sNum = Number.parseInt(sPart, 10);
+    if (!Number.isNaN(sNum) && sNum >= 1 && sNum <= slides.length) {
+      const idx = sNum - 1;
+      const stNum = stPart !== undefined ? Number.parseInt(stPart, 10) : 0;
+      const clampedStep =
+        !Number.isNaN(stNum) && stNum >= 0 ? Math.min(stNum, slides[idx].maxStep) : 0;
+      return { slideIdx: idx, step: clampedStep };
+    }
+  }
+
+  const slideParam = Number.parseInt(params.get('slide') ?? '', 10);
+  if (!Number.isNaN(slideParam) && slideParam >= 1 && slideParam <= slides.length) {
+    const idx = slideParam - 1;
+    const stepParam = Number.parseInt(params.get('step') ?? '', 10);
+    const clampedStep =
+      !Number.isNaN(stepParam) && stepParam >= 0 ? Math.min(stepParam, slides[idx].maxStep) : 0;
+    return { slideIdx: idx, step: clampedStep };
+  }
+
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_POS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { slideIdx?: number; step?: number };
+      if (
+        typeof parsed.slideIdx === 'number' &&
+        parsed.slideIdx >= 0 &&
+        parsed.slideIdx < slides.length
+      ) {
+        const idx = Math.trunc(parsed.slideIdx);
+        const st =
+          typeof parsed.step === 'number' && parsed.step >= 0
+            ? Math.min(Math.trunc(parsed.step), slides[idx].maxStep)
+            : 0;
+        return { slideIdx: idx, step: st };
+      }
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+
+  return { slideIdx: 0, step: 0 };
+}
 
 interface DeckShellProps {
   slides: SlideDefinition[];
@@ -29,32 +82,9 @@ type FullscreenEl = HTMLElement & {
 };
 
 export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
-  const [slideIdx, setSlideIdx] = useState(() => {
-    if (typeof window === 'undefined') return 0;
-    const params = new URLSearchParams(window.location.search);
-    const compact = params.get('s');
-    if (compact) {
-      const [sPart] = compact.split('.');
-      const sNum = Number.parseInt(sPart, 10);
-      if (!Number.isNaN(sNum) && sNum >= 1 && sNum <= slides.length) return sNum - 1;
-    }
-    const s = Number.parseInt(params.get('slide') ?? '', 10);
-    if (!Number.isNaN(s) && s >= 1 && s <= slides.length) return s - 1;
-    return 0;
-  });
-
-  const [step, setStep] = useState(() => {
-    if (typeof window === 'undefined') return 0;
-    const params = new URLSearchParams(window.location.search);
-    const compact = params.get('s');
-    if (compact && compact.includes('.')) {
-      const [, stPart] = compact.split('.');
-      const stNum = Number.parseInt(stPart, 10);
-      if (!Number.isNaN(stNum) && stNum >= 0) return stNum;
-    }
-    const st = Number.parseInt(params.get('step') ?? '', 10);
-    return !Number.isNaN(st) && st >= 0 ? st : 0;
-  });
+  const initialPos = useMemo(() => resolveInitialPosition(slides), [slides]);
+  const [slideIdx, setSlideIdx] = useState(initialPos.slideIdx);
+  const [step, setStep] = useState(initialPos.step);
 
   const [direction, setDirection] = useState<1 | -1>(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -77,6 +107,36 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
       document.documentElement.classList.remove('print-mode-root');
     };
   }, [isPrintMode]);
+
+  // Persist current slide & sub-step in URL (?s=...) and sessionStorage so refreshing (F5/Ctrl+R)
+  // always stays on the exact active slide & step instead of resetting back to Slide 01.
+  useEffect(() => {
+    if (typeof window === 'undefined' || isPrintMode || isMobileView) return;
+
+    try {
+      window.sessionStorage.setItem(SESSION_POS_KEY, JSON.stringify({ slideIdx, step }));
+    } catch {
+      // Ignore storage access errors
+    }
+
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('slide');
+      url.searchParams.delete('step');
+      if (slideIdx === 0 && step === 0) {
+        url.searchParams.delete('s');
+      } else {
+        url.searchParams.set('s', step > 0 ? `${slideIdx + 1}.${step}` : String(slideIdx + 1));
+      }
+      const nextRelative = `${url.pathname}${url.search}${url.hash}`;
+      const currRelative = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextRelative !== currRelative) {
+        window.history.replaceState(null, '', nextRelative);
+      }
+    } catch {
+      // Ignore history API restrictions
+    }
+  }, [isMobileView, isPrintMode, slideIdx, step]);
 
   // Touch swipe state for tablet landscape mode
   const touchStartX = useRef<number | null>(null);
