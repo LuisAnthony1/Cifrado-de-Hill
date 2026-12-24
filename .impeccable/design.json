@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T06:58:00.000Z",
+  "title": "Design System: Taller Criptográfico Diurno — Cifrado de Hill UNSAAC",
+  "extensions": {
+    "colorMeta": {
+      "canvas-alabaster": {
+        "role": "neutral",
+        "displayName": "Canvas Alabaster",
+        "canonical": "#F6F8FB",
+        "tonalRamp": ["#0F172A", "#1E293B", "#334155", "#64748B", "#94A3B8", "#CBD5E1", "#E2E8F0", "#F6F8FB"]
+      },
+      "cobalt-matrix": {
+        "role": "primary",
+        "displayName": "Cobalt Matrix",
+        "canonical": "#1D4ED8",
+        "tonalRamp": ["#1E3A8A", "#1E40AF", "#1D4ED8", "#2563EB", "#3B82F6", "#60A5FA", "#BFDBFE", "#EFF6FF"]
+      },
+      "emerald-plain": {
+        "role": "secondary",
+        "displayName": "Emerald Plain",
+        "canonical": "#047857",
+        "tonalRamp": ["#064E3B", "#065F46", "#047857", "#059669", "#10B981", "#34D399", "#A7F3D0", "#ECFDF5"]
+      },
+      "amber-cipher": {
+        "role": "secondary",
+        "displayName": "Amber Cipher",
+        "canonical": "#B45309",
+        "tonalRamp": ["#78350F", "#92400E", "#B45309", "#D97706", "#F59E0B", "#FBBF24", "#FDE68A", "#FFFBEB"]
+      },
+      "violet-inverse": {
+        "role": "tertiary",
+        "displayName": "Violet Inverse",
+        "canonical": "#5B21B6",
+        "tonalRamp": ["#3B0764", "#4C1D95", "#5B21B6", "#6D28D9", "#7C3AED", "#A78BFA", "#DDD6FE", "#F5F3FF"]
+      },
+      "crimson-alert": {
+        "role": "tertiary",
+        "displayName": "Crimson Alert",
+        "canonical": "#BE123C",
+        "tonalRamp": ["#4C0519", "#881337", "#9F1239", "#BE123C", "#E11D48", "#FB7185", "#FECDD3", "#FFF1F2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Carátula UNSAAC y separadores de sección." },
+      "headline": { "displayName": "Headline", "purpose": "Encabezados principales de las 35 diapositivas." },
+      "body": { "displayName": "Body", "purpose": "Explicaciones académicas y conclusiones." },
+      "math": { "displayName": "Math & Code", "purpose": "Matrices, vectores columna, congruencias Z27 y Python." }
+    },
+    "shadows": [
+      {
+        "name": "surface-card",
+        "value": "0 2px 10px -2px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03)",
+        "purpose": "Elevación base para tarjetas de contenido y tablas."
+      },
+      {
+        "name": "surface-elevated",
+        "value": "0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04)",
+        "purpose": "Escenarios interactivos, matriz clave y consola de evidencias."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-strong",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Transiciones entre diapositivas, revelación de pasos y respuesta táctil."
+      },
+      {
+        "name": "ease-in-out-strong",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Desplazamientos coordinados dentro del escenario."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile-portrait", "value": "390px" },
+      { "name": "mobile-landscape", "value": "844px" },
+      { "name": "stage-16-9", "value": "1280px" },
+      { "name": "desktop", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Play Trigger",
+      "kind": "button",
+      "refersTo": "play-trigger",
+      "description": "Botón circular superior solo icono Play para iniciar pantalla completa y rotación horizontal.",
+      "html": "<button class=\"ds-play-trigger\" aria-label=\"Iniciar presentación\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg></button>",
+      "css": ".ds-play-trigger { width: 32px; height: 32px; border-radius: 9999px; background: #1D4ED8; color: #FFFFFF; border: 1px solid #1E40AF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease; } .ds-play-trigger:hover { background: #1E40AF; } .ds-play-trigger:active { transform: scale(0.96); }"
+    },
+    {
+      "name": "Matrix Cell",
+      "kind": "custom",
+      "refersTo": "matrix-cell",
+      "description": "Celda tabular de matriz clave K con estado activo por fila o cofactor.",
+      "html": "<div class=\"ds-matrix-row\"><span class=\"ds-matrix-cell\">2</span><span class=\"ds-matrix-cell ds-matrix-cell-active\">3</span><span class=\"ds-matrix-cell\">1</span></div>",
+      "css": ".ds-matrix-row { display: inline-flex; gap: 6px; } .ds-matrix-cell { width: 40px; height: 40px; border-radius: 8px; background: #F8FAFF; border: 1px solid #DBEAFE; color: #0F172A; font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; } .ds-matrix-cell-active { background: #1D4ED8; border-color: #1D4ED8; color: #FFFFFF; }"
+    },
+    {
+      "name": "Formula Banner",
+      "kind": "chip",
+      "refersTo": "formula-banner",
+      "description": "Banda destacada para ecuaciones modulares centrales en Z27.",
+      "html": "<div class=\"ds-formula-banner\">C ≡ K · P (mod 27)</div>",
+      "css": ".ds-formula-banner { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; border-radius: 12px; padding: 12px 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px; text-align: center; }"
+    },
+    {
+      "name": "Surface Panel",
+      "kind": "card",
+      "refersTo": "surface-panel",
+      "description": "Panel cerámico elevado sobre el lienzo alabastro diurno.",
+      "html": "<div class=\"ds-surface-panel\"><div class=\"ds-surface-title\">Escenario ERP Bancario</div><p class=\"ds-surface-body\">Protección del PIN alfabético RED mediante bloques 3×3 en ℤ₂₇.</p></div>",
+      "css": ".ds-surface-panel { background: #FFFFFF; border: 1px solid #DCE3EE; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05); font-family: 'Source Sans 3', sans-serif; } .ds-surface-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 18px; color: #0F172A; margin-bottom: 6px; } .ds-surface-body { margin: 0; font-size: 14px; color: #475569; }"
+    },
+    {
+      "name": "Step Pill",
+      "kind": "nav",
+      "refersTo": "formula-banner",
+      "description": "Control discreto de navegación de paso interno o escenario de consola.",
+      "html": "<button class=\"ds-step-pill\">Fila 3 · L</button>",
+      "css": ".ds-step-pill { background: #B45309; color: #FFFFFF; border: 1px solid #B45309; border-radius: 9999px; padding: 5px 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-step-pill:active { transform: scale(0.96); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Taller Criptográfico Diurno",
+    "overview": "Una superficie de exhibición matemática luminosa que combina la disciplina tipográfica de los catálogos suizos con la claridad auditada de un cuaderno de álgebra lineal proyectado en aula. El sistema rechaza deliberadamente las diapositivas oscuras con encabezados neón y las láminas corporativas estáticas de viñetas.",
+    "keyCharacteristics": [
+      "Lienzo alabastro luminoso (#F6F8FB) optimizado para proyectores académicos y pantallas móviles sin fatiga visual.",
+      "Codificación cromática estricta por función algebraica que se mantiene idéntica a lo largo de las 35 pantallas.",
+      "Escenario fijo proporcional 16:9 (1280 × 720) con escalado fluido y cero scroll en cualquier dispositivo.",
+      "Animaciones hardware-accelerated de respuesta inmediata y retroalimentación táctil scale(0.96)."
+    ],
+    "rules": [
+      {
+        "name": "The Semantic Algebra Rule",
+        "body": "Un color nunca cambia de significado entre diapositivas: verde siempre es texto claro o validez modular, azul siempre es K, ámbar siempre es texto cifrado o residuo mod 27, violeta siempre es K⁻¹ y carmesí siempre señala riesgo o invalidez.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Integrity Rule",
+        "body": "Ninguna matriz, tabla de residuos o bloque de código usa cifras proporcionales; toda alineación numérica usa tabular-nums para evitar saltos horizontales al animar pasos.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do mantener siempre el lienzo fijo sin scroll (100vw × 100dvh) y las 35 diapositivas centradas dentro del escenario proporcional 16:9.",
+      "Do respetar la codificación semántica de los cinco colores algebraicos y animar únicamente transform y opacity.",
+      "Do proteger todo control interactivo interno con data-interactive=\"true\" para que interactuar no avance la diapositiva."
+    ],
+    "donts": [
+      "Don't añadir fondos oscuros, texto con degradados, bordes decorativos en un solo costado ni kickers en mayúsculas sobre encabezados.",
+      "Don't animar entradas desde scale(0) ni usar curvas ease-in en elementos interactivos.",
+      "Don't sustituir cálculos exactos de enteros módulo 27 por aproximaciones de punto flotante."
+    ]
+  }
+}

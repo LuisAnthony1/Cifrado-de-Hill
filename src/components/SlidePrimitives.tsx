@@ -1,0 +1,156 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { AccentTone, toneClasses } from './MathBlocks';
+
+/**
+ * Standard content slide container locked to the 1280x720 fixed stage.
+ * Zero eyebrows/kickers above headings: headings carry their own weight cleanly.
+ */
+export const SlideLayout: React.FC<{
+  title: string;
+  subtitle?: string;
+  slideNumber: number;
+  sectionLabel: string;
+  rightBadge?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ title, subtitle, slideNumber, sectionLabel, rightBadge, children }) => {
+  return (
+    <div className="w-full h-full flex flex-col px-12 pt-11 pb-8 select-none">
+      {/* Top editorial header row */}
+      <header className="flex items-start justify-between gap-6 pb-4 border-b border-[#DCE3EE]">
+        <div className="min-w-0">
+          <h1 className="font-display text-[32px] leading-[1.12] font-bold tracking-[-0.025em] text-[#0F172A]">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="mt-1.5 text-[16px] leading-snug text-[#475569] max-w-[82ch]">
+              {subtitle}
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-3 shrink-0 pt-1">
+          {rightBadge}
+          <div className="flex items-center gap-2 rounded-full bg-white border border-[#DCE3EE] px-3.5 py-1.5 text-xs font-semibold text-[#475569] shadow-xs">
+            <span>{sectionLabel}</span>
+            <span className="text-[#CBD5E1]">|</span>
+            <span className="tabular-math text-[#1D4ED8] font-bold">
+              {String(slideNumber).padStart(2, '0')} / 35
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main fixed-height content region */}
+      <main className="flex-1 min-h-0 pt-5 flex flex-col justify-center">{children}</main>
+    </div>
+  );
+};
+
+/**
+ * Architectural section divider slide — bold daylight typography + optional bespoke AI artwork.
+ */
+export const SectionDivider: React.FC<{
+  indexNumber: string;
+  title: string;
+  description: string;
+  formula?: string;
+  tone?: AccentTone;
+  imageSrc?: string;
+  imageAlt?: string;
+  highlights?: string[];
+  step: number;
+}> = ({
+  indexNumber,
+  title,
+  description,
+  formula,
+  tone = 'cobalt',
+  imageSrc,
+  imageAlt,
+  highlights = [],
+  step,
+}) => {
+  const palette = toneClasses(tone);
+
+  return (
+    <div className="w-full h-full grid grid-cols-12 items-center gap-10 px-14 py-12 select-none relative">
+      <div className="absolute top-10 right-14">
+        <span
+          className={`tabular-math text-xs font-bold px-3.5 py-1.5 rounded-full border ${palette.bg} ${palette.border} ${palette.text}`}
+        >
+          Sección {indexNumber}
+        </span>
+      </div>
+
+      <div className={imageSrc ? 'col-span-7 flex flex-col justify-center' : 'col-span-10 col-start-2 flex flex-col justify-center'}>
+        <motion.h1
+          initial={{ opacity: 0, transform: 'translateY(10px)' }}
+          animate={{ opacity: 1, transform: 'translateY(0px)' }}
+          transition={{ duration: 0.34, ease: [0.23, 1, 0.32, 1] }}
+          className="font-display text-[54px] leading-[1.04] font-extrabold tracking-[-0.03em] text-[#0F172A]"
+        >
+          {title}
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, transform: 'translateY(8px)' }}
+          animate={{ opacity: 1, transform: 'translateY(0px)' }}
+          transition={{ duration: 0.34, delay: 0.06, ease: [0.23, 1, 0.32, 1] }}
+          className="mt-5 text-[20px] leading-relaxed text-[#475569] max-w-[56ch]"
+        >
+          {description}
+        </motion.p>
+
+        {formula && (
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: step >= 1 || highlights.length === 0 ? 1 : 0.35,
+              transform: step >= 1 || highlights.length === 0 ? 'translateY(0px)' : 'translateY(6px)',
+            }}
+            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            className={`mt-7 inline-flex self-start tabular-math text-[22px] font-bold px-6 py-3.5 rounded-2xl border ${palette.bg} ${palette.border} ${palette.text}`}
+          >
+            {formula}
+          </motion.div>
+        )}
+
+        {highlights.length > 0 && (
+          <div className="mt-7 flex flex-wrap gap-3">
+            {highlights.map((item, idx) => (
+              <motion.span
+                key={item}
+                initial={false}
+                animate={{
+                  opacity: step >= 1 || idx === 0 ? 1 : 0.3,
+                  transform: step >= 1 || idx === 0 ? 'scale(1)' : 'scale(0.97)',
+                }}
+                transition={{ duration: 0.25, delay: idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
+                className="rounded-xl bg-white border border-[#DCE3EE] px-4 py-2 text-sm font-semibold text-[#334155] shadow-xs"
+              >
+                {item}
+              </motion.span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {imageSrc && (
+        <motion.div
+          initial={{ opacity: 0, transform: 'scale(0.96)' }}
+          animate={{ opacity: 1, transform: 'scale(1)' }}
+          transition={{ duration: 0.4, delay: 0.08, ease: [0.23, 1, 0.32, 1] }}
+          className="col-span-5 flex items-center justify-center"
+        >
+          <div className="w-full rounded-[24px] overflow-hidden bg-white border border-[#DCE3EE] p-3 surface-elevated">
+            <img
+              src={imageSrc}
+              alt={imageAlt ?? title}
+              className="w-full h-[360px] object-cover rounded-[16px]"
+            />
+          </div>
+        </motion.div>
+      )}
+    </div>
+  );
+};
