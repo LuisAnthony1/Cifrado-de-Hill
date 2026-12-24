@@ -273,7 +273,7 @@ const ReferenceRow: React.FC<{ item: ReferenceEntry }> = ({ item }) => (
 
 export const Slide35ReferencesClosing: React.FC<SlideProps> = ({ goToSlide }) => (
   <SlideLayout
-    title="Referencias Bibliográficas (APA 7.ª Edición) y Cierre"
+    title="Referencias"
     subtitle="Fuentes académicas verificadas con enlaces directos a documentos oficiales, tesis y estándares NIST."
     slideNumber={35}
     sectionLabel="Referencias"
