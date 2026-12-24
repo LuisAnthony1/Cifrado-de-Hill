@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2 } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
-import { FormulaBanner, MatrixGrid, StepReveal, VectorColumn } from '../components/MathBlocks';
+import { MatrixGrid, StepReveal, VectorColumn } from '../components/MathBlocks';
+import { AnimatedTransposeMatrix, FlyingDotProductBar } from '../components/MathMotion';
 import { calcularCofactores, DEFAULT_INV_K, DEFAULT_KEY_K } from '../lib/hillMath';
 
 /* ── SLIDE 23: FLUJO DE DESENCRIPTACIÓN (7 PASOS) Y LAPLACE ── */
@@ -19,13 +20,12 @@ const FLOW_STEPS = [
 
 export const Slide23DecryptFlowLaplace: React.FC<SlideProps> = ({ step }) => (
   <SlideLayout
-    title="Fase de Desencriptación: Flujo en 7 Pasos y Verificación por Laplace"
+    title="Fase de Desencriptación: Flujo en 7 Pasos y Laplace"
     subtitle="Construcción auditada de K⁻¹ ≡ (det K)⁻¹ · Adj(K) (mod 27) y doble comprobación del determinante."
     slideNumber={23}
     sectionLabel="Desencriptación"
   >
     <div className="flex flex-col gap-5 h-full justify-center">
-      {/* 7-step instrument strip */}
       <div className="grid grid-cols-7 gap-2.5">
         {FLOW_STEPS.map((fs, idx) => (
           <motion.div
@@ -44,14 +44,13 @@ export const Slide23DecryptFlowLaplace: React.FC<SlideProps> = ({ step }) => (
                   : 'bg-white border-[#DCE3EE]'
             }`}
           >
-            <span className="tabular-math text-[11px] font-bold text-[#64748B]">PASO {fs.n}</span>
-            <p className="mt-1 font-display text-sm font-bold text-[#0F172A]">{fs.label}</p>
-            <p className="mt-1.5 tabular-math text-[11px] font-bold text-[#1D4ED8]">{fs.val}</p>
+            <span className="tabular-math text-[12px] font-bold text-[#64748B]">PASO {fs.n}</span>
+            <p className="mt-1 font-display text-[15.5px] font-bold text-[#0F172A]">{fs.label}</p>
+            <p className="mt-1.5 tabular-math text-[12.5px] font-bold text-[#1D4ED8]">{fs.val}</p>
           </motion.div>
         ))}
       </div>
 
-      {/* Laplace verification card */}
       <StepReveal visible={step >= 1} dimmedWhenHidden>
         <div className="surface-elevated rounded-2xl p-6 grid grid-cols-12 gap-6 items-center">
           <div className="col-span-4 flex justify-center">
@@ -64,11 +63,11 @@ export const Slide23DecryptFlowLaplace: React.FC<SlideProps> = ({ step }) => (
             />
           </div>
 
-          <div className="col-span-8 space-y-3">
-            <h2 className="font-display text-xl font-bold text-[#0F172A]">
+          <div className="col-span-8 space-y-3.5">
+            <h2 className="font-display text-[22px] font-bold text-[#0F172A]">
               Comprobación del Determinante por Cofactores de Laplace
             </h2>
-            <div className="rounded-xl bg-[#F6F8FB] border border-[#DCE3EE] p-4 tabular-math text-[15px] space-y-2">
+            <div className="rounded-xl bg-[#F6F8FB] border border-[#DCE3EE] p-4 tabular-math text-[17px] space-y-2">
               <p>
                 det(K) = <strong className="text-[#1D4ED8]">+2</strong>·(1·1 − 2·2){' '}
                 <strong className="text-[#BE123C]">− 3</strong>·(1·1 − 2·3){' '}
@@ -76,15 +75,15 @@ export const Slide23DecryptFlowLaplace: React.FC<SlideProps> = ({ step }) => (
               </p>
               <p>
                 det(K) = 2(−3) − 3(−5) + 1(−1) = −6 + 15 − 1 ={' '}
-                <strong className="text-xl text-[#047857]">8</strong>
+                <strong className="text-[22px] text-[#047857]">8</strong>
               </p>
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-1.5 text-sm font-bold text-[#047857]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-1.5 text-[15px] font-bold text-[#047857]">
                 <CheckCircle2 className="w-4 h-4" /> Coincidencia total: Sarrus = Laplace = 8
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-1.5 text-sm font-bold text-[#1D4ED8] tabular-math">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-1.5 text-[15px] font-bold text-[#1D4ED8] tabular-math">
                 MCD(8, 27) = 1 → Invertible en ℤ₂₇
               </span>
             </div>
@@ -95,22 +94,50 @@ export const Slide23DecryptFlowLaplace: React.FC<SlideProps> = ({ step }) => (
   </SlideLayout>
 );
 
-/* ── SLIDE 24: CÁLCULO INTERACTIVO DE LOS 9 COFACTORES Y MATRIZ ADJUNTA ── */
-export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step }) => {
-  const { details, cofMatrix, adjMatrix } = calcularCofactores(DEFAULT_KEY_K);
+/* ── SLIDE 24: COFACTORES + TRANSPOSICIÓN ANIMADA EN MOVIMIENTO (CONTROLES ABAJO) ── */
+export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step, setStep }) => {
+  const { details, cofMatrix } = calcularCofactores(DEFAULT_KEY_K);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const current = details[selectedIdx];
+  const transposed = step >= 1;
 
   return (
     <SlideLayout
-      title="Cálculo de los Nueve Cofactores y Matriz Adjunta"
-      subtitle="Toca cualquier celda de K para tachar su fila/columna y aislar su menor 2×2. Al final transponemos Cof(K) → Adj(K)."
+      title="Cálculo de los Nueve Cofactores y Transposición a Adj(K)"
+      subtitle="Toca cualquier celda de K para extraer su menor 2×2 y pulsa «Transponer» abajo para ver cruzar los números."
       slideNumber={24}
       sectionLabel="Desencriptación"
+      bottomControls={
+        <div className="flex items-center gap-2.5 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setStep(0)}
+            className={`pressable text-[13.5px] font-bold px-4 py-1.5 rounded-full border cursor-pointer ${
+              !transposed
+                ? 'bg-[#B45309] text-white border-[#B45309]'
+                : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
+            }`}
+          >
+            Ver Matriz Cof(K)
+          </button>
+          <button
+            type="button"
+            onClick={() => setStep(transposed ? 0 : 1)}
+            className={`pressable inline-flex items-center gap-1.5 text-[13.5px] font-bold px-4 py-1.5 rounded-full border cursor-pointer ${
+              transposed
+                ? 'bg-[#5B21B6] text-white border-[#5B21B6]'
+                : 'bg-[#F5F3FF] text-[#5B21B6] border-[#DDD6FE] hover:bg-[#5B21B6] hover:text-white'
+            }`}
+          >
+            <ArrowLeftRight className="w-4 h-4" />
+            {transposed ? 'Adj(K) Transpuesta (Volver)' : 'Animar Transposición → Adj(K)'}
+          </button>
+        </div>
+      }
     >
       <div className="grid grid-cols-12 gap-5 h-full items-center">
-        {/* Left: Interactive K grid + Active Cofactor Inspector */}
-        <div className="col-span-5 flex flex-col gap-3.5">
+        {/* Left: Interactive K + animated extracted 2x2 minor */}
+        <div className="col-span-6 flex flex-col gap-3.5">
           <div className="surface-elevated rounded-2xl p-4 flex items-center justify-around">
             <MatrixGrid
               values={DEFAULT_KEY_K}
@@ -123,24 +150,29 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step }) => {
               size="sm"
             />
 
-            <div className="flex flex-col items-center">
-              <span className="text-xs font-bold text-[#5B21B6] mb-1">
+            <motion.div
+              key={`minor-${selectedIdx}`}
+              initial={{ opacity: 0, transform: 'translateX(-24px) scale(0.9)' }}
+              animate={{ opacity: 1, transform: 'translateX(0px) scale(1)' }}
+              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+              className="flex flex-col items-center"
+            >
+              <span className="text-[13px] font-bold text-[#5B21B6] mb-1">
                 Menor M{current.row + 1}
                 {current.col + 1}
               </span>
               <MatrixGrid values={current.minor} tone="violet" size="sm" />
-            </div>
+            </motion.div>
           </div>
 
-          {/* Detail formula box */}
-          <div className="rounded-2xl bg-[#F5F3FF] border border-[#DDD6FE] p-4 tabular-math text-sm space-y-1">
+          <div className="rounded-2xl bg-[#F5F3FF] border border-[#DDD6FE] p-4 tabular-math text-[15px] space-y-1">
             <div className="flex items-center justify-between">
               <span className="font-bold text-[#5B21B6]">
                 Cofactor C{current.row + 1}
                 {current.col + 1} = ({current.sign > 0 ? '+' : '−'}) · M{current.row + 1}
                 {current.col + 1}
               </span>
-              <span className="text-xs px-2 py-0.5 rounded bg-white text-[#4C1D95] border border-[#DDD6FE]">
+              <span className="text-xs px-2.5 py-0.5 rounded bg-white text-[#4C1D95] border border-[#DDD6FE]">
                 Signo (−1)^{current.row + current.col + 2}
               </span>
             </div>
@@ -148,14 +180,12 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step }) => {
               = ({current.sign > 0 ? '+' : '−'})({current.minor[0][0]}·{current.minor[1][1]} −{' '}
               {current.minor[0][1]}·{current.minor[1][0]}) ={' '}
               <strong>{current.rawValue}</strong> ≡{' '}
-              <strong className="text-[#047857] text-base">{current.modValue} (mod 27)</strong>
+              <strong className="text-[#047857] text-[17px]">{current.modValue} (mod 27)</strong>
             </p>
           </div>
-        </div>
 
-        {/* Center/Right: All 9 cofactors + Cof(K) -> Adj(K) */}
-        <div className="col-span-7 flex flex-col gap-4">
-          <div data-interactive="true" className="grid grid-cols-3 gap-2">
+          {/* 9 clickable cofactors */}
+          <div data-interactive="true" className="grid grid-cols-3 gap-1.5">
             {details.map((d, idx) => {
               const active = idx === selectedIdx;
               return (
@@ -163,35 +193,26 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = ({ step }) => {
                   key={`${d.row}-${d.col}`}
                   type="button"
                   onClick={() => setSelectedIdx(idx)}
-                  className={`pressable text-left rounded-xl px-3 py-2 border tabular-math text-xs transition-all cursor-pointer ${
+                  className={`pressable text-left rounded-xl px-3 py-1.5 border tabular-math text-[13px] transition-all cursor-pointer ${
                     active
                       ? 'bg-[#5B21B6] border-[#5B21B6] text-white shadow-sm'
                       : 'bg-white border-[#DCE3EE] text-[#334155] hover:border-[#A78BFA]'
                   }`}
                 >
-                  <span className="font-bold">
+                  <strong>
                     C{d.row + 1}
                     {d.col + 1}
-                  </span>
-                  <span className="ml-1.5 opacity-85">
-                    = {d.rawValue} ≡ <strong>{d.modValue}</strong>
-                  </span>
+                  </strong>{' '}
+                  = {d.rawValue} ≡ <strong>{d.modValue}</strong>
                 </button>
               );
             })}
           </div>
+        </div>
 
-          <StepReveal visible={step >= 1} dimmedWhenHidden>
-            <div className="surface-card rounded-2xl p-4 flex items-center justify-around">
-              <MatrixGrid values={cofMatrix} label="Cof(K) mod 27" tone="amber" size="sm" />
-              <div className="flex flex-col items-center gap-1 text-[#5B21B6]">
-                <span className="tabular-math text-xs font-bold">[Cof(K)]ᵀ</span>
-                <ArrowRight className="w-6 h-6" />
-                <span className="text-[11px] font-medium text-[#64748B]">Transponer</span>
-              </div>
-              <MatrixGrid values={adjMatrix} label="Adj(K) mod 27" tone="violet" size="sm" />
-            </div>
-          </StepReveal>
+        {/* Right: Physically transposing layout matrix Cof(K) <-> Adj(K) */}
+        <div className="col-span-6 surface-elevated rounded-2xl p-6 flex flex-col items-center justify-center h-full">
+          <AnimatedTransposeMatrix cofMatrix={cofMatrix} transposed={transposed} />
         </div>
       </div>
     </SlideLayout>
@@ -210,11 +231,12 @@ export const Slide25ExtendedEuclid: React.FC<SlideProps> = ({ step }) => {
       sectionLabel="Desencriptación"
     >
       <div className="grid grid-cols-12 gap-6 h-full items-center">
-        {/* Left: Extended Euclid */}
-        <div className="col-span-6 flex flex-col gap-3.5">
+        <div className="col-span-6 flex flex-col gap-4">
           <div className="surface-card rounded-2xl p-5">
-            <p className="text-xs font-bold text-[#1D4ED8] mb-2">1. Divisiones Sucesivas · MCD(27, 8)</p>
-            <div className="space-y-1.5 tabular-math text-[15px] text-[#0F172A]">
+            <p className="text-[14px] font-bold text-[#1D4ED8] mb-2">
+              1. Divisiones Sucesivas · MCD(27, 8)
+            </p>
+            <div className="space-y-1.5 tabular-math text-[17px] text-[#0F172A]">
               <p>27 = 3 · 8 + <strong className="text-[#B45309]">3</strong></p>
               <p>&nbsp;8 = 2 · 3 + <strong className="text-[#B45309]">2</strong></p>
               <p>&nbsp;3 = 1 · 2 + <strong className="text-[#047857]">1</strong></p>
@@ -223,52 +245,57 @@ export const Slide25ExtendedEuclid: React.FC<SlideProps> = ({ step }) => {
 
           <StepReveal visible={step >= 1} dimmedWhenHidden>
             <div className="surface-elevated rounded-2xl p-5 border-[#DDD6FE] bg-[#FAF8FF]">
-              <p className="text-xs font-bold text-[#5B21B6] mb-2">2. Sustitución Regresiva</p>
-              <div className="space-y-1.5 tabular-math text-sm text-[#0F172A]">
+              <p className="text-[14px] font-bold text-[#5B21B6] mb-2">2. Sustitución Regresiva</p>
+              <div className="space-y-1.5 tabular-math text-[16px] text-[#0F172A]">
                 <p>1 = 3 − 2 = 3 − (8 − 2·3) = 3·3 − 8</p>
                 <p>1 = 3(27 − 3·8) − 8 = 3·27 − <strong>10</strong>·8</p>
-                <p className="pt-2 text-base font-extrabold text-[#5B21B6]">
+                <p className="pt-2 text-[19px] font-extrabold text-[#5B21B6]">
                   −10 ≡ 27 − 10 = 17 (mod 27)
                 </p>
               </div>
-              <p className="mt-2.5 text-xs tabular-math font-bold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-3 py-1.5">
-                Verificación: 8 · 17 = 136 = 5(27) + 1 ≡ 1 (mod 27) ✔
+              <p className="mt-3 text-[14px] tabular-math font-bold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-3.5 py-2 inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4" />
+                Verificación: 8 · 17 = 136 = 5(27) + 1 ≡ 1 (mod 27)
               </p>
             </div>
           </StepReveal>
         </div>
 
-        {/* Right: Scalar multiplication -> K⁻¹ */}
         <div className="col-span-6 flex flex-col gap-4">
           <StepReveal visible={step >= 2} dimmedWhenHidden>
             <div className="surface-card rounded-2xl p-5">
-              <p className="text-xs font-bold text-[#B45309] mb-2.5">
-                3. Solo existen 3 valores distintos en Adj(K): {'{24, 26, 5}'}
+              <p className="text-[14px] font-bold text-[#B45309] mb-2.5">
+                3. Multiplicación Escalar · Solo 3 valores distintos en Adj(K): {'{24, 26, 5}'}
               </p>
-              <div className="space-y-2 tabular-math text-sm">
-                <div className="flex justify-between items-center rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2">
-                  <span>17 × 24 = 408 = 15(27) + 3</span>
-                  <strong className="text-[#5B21B6]">24 → 3</strong>
-                </div>
-                <div className="flex justify-between items-center rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2">
-                  <span>17 × 26 = 442 = 16(27) + 10</span>
-                  <strong className="text-[#5B21B6]">26 → 10</strong>
-                </div>
-                <div className="flex justify-between items-center rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2">
-                  <span>17 × 5 = 85 = 3(27) + 4</span>
-                  <strong className="text-[#5B21B6]">5 → 4</strong>
-                </div>
+              <div className="space-y-2 tabular-math text-[15.5px]">
+                {[
+                  { lhs: '17 × 24 = 408 = 15(27) + 3', rhs: '24 → 3' },
+                  { lhs: '17 × 26 = 442 = 16(27) + 10', rhs: '26 → 10' },
+                  { lhs: '17 × 5 = 85 = 3(27) + 4', rhs: '5 → 4' },
+                ].map((eq, i) => (
+                  <motion.div
+                    key={eq.rhs}
+                    initial={false}
+                    animate={{
+                      opacity: step >= 2 ? 1 : 0.25,
+                      transform: step >= 2 ? 'translateX(0px)' : 'translateX(-16px)',
+                    }}
+                    transition={{ duration: 0.28, delay: i * 0.1 }}
+                    className="flex justify-between items-center rounded-xl bg-[#FFFBEB] border border-[#FDE68A] px-4 py-2.5"
+                  >
+                    <span>{eq.lhs}</span>
+                    <strong className="text-[#5B21B6] text-[17px]">{eq.rhs}</strong>
+                  </motion.div>
+                ))}
               </div>
             </div>
           </StepReveal>
 
           <StepReveal visible={step >= 3} dimmedWhenHidden>
             <div className="surface-elevated rounded-2xl p-4 border-[#DDD6FE] flex items-center justify-around">
-              <div className="text-center">
-                <span className="tabular-math text-lg font-extrabold text-[#5B21B6]">17 ·</span>
-              </div>
+              <span className="tabular-math text-xl font-extrabold text-[#5B21B6]">17 ·</span>
               <MatrixGrid values={adjMatrix} label="Adj(K)" tone="amber" size="sm" />
-              <span className="tabular-math text-lg font-extrabold text-[#64748B]">≡</span>
+              <span className="tabular-math text-xl font-extrabold text-[#64748B]">≡</span>
               <MatrixGrid values={DEFAULT_INV_K} label="K⁻¹ (mod 27)" tone="violet" size="sm" />
             </div>
           </StepReveal>
@@ -278,7 +305,7 @@ export const Slide25ExtendedEuclid: React.FC<SlideProps> = ({ step }) => {
   );
 };
 
-/* ── SLIDE 26: VERIFICACIÓN ALGEBRAICA K · K⁻¹ ≡ I₃ (MOD 27) ── */
+/* ── SLIDE 26: VERIFICACIÓN ALGEBRAICA K · K⁻¹ ≡ I₃ CON NÚMEROS EN MOVIMIENTO Y CONTROLES ABAJO ── */
 const RAW_PROD: number[][] = [
   [28, 54, 27],
   [27, 28, 27],
@@ -290,39 +317,50 @@ const IDENTITY: number[][] = [
   [0, 0, 1],
 ];
 
-export const Slide26IdentityCheck: React.FC<SlideProps> = ({ step }) => {
+export const Slide26IdentityCheck: React.FC<SlideProps> = () => {
   const [cell, setCell] = useState<[number, number]>([0, 0]);
   const [r, c] = cell;
   const kRow = DEFAULT_KEY_K[r];
   const invCol = [DEFAULT_INV_K[0][c], DEFAULT_INV_K[1][c], DEFAULT_INV_K[2][c]];
-  const rawSum = RAW_PROD[r][c];
-  const modRes = IDENTITY[r][c];
 
   return (
     <SlideLayout
       title="Verificación Algebraica: K · K⁻¹ ≡ I₃ (mod 27)"
-      subtitle="Comprobamos que el producto modular devuelve exactamente la matriz identidad de orden 3. Toca cualquier celda del producto."
+      subtitle="Toca cualquier celda del producto (o los botones abajo) para ver moverse la fila de K y la columna de K⁻¹."
       slideNumber={26}
       sectionLabel="Desencriptación"
+      bottomControls={
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+          <span className="text-[13px] font-bold text-[#475569]">Probar posición:</span>
+          {(
+            [
+              [0, 0, 'F1×C1 (28≡1)'],
+              [0, 1, 'F1×C2 (54≡0)'],
+              [1, 1, 'F2×C2 (28≡1)'],
+              [2, 2, 'F3×C3 (28≡1)'],
+            ] as const
+          ).map(([nr, nc, lbl]) => (
+            <button
+              key={lbl}
+              type="button"
+              onClick={() => setCell([nr, nc])}
+              className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
+                r === nr && c === nc
+                  ? 'bg-[#047857] text-white border-[#047857]'
+                  : 'bg-[#F8FAFC] text-[#334155] border-[#DCE3EE]'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      }
     >
-      <div className="flex flex-col gap-5 h-full justify-center">
-        {/* Matrix chain */}
-        <div className="surface-elevated rounded-2xl p-5 flex items-center justify-center gap-3.5">
-          <MatrixGrid
-            values={DEFAULT_KEY_K}
-            label="K"
-            tone="cobalt"
-            highlightRow={r}
-            size="sm"
-          />
+      <div className="flex flex-col gap-4 h-full justify-center">
+        <div className="surface-card rounded-2xl p-4 flex items-center justify-center gap-3.5">
+          <MatrixGrid values={DEFAULT_KEY_K} label="K" tone="cobalt" highlightRow={r} size="sm" />
           <span className="tabular-math text-xl font-bold text-[#64748B]">·</span>
-          <MatrixGrid
-            values={DEFAULT_INV_K}
-            label="K⁻¹"
-            tone="violet"
-            highlightCol={c}
-            size="sm"
-          />
+          <MatrixGrid values={DEFAULT_INV_K} label="K⁻¹" tone="violet" highlightCol={c} size="sm" />
           <span className="tabular-math text-xl font-bold text-[#64748B]">=</span>
           <MatrixGrid
             values={RAW_PROD}
@@ -343,40 +381,30 @@ export const Slide26IdentityCheck: React.FC<SlideProps> = ({ step }) => {
           />
         </div>
 
-        {/* Interactive dot-product detail */}
-        <div className="grid grid-cols-12 gap-5 items-center">
-          <div className="col-span-8 surface-card rounded-2xl p-5">
-            <p className="text-xs font-bold text-[#1D4ED8]">
-              Auditoría en vivo · Fila {r + 1} de K × Columna {c + 1} de K⁻¹
-            </p>
-            <p className="mt-2 tabular-math text-lg font-bold text-[#0F172A]">
-              ({kRow[0]}·{invCol[0]}) + ({kRow[1]}·{invCol[1]}) + ({kRow[2]}·{invCol[2]}) ={' '}
-              {kRow[0] * invCol[0]} + {kRow[1] * invCol[1]} + {kRow[2] * invCol[2]} ={' '}
-              <span className="text-[#B45309]">{rawSum}</span>
-            </p>
-            <p className="mt-1.5 tabular-math text-sm text-[#475569]">
-              {rawSum} = {Math.floor(rawSum / 27)} × 27 +{' '}
-              <strong className="text-[#047857] text-base">{modRes}</strong> &nbsp;⇒&nbsp; posición ({r + 1}, {c + 1}) ≡{' '}
-              <strong>{modRes}</strong> (mod 27)
-            </p>
-          </div>
+        {/* Live flying row x column dot product */}
+        <FlyingDotProductBar
+          animKey={`id-${r}-${c}`}
+          rowLabel={`F${r + 1}(K) × C${c + 1}(K⁻¹)`}
+          rowValues={kRow}
+          colValues={invCol}
+          rowTone="cobalt"
+          colTone="violet"
+          resultTone="emerald"
+        />
 
-          <StepReveal visible={step >= 1} dimmedWhenHidden className="col-span-4">
-            <div className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] p-5 text-center">
-              <CheckCircle2 className="w-8 h-8 text-[#047857] mx-auto mb-2" />
-              <p className="font-display text-lg font-bold text-[#065F46]">Identidad Validada</p>
-              <p className="mt-1 text-xs text-[#047857]">
-                Diagonal principal = 28 ≡ 1 · Resto = 27 o 54 ≡ 0.
-              </p>
-            </div>
-          </StepReveal>
+        <div className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] px-5 py-3 flex items-center justify-between text-[15px] font-semibold text-[#065F46]">
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-[#047857]" />
+            Diagonal principal = 28 ≡ 1 (mod 27) · Resto de entradas = 27 o 54 ≡ 0 (mod 27)
+          </span>
+          <span className="tabular-math font-extrabold text-[#047857]">K · K⁻¹ ≡ I₃</span>
         </div>
       </div>
     </SlideLayout>
   );
 };
 
-/* ── SLIDE 27: RECUPERACIÓN EXACTA DEL PIN ("XBL" -> "RED") Y VALIDACIÓN ("NCQ" -> "SOL") ── */
+/* ── SLIDE 27: RECUPERACIÓN EXACTA CON NÚMEROS EN MOVIMIENTO Y CONTROLES ABAJO ── */
 const RECOVERY_EXAMPLES = {
   red: {
     cipherLabel: '«XBL»',
@@ -408,71 +436,132 @@ const RECOVERY_EXAMPLES = {
 
 export const Slide27PinRecovery: React.FC<SlideProps> = ({ step }) => {
   const [activeKey, setActiveKey] = useState<'red' | 'sol'>('red');
+  const [rowIdx, setRowIdx] = useState(0);
   const effectiveKey = step >= 2 ? 'sol' : activeKey;
   const ex = RECOVERY_EXAMPLES[effectiveKey];
 
   return (
     <SlideLayout
       title={`Recuperación Exacta: ${ex.cipherLabel} → ${ex.plainLabel}`}
-      subtitle="Multiplicamos K⁻¹ por el vector cifrado y comprobamos reversibilidad sin pérdida en dos bloques independientes."
+      subtitle="Observa cómo cada fila de K⁻¹ multiplica al vector cifrado C para reconstruir exactamente el PIN original."
       slideNumber={27}
       sectionLabel="Desencriptación"
-      rightBadge={
-        <div data-interactive="true" className="flex items-center gap-1.5">
+      bottomControls={
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
           <button
             type="button"
-            onClick={() => setActiveKey('red')}
-            className={`pressable tabular-math text-xs font-bold px-3 py-1 rounded-full border cursor-pointer ${
+            onClick={() => {
+              setActiveKey('red');
+              setRowIdx(0);
+            }}
+            className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
               effectiveKey === 'red'
                 ? 'bg-[#047857] text-white border-[#047857]'
-                : 'bg-white text-[#475569] border-[#DCE3EE]'
+                : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
             }`}
           >
             Reto: XBL → RED
           </button>
           <button
             type="button"
-            onClick={() => setActiveKey('sol')}
-            className={`pressable tabular-math text-xs font-bold px-3 py-1 rounded-full border cursor-pointer ${
+            onClick={() => {
+              setActiveKey('sol');
+              setRowIdx(0);
+            }}
+            className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
               effectiveKey === 'sol'
                 ? 'bg-[#047857] text-white border-[#047857]'
-                : 'bg-white text-[#475569] border-[#DCE3EE]'
+                : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
             }`}
           >
             2.º Bloque: NCQ → SOL
           </button>
+          <span className="w-[1px] h-4 bg-[#DCE3EE] mx-1" />
+          {[0, 1, 2].map((i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setRowIdx(i)}
+              className={`pressable tabular-math text-[13px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
+                rowIdx === i
+                  ? 'bg-[#5B21B6] text-white border-[#5B21B6]'
+                  : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
+              }`}
+            >
+              Fila {i + 1} → {ex.pLetters[i]}
+            </button>
+          ))}
         </div>
       }
     >
-      <div className="flex flex-col gap-5 h-full justify-center">
-        <div className="surface-elevated rounded-2xl py-4 px-6 flex items-center justify-center gap-6">
-          <MatrixGrid values={DEFAULT_INV_K} label="K⁻¹ (mod 27)" tone="violet" size="sm" />
+      <div className="flex flex-col gap-3.5 h-full justify-center">
+        <div className="surface-card rounded-2xl py-3 px-6 flex items-center justify-center gap-6">
+          <MatrixGrid
+            values={DEFAULT_INV_K}
+            label="K⁻¹ (mod 27)"
+            tone="violet"
+            size="xs"
+            highlightRow={rowIdx}
+          />
           <span className="tabular-math text-2xl font-bold text-[#64748B]">·</span>
-          <VectorColumn values={ex.cVec} letters={ex.cLetters} label={`C ${ex.cipherLabel}`} tone="amber" size="sm" />
-          <span className="tabular-math text-xl font-bold text-[#047857]">≡ (mod 27)</span>
-          <VectorColumn values={ex.pVec} letters={ex.pLetters} label={`P ${ex.plainLabel}`} tone="emerald" size="sm" />
+          <VectorColumn
+            values={ex.cVec}
+            letters={ex.cLetters}
+            label={`C ${ex.cipherLabel}`}
+            tone="amber"
+            size="xs"
+          />
+          <span className="tabular-math text-lg font-bold text-[#047857]">≡ (mod 27)</span>
+          <VectorColumn
+            values={ex.pVec}
+            letters={ex.pLetters}
+            label={`P ${ex.plainLabel}`}
+            tone="emerald"
+            size="xs"
+            highlightIndex={rowIdx}
+          />
         </div>
+
+        {/* Moving numbers decryption pairing */}
+        <FlyingDotProductBar
+          animKey={`dec-${effectiveKey}-${rowIdx}`}
+          rowLabel={`Fila ${rowIdx + 1}(K⁻¹) × C`}
+          rowValues={DEFAULT_INV_K[rowIdx]}
+          colValues={ex.cVec}
+          colLetters={ex.cLetters}
+          resultLetter={ex.pLetters[rowIdx]}
+          rowTone="violet"
+          colTone="amber"
+          resultTone="emerald"
+        />
 
         <div className="surface-card rounded-2xl overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#EDF2F8] text-xs font-bold text-[#334155]">
-                <th className="py-2.5 px-4">Fila K⁻¹</th>
-                <th className="py-2.5 px-4">Producto Fila × C</th>
-                <th className="py-2.5 px-4">Total</th>
-                <th className="py-2.5 px-4">Cociente y Residuo</th>
-                <th className="py-2.5 px-4">Letra Recuperada</th>
+              <tr className="bg-[#EDF2F8] text-[13px] font-bold text-[#334155]">
+                <th className="py-2 px-4">Fila K⁻¹</th>
+                <th className="py-2 px-4">Producto Fila × C</th>
+                <th className="py-2 px-4">Total</th>
+                <th className="py-2 px-4">División mod 27</th>
+                <th className="py-2 px-4">Letra</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F8] tabular-math text-sm">
-              {ex.rows.map((row) => (
-                <tr key={row.ch} className="bg-white">
-                  <td className="py-3 px-4 font-bold text-[#5B21B6]">{row.row}</td>
-                  <td className="py-3 px-4 text-[#0F172A]">{row.expr}</td>
-                  <td className="py-3 px-4 font-bold">{row.total}</td>
-                  <td className="py-3 px-4 text-[#475569]">{row.div}</td>
-                  <td className="py-3 px-4">
-                    <span className="px-3 py-1 rounded-lg bg-[#D1FAE5] text-[#065F46] font-extrabold">
+            <tbody className="divide-y divide-[#EDF2F8] tabular-math text-[15px]">
+              {ex.rows.map((row, i) => (
+                <tr
+                  key={row.ch}
+                  data-interactive="true"
+                  onClick={() => setRowIdx(i)}
+                  className={`cursor-pointer ${
+                    rowIdx === i ? 'bg-[#ECFDF5]' : 'bg-white hover:bg-[#F8FAFC]'
+                  }`}
+                >
+                  <td className="py-2.5 px-4 font-bold text-[#5B21B6]">{row.row}</td>
+                  <td className="py-2.5 px-4 text-[#0F172A]">{row.expr}</td>
+                  <td className="py-2.5 px-4 font-bold">{row.total}</td>
+                  <td className="py-2.5 px-4 text-[#475569]">{row.div}</td>
+                  <td className="py-2.5 px-4">
+                    <span className="px-3 py-0.5 rounded-lg bg-[#D1FAE5] text-[#065F46] font-extrabold">
                       {row.rem} → {row.ch}
                     </span>
                   </td>
@@ -481,10 +570,6 @@ export const Slide27PinRecovery: React.FC<SlideProps> = ({ step }) => {
             </tbody>
           </table>
         </div>
-
-        <FormulaBanner tone="emerald" className="text-base py-2.5">
-          ✔ K⁻¹ · (K · P) ≡ P (mod 27) &nbsp;·&nbsp; Recuperación exacta verificada: {ex.cipherLabel} → {ex.plainLabel}
-        </FormulaBanner>
       </div>
     </SlideLayout>
   );

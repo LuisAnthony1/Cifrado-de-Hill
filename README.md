@@ -32,7 +32,7 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
   - Multiplicación fila × columna animada (`RED` → `XBL` y `XBL` → `RED`).
   - Explorador interactivo de los **9 cofactores** $C_{ij}$ y transposición a $\text{Adj}(K)$.
   - **Algoritmo de Euclides Extendido** ($8^{-1} \equiv 17 \pmod{27}$) y comprobación $K \cdot K^{-1} \equiv I_3$.
-  - **Laboratorio Interactivo en Vivo:** Cifra y descifra cualquier texto (`RED`, `SOL`, `ANTHONY`, `INFORMATICA`, etc.) y permite editar la matriz $K$ en tiempo real validando $\text{MCD}(\det K, 27) = 1$.
+  - **Laboratorio Interactivo en Vivo:** Cifra y descifra cualquier texto (`RED`, `SOL`, `SISTEMA`, `CUSCO`, `INFORMATICA`, etc.) y permite editar la matriz $K$ en tiempo real validando $\text{MCD}(\det K, 27) = 1$.
   - **Recorrido Animado de Código Python (`Hill.py`):** Resaltado progresivo línea por línea y consola interactiva simulada con las evidencias del Anexo B.
   - **Demostración del Ataque de Texto Claro Conocido** ($K \equiv C' \cdot (P')^{-1} \pmod{27}$) y comparativa con **Argon2id** y **AES-256-GCM**.
 - **Controles de Expositor:** Mapa visual de las 35 diapositivas (`G` / `Esc`), puntero láser virtual (`L`), salto directo de diapositiva (`Shift + →` / `Shift + ←`) y gestos táctiles (*swipe*) en móvil.

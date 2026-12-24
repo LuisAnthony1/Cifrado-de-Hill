@@ -4,10 +4,12 @@ import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { FormulaBanner, MatrixGrid, StepReveal, VectorColumn } from '../components/MathBlocks';
+import { FlyingDotProductBar } from '../components/MathMotion';
 import { ALFABETO, DEFAULT_KEY_K, extendedGcd, gcd } from '../lib/hillMath';
 
-/* ── SLIDE 10: ESPACIOS VECTORIALES Y MATRICES ── */
+/* ── SLIDE 10: ESPACIOS VECTORIALES Y MULTIPLICACIÓN MATRICIAL ANIMADA ── */
 export const Slide10VectorSpaces: React.FC<SlideProps> = ({ step }) => {
+  const [demoRow, setDemoRow] = useState(0);
   const internalAxioms = [
     '1. u + v ∈ V (Cerradura)',
     '2. u + v = v + u (Conmutativa)',
@@ -29,88 +31,114 @@ export const Slide10VectorSpaces: React.FC<SlideProps> = ({ step }) => {
       subtitle="Base estructural de Lay (2012) y Kolman & Hill (2006) para operar bloques de texto como vectores columna."
       slideNumber={10}
       sectionLabel="Marco Matemático"
+      bottomControls={
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+          <span className="text-[13px] font-bold text-[#475569]">Animar producto (3×3)·(3×1):</span>
+          {[0, 1, 2].map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setDemoRow(r)}
+              className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
+                demoRow === r
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-[#F8FAFC] text-[#334155] border-[#DCE3EE] hover:border-[#93C5FD]'
+              }`}
+            >
+              Fila {r + 1}
+            </button>
+          ))}
+        </div>
+      }
     >
-      <div className="grid grid-cols-12 gap-6 items-stretch h-full">
-        {/* 10 Axioms */}
-        <div className="col-span-6 surface-card rounded-2xl p-5 flex flex-col justify-between">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[#0F172A]">
-              1. Espacios Vectoriales (10 Axiomas)
-            </h2>
-            <p className="mt-1 text-sm text-[#475569]">
-              Conjunto no vacío V dotado de suma (+) y producto por escalar (·).
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] p-3.5">
-                <p className="text-xs font-bold text-[#1D4ED8] mb-2">5 Composición Interna (+)</p>
-                <ul className="space-y-1.5 tabular-math text-[12px] text-[#1E293B]">
-                  {internalAxioms.map((a) => (
-                    <li key={a}>{a}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-3.5">
-                <p className="text-xs font-bold text-[#047857] mb-2">5 Composición Externa (·)</p>
-                <ul className="space-y-1.5 tabular-math text-[12px] text-[#1E293B]">
-                  {externalAxioms.map((a) => (
-                    <li key={a}>{a}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-          <p className="text-xs text-[#64748B] pt-3 border-t border-[#EDF2F8]">
-            Nota: En criptografía de Hill las entradas se restringen al anillo finito ℤ₂₇ = {'{0,…,26}'}.
-          </p>
-        </div>
-
-        {/* Matrices & Dimension rule */}
-        <div className="col-span-6 flex flex-col gap-4 justify-between">
-          <StepReveal visible={step >= 1} dimmedWhenHidden>
-            <div className="surface-card rounded-2xl p-5">
-              <h2 className="font-display text-lg font-bold text-[#0F172A]">
-                2. Matriz Clave (3×3) y Vector Columna (3×1)
+      <div className="flex flex-col gap-3.5 h-full justify-center">
+        <div className="grid grid-cols-12 gap-5 items-stretch">
+          {/* 10 Axioms */}
+          <div className="col-span-6 surface-card rounded-2xl p-4.5 flex flex-col justify-between">
+            <div>
+              <h2 className="font-display text-[19px] font-bold text-[#0F172A]">
+                1. Espacios Vectoriales (10 Axiomas)
               </h2>
-              <div className="mt-3 flex items-center justify-around">
-                <MatrixGrid values={DEFAULT_KEY_K} label="K (3×3)" tone="cobalt" size="sm" />
-                <span className="tabular-math text-2xl font-bold text-[#64748B]">·</span>
-                <VectorColumn values={[18, 4, 3]} letters={['p₁', 'p₂', 'p₃']} label="P (3×1)" tone="emerald" size="sm" />
-                <span className="tabular-math text-2xl font-bold text-[#64748B]">=</span>
-                <VectorColumn values={[51, 28, 65]} letters={['c₁', 'c₂', 'c₃']} label="K·P (3×1)" tone="amber" size="sm" />
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] p-3">
+                  <p className="text-[12.5px] font-bold text-[#1D4ED8] mb-1.5">5 Composición Interna (+)</p>
+                  <ul className="space-y-1 tabular-math text-[12.5px] text-[#1E293B]">
+                    {internalAxioms.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-3">
+                  <p className="text-[12.5px] font-bold text-[#047857] mb-1.5">5 Composición Externa (·)</p>
+                  <ul className="space-y-1 tabular-math text-[12.5px] text-[#1E293B]">
+                    {externalAxioms.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
-          </StepReveal>
+            <p className="text-[13px] text-[#64748B] pt-2.5 mt-2 border-t border-[#EDF2F8]">
+              En el Cifrado de Hill las entradas se operan en el anillo finito ℤ₂₇ = {'{0,…,26}'}.
+            </p>
+          </div>
 
-          <StepReveal visible={step >= 2} dimmedWhenHidden>
-            <div className="surface-elevated rounded-2xl p-5 border-[#BFDBFE] bg-[#F8FAFF]">
-              <h3 className="font-display text-base font-bold text-[#1D4ED8]">
-                3. Regla de Compatibilidad de Dimensiones
-              </h3>
-              <div className="mt-3 flex items-center justify-center gap-3 tabular-math text-lg font-bold">
-                <span className="px-3 py-1.5 rounded-lg bg-white border border-[#BFDBFE] text-[#1D4ED8]">
-                  (3 × <u className="decoration-2 text-[#047857]">3</u>)
-                </span>
-                <span>·</span>
-                <span className="px-3 py-1.5 rounded-lg bg-white border border-[#A7F3D0] text-[#047857]">
-                  (<u className="decoration-2 text-[#047857]">3</u> × 1)
-                </span>
-                <span>=</span>
-                <span className="px-3 py-1.5 rounded-lg bg-[#FEF3C7] border border-[#FDE68A] text-[#B45309]">
-                  (3 × 1)
-                </span>
-              </div>
-              <p className="mt-3 text-center tabular-math text-xs text-[#334155]">
-                cᵢ = kᵢ₁·p₁ + kᵢ₂·p₂ + kᵢ₃·p₃ → Por ello el mensaje se divide en bloques de 3 letras.
-              </p>
+          {/* Matrices & Dimension rule */}
+          <div className="col-span-6 surface-card rounded-2xl p-4.5 flex flex-col justify-between">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-[19px] font-bold text-[#0F172A]">
+                2. Regla de Dimensiones: (3×3)·(3×1) = (3×1)
+              </h2>
             </div>
-          </StepReveal>
+            <div className="my-1 flex items-center justify-around">
+              <MatrixGrid
+                values={DEFAULT_KEY_K}
+                label="K (3×3)"
+                tone="cobalt"
+                size="xs"
+                highlightRow={demoRow}
+              />
+              <span className="tabular-math text-xl font-bold text-[#64748B]">·</span>
+              <VectorColumn
+                values={[18, 4, 3]}
+                letters={['p₁', 'p₂', 'p₃']}
+                label="P (3×1)"
+                tone="emerald"
+                size="xs"
+              />
+              <span className="tabular-math text-xl font-bold text-[#64748B]">=</span>
+              <VectorColumn
+                values={[51, 28, 65]}
+                letters={['c₁', 'c₂', 'c₃']}
+                label="K·P (3×1)"
+                tone="amber"
+                size="xs"
+                highlightIndex={demoRow}
+              />
+            </div>
+            <p className="text-[13.5px] text-[#475569] text-center">
+              Como columnas de K (<strong>3</strong>) = filas de P (<strong>3</strong>), cada bloque tiene exactamente 3 letras.
+            </p>
+          </div>
         </div>
+
+        {/* Moving numbers choreography demonstrating how row x column multiplies */}
+        <StepReveal visible={step >= 1} dimmedWhenHidden>
+          <FlyingDotProductBar
+            animKey={`s10-${demoRow}-${step}`}
+            rowLabel={`Movimiento Fila ${demoRow + 1} × P`}
+            rowValues={DEFAULT_KEY_K[demoRow]}
+            colValues={[18, 4, 3]}
+            colLetters={['R', 'E', 'D']}
+            resultLetter={['X', 'B', 'L'][demoRow]}
+          />
+        </StepReveal>
       </div>
     </SlideLayout>
   );
 };
 
-/* ── SLIDE 11: ARITMÉTICA MODULAR (RELOJ INTERACTIVO Z12) ── */
+/* ── SLIDE 11: ARITMÉTICA MODULAR (RELOJ INTERACTIVO Z12 CON CONTROLES ABAJO) ── */
 export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
   const [totalHours, setTotalHours] = useState(15);
   const startHour = 10;
@@ -122,7 +150,6 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
   const handTipX = 130 + Math.cos(handRad) * 62;
   const handTipY = 130 + Math.sin(handRad) * 62;
 
-  // Orbital clockwise wrap-around arc from startHour (10) -> remainder along radius 76
   const startAngleDeg = startHour * 30 - 90;
   const sweepSteps = ((remainder - startHour) % 12 + 12) % 12 || 12;
   const sweepDeg = sweepSteps * 30;
@@ -145,16 +172,38 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
       subtitle="Al alcanzar el módulo n, los valores reinician desde cero; así los productos matriciales nunca escapan del alfabeto."
       slideNumber={11}
       sectionLabel="Marco Matemático"
+      bottomControls={
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+          <span className="text-[13px] font-bold text-[#475569]">Avanzar reloj:</span>
+          {[1, 3, 5, 12].map((inc) => (
+            <button
+              key={inc}
+              type="button"
+              onClick={() => setTotalHours((h) => h + inc)}
+              className="pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] hover:bg-[#1D4ED8] hover:text-white cursor-pointer"
+            >
+              +{inc} h
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setTotalHours(15)}
+            title="Reiniciar al ejemplo 15 h"
+            className="pressable inline-flex items-center gap-1 text-[13px] font-bold px-3 py-1 rounded-full bg-[#EDF2F8] text-[#475569] hover:text-[#0F172A] cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> 15 h
+          </button>
+        </div>
+      }
     >
       <div className="grid grid-cols-12 gap-8 items-center h-full">
-        {/* Interactive SVG clock with orbital wrap-around arc & origin highlight */}
+        {/* Interactive SVG clock with orbital wrap-around arc */}
         <div className="col-span-5 flex flex-col items-center justify-center">
-          <div className="surface-elevated rounded-full p-5 relative">
-            <svg viewBox="0 0 260 260" className="w-[276px] h-[276px]">
+          <div className="surface-elevated rounded-full p-4 relative">
+            <svg viewBox="0 0 260 260" className="w-[280px] h-[280px]">
               <circle cx="130" cy="130" r="120" fill="#FFFFFF" stroke="#DCE3EE" strokeWidth="2.5" />
               <circle cx="130" cy="130" r="98" fill="#F6F8FB" stroke="#E2E8F0" strokeWidth="1" strokeDasharray="3 4" />
 
-              {/* Radial minute/hour precision ticks */}
               {Array.from({ length: 24 }).map((_, t) => {
                 const rad = ((t * 15 - 90) * Math.PI) / 180;
                 const inner = t % 2 === 0 ? 110 : 114;
@@ -172,18 +221,16 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
                 );
               })}
 
-              {/* Clockwise orbital wrap-around sweep arc from 10h past 12h to target */}
               <path
                 d={orbitalPath}
                 fill="none"
                 stroke="#B45309"
-                strokeWidth="3"
+                strokeWidth="3.2"
                 strokeDasharray="6 4"
                 strokeLinecap="round"
-                opacity="0.7"
+                opacity="0.75"
               />
 
-              {/* 12 clock markers */}
               {Array.from({ length: 12 }).map((_, i) => {
                 const angle = ((i * 30 - 90) * Math.PI) / 180;
                 const x = 130 + Math.cos(angle) * 96;
@@ -202,9 +249,9 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
                     />
                     <text
                       x={x}
-                      y={y + 4}
+                      y={y + 4.5}
                       textAnchor="middle"
-                      className="tabular-math text-[12px] font-bold"
+                      className="tabular-math text-[13px] font-bold"
                       fill={active ? '#FFFFFF' : isOrigin ? '#047857' : '#334155'}
                     >
                       {i === 0 ? '12' : i}
@@ -213,68 +260,45 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
                 );
               })}
 
-              {/* Animated hand mathematically anchored at (130, 130) with clean clearance before outer circle */}
               <motion.line
                 x1={130}
                 y1={130}
                 animate={{ x2: handTipX, y2: handTipY }}
                 transition={{ type: 'spring', stiffness: 180, damping: 20 }}
                 stroke="#1D4ED8"
-                strokeWidth="4"
+                strokeWidth="4.5"
                 strokeLinecap="round"
               />
               <motion.circle
                 animate={{ cx: handTipX, cy: handTipY }}
                 transition={{ type: 'spring', stiffness: 180, damping: 20 }}
-                r="4.5"
+                r="5"
                 fill="#B45309"
               />
               <circle cx="130" cy="130" r="6.5" fill="#0F172A" />
             </svg>
           </div>
 
-          <div className="mt-2.5 flex items-center gap-4 text-[11px] font-semibold text-[#64748B]">
+          <div className="mt-3 flex items-center gap-4 text-[13px] font-semibold text-[#64748B]">
             <span className="inline-flex items-center gap-1.5 text-[#047857]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#ECFDF5] border border-[#047857]" /> Inicio: 10 h
+              <span className="w-3 h-3 rounded-full bg-[#ECFDF5] border border-[#047857]" /> Inicio: 10 h
             </span>
             <span className="inline-flex items-center gap-1.5 text-[#B45309]">
-              <span className="w-3 border-t-2 border-dashed border-[#B45309]" /> Recorrido +{addedHours} h
+              <span className="w-4 border-t-2 border-dashed border-[#B45309]" /> Recorrido +{addedHours} h
             </span>
             <span className="inline-flex items-center gap-1.5 text-[#1D4ED8]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" /> Residuo: {displayHour} h
+              <span className="w-3 h-3 rounded-full bg-[#1D4ED8]" /> Residuo: {displayHour} h
             </span>
-          </div>
-
-          {/* Interactive hour controls */}
-          <div data-interactive="true" className="mt-4 flex items-center gap-2">
-            {[1, 3, 5, 12].map((inc) => (
-              <button
-                key={inc}
-                type="button"
-                onClick={() => setTotalHours((h) => h + inc)}
-                className="pressable tabular-math text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-[#DCE3EE] text-[#1D4ED8] hover:border-[#1D4ED8] cursor-pointer"
-              >
-                +{inc} h
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setTotalHours(15)}
-              title="Reiniciar al ejemplo 15 h"
-              className="pressable p-1.5 rounded-full bg-[#EDF2F8] text-[#475569] hover:text-[#0F172A] cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
 
         {/* Right: Formal explanation & live equation */}
         <div className="col-span-7 flex flex-col gap-5">
           <div className="surface-card rounded-2xl p-6">
-            <h2 className="font-display text-xl font-bold text-[#0F172A]">
+            <h2 className="font-display text-[22px] font-bold text-[#0F172A]">
               Analogía del Reloj (Roldán López, 2022)
             </h2>
-            <p className="mt-2 text-[16px] text-[#334155] leading-relaxed">
+            <p className="mt-2 text-[18px] text-[#334155] leading-relaxed">
               Si a las <strong>10:00 h</strong> avanzamos{' '}
               <strong className="tabular-math text-[#1D4ED8]">{addedHours} horas</strong>, sumamos{' '}
               <strong className="tabular-math text-[#0F172A]">{totalHours} horas</strong>. El reloj
@@ -284,17 +308,17 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
             </p>
           </div>
 
-          <FormulaBanner tone="cobalt" className="text-[24px] py-4">
+          <FormulaBanner tone="cobalt" className="text-[25px] py-4">
             {totalHours} = 12 × {turns} + {remainder} &nbsp;⇒&nbsp; {totalHours} ≡ {remainder} (mod 12)
           </FormulaBanner>
 
           <StepReveal visible={step >= 1} dimmedWhenHidden>
             <div className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] p-5">
-              <p className="text-sm font-bold text-[#047857]">¿Por qué es vital en Hill?</p>
-              <p className="mt-1 text-[15px] text-[#065F46] leading-relaxed">
-                En nuestra matriz 3×3, un producto como{' '}
+              <p className="text-[16px] font-bold text-[#047857]">¿Por qué es vital en Hill?</p>
+              <p className="mt-1.5 text-[17px] text-[#065F46] leading-relaxed">
+                Un producto matricial como{' '}
                 <span className="tabular-math font-bold">3(18) + 2(4) + 1(3) = 65</span> excede el
-                alfabeto. Al aplicar <strong>módulo 27</strong>, el valor regresa al rango cerrado{' '}
+                alfabeto. Al aplicar <strong>módulo 27</strong>, el número retorna a{' '}
                 <span className="tabular-math font-bold">[0, 26]</span>:{' '}
                 <span className="tabular-math font-bold">65 = 2×27 + 11 → L</span>.
               </p>
@@ -309,9 +333,9 @@ export const Slide11ModularClock: React.FC<SlideProps> = ({ step }) => {
 /* ── SLIDE 12: CONGRUENCIA Y NEGATIVOS EN Z27 ── */
 export const Slide12Congruence: React.FC<SlideProps> = ({ step }) => {
   const negatives = [
-    { raw: '−3', formula: '27 − 3', res: '24', letter: 'X' },
-    { raw: '−1', formula: '27 − 1', res: '26', letter: 'Z' },
-    { raw: '−10', formula: '27 − 10', res: '17', letter: 'Q' },
+    { raw: '−3', formula: '27 − 3', res: '24' },
+    { raw: '−1', formula: '27 − 1', res: '26' },
+    { raw: '−10', formula: '27 − 10', res: '17' },
   ];
 
   return (
@@ -323,54 +347,53 @@ export const Slide12Congruence: React.FC<SlideProps> = ({ step }) => {
     >
       <div className="grid grid-cols-12 gap-6 h-full items-center">
         <div className="col-span-7 flex flex-col gap-4">
-          <FormulaBanner tone="cobalt" className="text-xl py-3.5">
+          <FormulaBanner tone="cobalt" className="text-[23px] py-4">
             a ≡ b (mod n) &nbsp;⇔&nbsp; n divide a (a − b)
           </FormulaBanner>
 
-          <div className="surface-card rounded-2xl p-5 space-y-3">
-            <h2 className="font-display text-lg font-bold text-[#0F172A]">
+          <div className="surface-card rounded-2xl p-6 space-y-3.5">
+            <h2 className="font-display text-[21px] font-bold text-[#0F172A]">
               Ejemplo Verificado: 24 ≡ −1 (mod 5)
             </h2>
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-xl bg-[#F6F8FB] border border-[#DCE3EE] p-3.5">
-                <p className="text-xs font-bold text-[#1D4ED8]">Condición 1 · Mismo residuo</p>
-                <p className="mt-1.5 tabular-math text-[#0F172A]">24 = 4 × 5 + <strong>4</strong></p>
+            <div className="grid grid-cols-2 gap-4 text-[16px]">
+              <div className="rounded-xl bg-[#F6F8FB] border border-[#DCE3EE] p-4">
+                <p className="text-[13.5px] font-bold text-[#1D4ED8]">Condición 1 · Mismo residuo</p>
+                <p className="mt-2 tabular-math text-[#0F172A]">24 = 4 × 5 + <strong>4</strong></p>
                 <p className="tabular-math text-[#0F172A]">−1 = (−1) × 5 + <strong>4</strong></p>
               </div>
-              <div className="rounded-xl bg-[#F6F8FB] border border-[#DCE3EE] p-3.5">
-                <p className="text-xs font-bold text-[#047857]">Condición 2 · Resta divisible</p>
-                <p className="mt-1.5 tabular-math text-[#0F172A]">24 − (−1) = <strong>25</strong></p>
+              <div className="rounded-xl bg-[#F6F8FB] border border-[#DCE3EE] p-4">
+                <p className="text-[13.5px] font-bold text-[#047857]">Condición 2 · Resta divisible</p>
+                <p className="mt-2 tabular-math text-[#0F172A]">24 − (−1) = <strong>25</strong></p>
                 <p className="tabular-math text-[#047857]">25 = 5 × 5 (múltiplo de 5)</p>
               </div>
             </div>
-            <p className="text-sm text-[#475569]">
+            <p className="text-[16px] text-[#475569]">
               Ambos comparten el residuo <strong className="tabular-math text-[#B45309]">4</strong>{' '}
               dentro del límite circular permitido <span className="tabular-math">[0, 4]</span>.
             </p>
           </div>
         </div>
 
-        {/* Right: Negative conversion table for Z27 cofactors */}
         <div className="col-span-5">
           <StepReveal visible={step >= 1} dimmedWhenHidden>
             <div className="surface-elevated rounded-2xl p-6 border-[#FDE68A] bg-[#FFFDF7]">
-              <h3 className="font-display text-lg font-bold text-[#B45309]">
+              <h3 className="font-display text-[20px] font-bold text-[#B45309]">
                 Aplicación directa a negativos en ℤ₂₇
               </h3>
-              <p className="mt-1 text-sm text-[#475569]">
-                Al calcular cofactores y Euclides extendido aparecen negativos; todo{' '}
+              <p className="mt-1.5 text-[16px] text-[#475569]">
+                En cofactores y Euclides extendido aparecen negativos; todo{' '}
                 <span className="tabular-math font-bold">−a</span> se normaliza como{' '}
                 <span className="tabular-math font-bold">27 − a</span>:
               </p>
 
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-4 space-y-3">
                 {negatives.map((item, idx) => (
                   <StepReveal key={item.raw} visible={step >= idx + 1} dimmedWhenHidden>
                     <div className="flex items-center justify-between rounded-xl bg-white border border-[#FDE68A] px-4 py-3 tabular-math">
-                      <span className="text-base font-bold text-[#BE123C]">{item.raw}</span>
-                      <span className="text-xs text-[#64748B]">≡ {item.formula} =</span>
-                      <span className="text-lg font-extrabold text-[#047857]">{item.res}</span>
-                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E]">
+                      <span className="text-lg font-bold text-[#BE123C]">{item.raw}</span>
+                      <span className="text-sm text-[#64748B]">≡ {item.formula} =</span>
+                      <span className="text-xl font-extrabold text-[#047857]">{item.res}</span>
+                      <span className="text-xs font-bold px-2.5 py-1 rounded bg-[#FEF3C7] text-[#92400E]">
                         mod 27
                       </span>
                     </div>
@@ -385,7 +408,7 @@ export const Slide12Congruence: React.FC<SlideProps> = ({ step }) => {
   );
 };
 
-/* ── SLIDE 13: EL ANILLO Z27 Y EL ALFABETO ESPAÑOL INTERACTIVO ── */
+/* ── SLIDE 13: EL ANILLO Z27 Y EL ALFABETO ESPAÑOL (CONTROLES ABAJO) ── */
 export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
   const [preset, setPreset] = useState<'RED' | 'XBL' | 'SOL' | 'Ñ'>('RED');
   const highlighted = new Set([...preset]);
@@ -396,26 +419,27 @@ export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
       subtitle="Correspondencia biunívoca sin espacios ni tildes, integrando la letra Ñ exactamente en la posición 14."
       slideNumber={13}
       sectionLabel="Marco Matemático"
-      rightBadge={
-        <div data-interactive="true" className="flex items-center gap-1.5">
+      bottomControls={
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+          <span className="text-[13px] font-bold text-[#475569]">Resaltar bloque:</span>
           {(['RED', 'XBL', 'SOL', 'Ñ'] as const).map((word) => (
             <button
               key={word}
               type="button"
               onClick={() => setPreset(word)}
-              className={`pressable tabular-math text-xs font-bold px-3 py-1 rounded-full border cursor-pointer ${
+              className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
                 preset === word
                   ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                  : 'bg-white text-[#334155] border-[#DCE3EE] hover:border-[#93C5FD]'
+                  : 'bg-[#F8FAFC] text-[#334155] border-[#DCE3EE] hover:border-[#93C5FD]'
               }`}
             >
-              {word === 'Ñ' ? 'Solo Ñ' : `Resaltar "${word}"`}
+              {word === 'Ñ' ? 'Solo Ñ' : `"${word}"`}
             </button>
           ))}
         </div>
       }
     >
-      <div className="flex flex-col gap-5 h-full justify-center">
+      <div className="flex flex-col gap-4 h-full justify-center">
         <div className="grid grid-cols-9 gap-2.5">
           {[...ALFABETO].map((letter, idx) => {
             const isActive = highlighted.has(letter);
@@ -423,9 +447,7 @@ export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
             return (
               <motion.div
                 key={letter}
-                animate={{
-                  transform: isActive ? 'scale(1.04)' : 'scale(1)',
-                }}
+                animate={{ transform: isActive ? 'scale(1.05)' : 'scale(1)' }}
                 transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
                 className={`rounded-2xl p-3 border flex flex-col items-center justify-center transition-colors ${
                   isActive
@@ -437,9 +459,9 @@ export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
                       : 'bg-white border-[#DCE3EE] text-[#0F172A]'
                 }`}
               >
-                <span className="font-display text-2xl font-extrabold leading-none">{letter}</span>
+                <span className="font-display text-[26px] font-extrabold leading-none">{letter}</span>
                 <span
-                  className={`mt-1.5 tabular-math text-xs font-bold px-2 py-0.5 rounded-md ${
+                  className={`mt-1.5 tabular-math text-[13px] font-bold px-2.5 py-0.5 rounded-md ${
                     isActive
                       ? 'bg-white/20 text-white'
                       : isEnye
@@ -454,9 +476,8 @@ export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
           })}
         </div>
 
-        {/* Vector readout bar */}
-        <div className="surface-card rounded-2xl px-6 py-4 flex items-center justify-between">
-          <div className="text-sm text-[#334155]">
+        <div className="surface-card rounded-2xl px-6 py-3.5 flex items-center justify-between">
+          <div className="text-[16px] text-[#334155]">
             Conjunto de residuos{' '}
             <span className="tabular-math font-bold text-[#1D4ED8]">
               ℤ₂₇ = {'{0, 1, 2, …, 26}'}
@@ -464,7 +485,7 @@ export const Slide13RingAlphabet: React.FC<SlideProps> = () => {
             con suma y producto módulo 27. La letra{' '}
             <strong className="text-[#B45309]">Ñ = 14</strong> desplaza de O (15) a Z (26).
           </div>
-          <div className="tabular-math text-sm font-bold px-4 py-2 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8]">
+          <div className="tabular-math text-[16px] font-extrabold px-4 py-2 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8]">
             {preset} → ({[...preset].map((ch) => ALFABETO.indexOf(ch)).join(', ')})ᵀ
           </div>
         </div>
@@ -483,24 +504,24 @@ export const Slide14ModInverse: React.FC<SlideProps> = ({ step }) => (
   >
     <div className="grid grid-cols-12 gap-6 h-full items-center">
       <div className="col-span-6 flex flex-col gap-4">
-        <FormulaBanner tone="violet" className="text-2xl py-4">
+        <FormulaBanner tone="violet" className="text-[26px] py-4">
           a · x ≡ 1 (mod n) &nbsp;·&nbsp; x ∈ [0, n − 1]
         </FormulaBanner>
 
-        <div className="surface-card rounded-2xl p-5 space-y-3">
-          <h2 className="font-display text-lg font-bold text-[#0F172A]">
+        <div className="surface-card rounded-2xl p-6 space-y-3.5">
+          <h2 className="font-display text-[20px] font-bold text-[#0F172A]">
             Restricción Obligatoria de Existencia
           </h2>
-          <p className="text-[15px] text-[#334155] leading-relaxed">
+          <p className="text-[17px] text-[#334155] leading-relaxed">
             Un entero <span className="tabular-math font-bold">a</span> posee inverso multiplicativo
             módulo <span className="tabular-math font-bold">n</span> <strong>si y solo si</strong>{' '}
             son coprimos (no comparten divisores primos):
           </p>
-          <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3 tabular-math text-center text-lg font-bold text-[#047857]">
+          <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-3 tabular-math text-center text-[19px] font-bold text-[#047857]">
             Existe a⁻¹ (mod n) &nbsp;⇔&nbsp; MCD(a, n) = 1
           </div>
-          <p className="text-xs text-[#64748B]">
-            Cálculo formal: Algoritmo de Euclides Extendido (en Python 3.8+: <code className="tabular-math text-[#5B21B6]">pow(a, -1, n)</code>).
+          <p className="text-[14px] text-[#64748B]">
+            Cálculo formal: Algoritmo de Euclides Extendido en tiempo O(log n) (<code className="code-literal text-[#5B21B6] font-bold">pow(a, -1, n)</code> en Python 3.8+).
           </p>
         </div>
       </div>
@@ -508,11 +529,11 @@ export const Slide14ModInverse: React.FC<SlideProps> = ({ step }) => (
       <div className="col-span-6 flex flex-col gap-4">
         <StepReveal visible={step >= 1} dimmedWhenHidden>
           <div className="surface-card rounded-2xl p-5">
-            <p className="text-xs font-bold text-[#1D4ED8] mb-1.5">Ejemplo 1 · Inverso en ℤ₂₇</p>
-            <p className="text-[15px] text-[#334155]">
+            <p className="text-[13.5px] font-bold text-[#1D4ED8] mb-1.5">Ejemplo 1 · Inverso en ℤ₂₇</p>
+            <p className="text-[17px] text-[#334155]">
               ¿Cuál es el inverso multiplicativo de <strong>2</strong> en módulo 27?
             </p>
-            <p className="mt-2 tabular-math text-base font-bold text-[#0F172A] bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl px-4 py-2.5">
+            <p className="mt-2.5 tabular-math text-[18px] font-bold text-[#0F172A] bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl px-4 py-3">
               2 · 14 = 28 = 1(27) + 1 &nbsp;⇒&nbsp; 2⁻¹ ≡ 14 (mod 27)
             </p>
           </div>
@@ -520,17 +541,17 @@ export const Slide14ModInverse: React.FC<SlideProps> = ({ step }) => (
 
         <StepReveal visible={step >= 2} dimmedWhenHidden>
           <div className="surface-elevated rounded-2xl p-5 border-[#DDD6FE]">
-            <p className="text-xs font-bold text-[#5B21B6] mb-1.5">
+            <p className="text-[13.5px] font-bold text-[#5B21B6] mb-1.5">
               Ejemplo 2 · Despeje de Congruencia Lineal
             </p>
-            <p className="text-sm text-[#475569] mb-2">
+            <p className="text-[16px] text-[#475569] mb-2">
               Resolver <span className="tabular-math font-bold text-[#0F172A]">3x ≡ 4 (mod 5)</span>{' '}
               usando <span className="tabular-math font-bold text-[#5B21B6]">3⁻¹ ≡ 2</span> (pues 3·2 = 6 ≡ 1):
             </p>
-            <div className="space-y-1.5 tabular-math text-sm bg-[#F5F3FF] rounded-xl p-3.5 border border-[#DDD6FE]">
+            <div className="space-y-1.5 tabular-math text-[16px] bg-[#F5F3FF] rounded-xl p-4 border border-[#DDD6FE]">
               <p>2 · (3x) ≡ 2 · 4 (mod 5)</p>
               <p>6x ≡ 8 (mod 5)</p>
-              <p className="font-extrabold text-[#047857]">1·x ≡ 3 (mod 5) &nbsp;⇒&nbsp; x ≡ 3 ✔</p>
+              <p className="font-extrabold text-[#047857]">1·x ≡ 3 (mod 5) &nbsp;⇒&nbsp; x ≡ 3</p>
             </div>
           </div>
         </StepReveal>
@@ -539,7 +560,7 @@ export const Slide14ModInverse: React.FC<SlideProps> = ({ step }) => (
   </SlideLayout>
 );
 
-/* ── SLIDE 15: ¿POR QUÉ Z27 ES UN ANILLO Y NO UN CUERPO? (INTERACTIVO) ── */
+/* ── SLIDE 15: ¿POR QUÉ Z27 ES ANILLO Y NO CUERPO? (+ ILUSTRACIÓN Z27 IA) ── */
 export const Slide15RingVsField: React.FC<SlideProps> = () => {
   const [selected, setSelected] = useState<number>(8);
   const selectedGcd = gcd(selected, 27);
@@ -556,15 +577,15 @@ export const Slide15RingVsField: React.FC<SlideProps> = () => {
         {/* Interactive 3x9 ring map */}
         <div className="col-span-7 surface-elevated rounded-2xl p-5">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-[#475569]">
-              Mapa completo de los 27 residuos de ℤ₂₇
+            <span className="text-[14px] font-bold text-[#334155]">
+              Mapa de los 27 residuos de ℤ₂₇
             </span>
-            <div className="flex items-center gap-3 text-xs font-semibold">
+            <div className="flex items-center gap-3 text-[13px] font-semibold">
               <span className="inline-flex items-center gap-1.5 text-[#047857]">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#047857]" /> 18 unidades (MCD = 1)
+                <span className="w-3 h-3 rounded-sm bg-[#047857]" /> 18 unidades (MCD = 1)
               </span>
               <span className="inline-flex items-center gap-1.5 text-[#BE123C]">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#BE123C]" /> 9 múltiplos de 3 (sin inverso)
+                <span className="w-3 h-3 rounded-sm bg-[#BE123C]" /> 9 múltiplos de 3
               </span>
             </div>
           </div>
@@ -578,7 +599,7 @@ export const Slide15RingVsField: React.FC<SlideProps> = () => {
                   key={n}
                   type="button"
                   onClick={() => setSelected(n)}
-                  className={`pressable h-12 rounded-xl border tabular-math text-base font-bold transition-all cursor-pointer ${
+                  className={`pressable h-12 rounded-xl border tabular-math text-[17px] font-bold transition-all cursor-pointer ${
                     active
                       ? forbidden
                         ? 'bg-[#BE123C] border-[#BE123C] text-white ring-2 ring-[#BE123C]/30'
@@ -602,7 +623,7 @@ export const Slide15RingVsField: React.FC<SlideProps> = () => {
                 : 'bg-[#FFF1F2] border-[#FECDD3] text-[#9F1239]'
             }`}
           >
-            <div className="flex items-center gap-2.5 text-sm font-semibold">
+            <div className="flex items-center gap-2.5 text-[15px] font-semibold">
               {selectedInv !== null ? (
                 <CheckCircle2 className="w-5 h-5 text-[#047857] shrink-0" />
               ) : (
@@ -610,34 +631,44 @@ export const Slide15RingVsField: React.FC<SlideProps> = () => {
               )}
               <span className="tabular-math">
                 {selectedInv !== null
-                  ? `MCD(${selected}, 27) = 1 → Inverso: ${selected}⁻¹ ≡ ${selectedInv} (mod 27)`
+                  ? `MCD(${selected}, 27) = 1 → ${selected}⁻¹ ≡ ${selectedInv} (mod 27)`
                   : `MCD(${selected}, 27) = ${selectedGcd} ≠ 1 → Sin inverso (múltiplo de 3)`}
               </span>
             </div>
             {selectedInv !== null && (
-              <span className="tabular-math text-xs font-bold bg-white/80 px-2.5 py-1 rounded-lg">
+              <span className="tabular-math text-[13px] font-bold bg-white/85 px-3 py-1 rounded-lg">
                 {selected} · {selectedInv} = {selected * selectedInv} ≡ 1
               </span>
             )}
           </div>
         </div>
 
-        {/* Right: Ring vs Field implication */}
-        <div className="col-span-5 flex flex-col gap-4">
-          <div className="surface-card rounded-2xl p-5">
-            <p className="text-xs font-bold text-[#1D4ED8]">Cuerpo (ℤₚ con p primo)</p>
-            <p className="mt-1 text-sm text-[#334155]">
-              Todo elemento distinto de 0 tiene inverso multiplicativo; se puede dividir siempre.
+        {/* Right: Sculptural Z27 ring visual + Ring vs Field distinction */}
+        <div className="col-span-5 flex flex-col gap-3.5">
+          <div className="surface-card rounded-2xl p-3 flex items-center gap-4">
+            <img
+              src="/assets/z27-modular-ring.jpg"
+              alt="Escultura circular de 27 prismas representando el anillo modular Z27"
+              className="w-32 h-24 object-cover rounded-xl shrink-0"
+            />
+            <div className="text-[14.5px] text-[#334155] leading-snug">
+              <p className="font-bold text-[#0F172A]">Anillo ℤ₂₇ (27 = 3³)</p>
+              <p className="mt-1">
+                La paridad no importa; <strong>el único factor primo prohibido es el 3</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div className="surface-card rounded-2xl p-4.5 text-[15.5px] text-[#334155] space-y-2">
+            <p>
+              <strong className="text-[#1D4ED8]">Cuerpo (ℤₚ primo):</strong> todos en [1, p−1] tienen inverso.
             </p>
-            <hr className="my-3 border-[#EDF2F8]" />
-            <p className="text-xs font-bold text-[#B45309]">Anillo (ℤ₂₇ con 27 = 3³ compuesto)</p>
-            <p className="mt-1 text-sm text-[#334155]">
-              Solo los <strong>18 coprimos con 27</strong> tienen inverso. La paridad (par/impar) no
-              importa porque 27 es impar; <strong>el único factor primo prohibido es el 3</strong>.
+            <p>
+              <strong className="text-[#B45309]">Anillo (ℤ₂₇):</strong> solo las <strong>18 unidades</strong> coprimas con 27 permiten invertir K.
             </p>
           </div>
 
-          <FormulaBanner tone="cobalt" className="text-base py-4">
+          <FormulaBanner tone="cobalt" className="text-[18px] py-3.5">
             MCD(det K, 27) = 1 &nbsp;⇔&nbsp; det(K) ≢ 0 (mod 3)
           </FormulaBanner>
         </div>
@@ -655,37 +686,35 @@ export const Slide16InverseTheorem: React.FC<SlideProps> = ({ step }) => (
     sectionLabel="Marco Matemático"
   >
     <div className="flex flex-col gap-5 h-full justify-center">
-      {/* Contrast R vs Z27 */}
       <div className="grid grid-cols-2 gap-5">
-        <div className="surface-card rounded-2xl p-5 opacity-80">
-          <p className="text-xs font-bold text-[#64748B]">Álgebra clásica en ℝ (decimales)</p>
-          <p className="mt-2 tabular-math text-xl font-bold text-[#475569]">
+        <div className="surface-card rounded-2xl p-5 opacity-85">
+          <p className="text-[13.5px] font-bold text-[#64748B]">Álgebra clásica en ℝ (decimales)</p>
+          <p className="mt-2 tabular-math text-[23px] font-bold text-[#475569]">
             K⁻¹ = (1 / det K) · Adj(K)
           </p>
-          <p className="mt-1.5 text-xs text-[#64748B]">
-            Produce fracciones (ej. 1/8 = 0.125), incompatibles con letras enteras [0, 26].
+          <p className="mt-1.5 text-[15px] text-[#64748B]">
+            Produce fracciones (ej. 1/8 = 0.125), incompatibles con letras enteras en [0, 26].
           </p>
         </div>
 
         <div className="surface-elevated rounded-2xl p-5 border-[#DDD6FE] bg-[#FAF8FF]">
-          <p className="text-xs font-bold text-[#5B21B6]">Fórmula Central en el Anillo ℤ₂₇</p>
-          <p className="mt-2 tabular-math text-2xl font-extrabold text-[#5B21B6]">
+          <p className="text-[13.5px] font-bold text-[#5B21B6]">Fórmula Central en el Anillo ℤ₂₇</p>
+          <p className="mt-2 tabular-math text-[25px] font-extrabold text-[#5B21B6]">
             K⁻¹ ≡ (det K)⁻¹ · Adj(K) (mod 27)
           </p>
-          <p className="mt-1.5 text-xs text-[#4C1D95] font-medium">
+          <p className="mt-1.5 text-[15px] text-[#4C1D95] font-medium">
             Donde Adj(K) = [Cof(K)]ᵀ y garantiza exactamente K · K⁻¹ ≡ I₃ (mod 27).
           </p>
         </div>
       </div>
 
-      {/* 3 pillars */}
       <div className="grid grid-cols-3 gap-5">
         {[
           {
             n: '1',
             title: 'Determinante (det K)',
             tone: 'text-[#1D4ED8] bg-[#EFF6FF] border-[#BFDBFE]',
-            body: 'Se obtiene por Sarrus o desarrollo de Laplace. Debe reducirse mod 27 y cumplir det(K) ≢ 0 (mod 3).',
+            body: 'Se calcula por Sarrus o desarrollo de Laplace. Debe reducirse mod 27 y cumplir det(K) ≢ 0 (mod 3).',
           },
           {
             n: '2',
@@ -697,16 +726,16 @@ export const Slide16InverseTheorem: React.FC<SlideProps> = ({ step }) => (
             n: '3',
             title: 'Escalar Inverso (det K)⁻¹',
             tone: 'text-[#047857] bg-[#ECFDF5] border-[#A7F3D0]',
-            body: 'Se multiplica cada entrada entera de Adj(K) por (det K)⁻¹ y se reduce módulo 27 para obtener K⁻¹.',
+            body: 'Se multiplica cada entrada entera de Adj(K) por (det K)⁻¹ y se reduce módulo 27 para construir K⁻¹.',
           },
         ].map((item, idx) => (
           <StepReveal key={item.n} visible={step >= idx} dimmedWhenHidden>
             <div className="surface-card rounded-2xl p-5 h-full">
-              <span className={`tabular-math text-xs font-bold px-2.5 py-1 rounded-lg border ${item.tone}`}>
+              <span className={`tabular-math text-[13px] font-bold px-3 py-1 rounded-lg border ${item.tone}`}>
                 Componente {item.n}
               </span>
-              <h3 className="mt-3 font-display text-lg font-bold text-[#0F172A]">{item.title}</h3>
-              <p className="mt-2 text-sm text-[#475569] leading-relaxed">{item.body}</p>
+              <h3 className="mt-3 font-display text-[20px] font-bold text-[#0F172A]">{item.title}</h3>
+              <p className="mt-2 text-[16px] text-[#475569] leading-relaxed">{item.body}</p>
             </div>
           </StepReveal>
         ))}
@@ -715,92 +744,111 @@ export const Slide16InverseTheorem: React.FC<SlideProps> = ({ step }) => (
   </SlideLayout>
 );
 
-/* ── SLIDE 17: EJEMPLO DIDÁCTICO PREVIO 2x2 ("ALGEBRA" -> "BVLÑMKMU") ── */
-const ALGEBRA_ROWS = [
-  { block: 'AL', p: '(0, 11)', kp: '(55, 22)', mod: '(1, 22)', out: 'BV', note: '3(0)+5(11)=55≡1' },
-  { block: 'GE', p: '(6, 4)', kp: '(38, 14)', mod: '(11, 14)', out: 'LÑ', note: '38 = 1·27 + 11' },
-  { block: 'BR', p: '(1, 18)', kp: '(93, 37)', mod: '(12, 10)', out: 'MK', note: '93 = 3·27 + 12' },
-  { block: 'AX', p: '(0, 24)', kp: '(120, 48)', mod: '(12, 21)', out: 'MU', note: 'X añadida como relleno' },
+/* ── SLIDE 17: EJEMPLO DIDÁCTICO 2x2 ("ALGEBRA" -> "BVLÑMKMU") CON NÚMEROS EN MOVIMIENTO Y CONTROLES ABAJO ── */
+const ALGEBRA_BLOCKS = [
+  { block: 'AL', v: [0, 11], letters: ['A', 'L'], out: ['B', 'V'], kp: '(55, 22)', mod: '(1, 22)' },
+  { block: 'GE', v: [6, 4], letters: ['G', 'E'], out: ['L', 'Ñ'], kp: '(38, 14)', mod: '(11, 14)' },
+  { block: 'BR', v: [1, 18], letters: ['B', 'R'], out: ['M', 'K'], kp: '(93, 37)', mod: '(12, 10)' },
+  { block: 'AX', v: [0, 24], letters: ['A', 'X'], out: ['M', 'U'], kp: '(120, 48)', mod: '(12, 21)' },
+];
+const K_2X2 = [
+  [3, 5],
+  [1, 2],
 ];
 
-export const Slide17Example2x2: React.FC<SlideProps> = ({ step }) => (
-  <SlideLayout
-    title="Calentamiento Didáctico 2×2: Cifrado de «ALGEBRA»"
-    subtitle="Antes de escalar a 3×3, comprobamos la división por bloques y el relleno «X» sobre una clave unimodular 2×2."
-    slideNumber={17}
-    sectionLabel="Marco Matemático"
-  >
-    <div className="grid grid-cols-12 gap-6 h-full items-center">
-      <div className="col-span-4 flex flex-col gap-4 items-center">
-        <div className="surface-elevated rounded-2xl p-5 w-full flex flex-col items-center">
-          <MatrixGrid
-            values={[
-              [3, 5],
-              [1, 2],
-            ]}
-            label="Clave K (2×2)"
-            tone="cobalt"
-            size="md"
-          />
-          <div className="mt-3 text-center tabular-math text-xs font-bold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-3 py-1.5">
-            det(K) = 3·2 − 5·1 = 1 · MCD(1, 27) = 1 ✔
+export const Slide17Example2x2: React.FC<SlideProps> = ({ step, setStep }) => {
+  const activeBlockIdx = Math.min(step, ALGEBRA_BLOCKS.length - 1);
+  const current = ALGEBRA_BLOCKS[activeBlockIdx];
+
+  return (
+    <SlideLayout
+      title="Calentamiento Didáctico 2×2: Cifrado de «ALGEBRA»"
+      subtitle="División en bloques de 2 con relleno «X» y clave unimodular 2×2, observando cómo se mueven los números."
+      slideNumber={17}
+      sectionLabel="Marco Matemático"
+      bottomControls={
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+          <span className="text-[13px] font-bold text-[#475569]">Bloque activo:</span>
+          {ALGEBRA_BLOCKS.map((b, idx) => (
+            <button
+              key={b.block}
+              type="button"
+              onClick={() => setStep(idx)}
+              className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
+                activeBlockIdx === idx
+                  ? 'bg-[#B45309] text-white border-[#B45309]'
+                  : 'bg-[#F8FAFC] text-[#334155] border-[#DCE3EE]'
+              }`}
+            >
+              {b.block} → {b.out.join('')}
+            </button>
+          ))}
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-3.5 h-full justify-center">
+        <div className="grid grid-cols-12 gap-5 items-center">
+          <div className="col-span-4 surface-elevated rounded-2xl p-4 flex flex-col items-center">
+            <MatrixGrid values={K_2X2} label="Clave K (2×2)" tone="cobalt" size="sm" highlightRow={0} />
+            <div className="mt-2.5 text-center tabular-math text-[13px] font-bold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-3 py-1">
+              det(K) = 3·2 − 5·1 = 1 · MCD(1, 27) = 1
+            </div>
+            <p className="mt-2 text-center text-[14px] text-[#475569]">
+              <strong>ALGEBRA</strong> (7 letras) + relleno <strong className="text-[#B45309]">X</strong> → 4 bloques
+            </p>
+          </div>
+
+          <div className="col-span-8 surface-card rounded-2xl overflow-hidden">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#EDF2F8] text-[13px] font-bold text-[#334155]">
+                  <th className="py-2.5 px-4">Bloque</th>
+                  <th className="py-2.5 px-4">Vector P</th>
+                  <th className="py-2.5 px-4">K · P</th>
+                  <th className="py-2.5 px-4">Módulo 27</th>
+                  <th className="py-2.5 px-4">Salida</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EDF2F8] tabular-math text-[15px]">
+                {ALGEBRA_BLOCKS.map((row, idx) => (
+                  <tr
+                    key={row.block}
+                    data-interactive="true"
+                    onClick={() => setStep(idx)}
+                    className={`cursor-pointer transition-colors ${
+                      activeBlockIdx === idx ? 'bg-[#FFFBEB]' : 'bg-white hover:bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <td className="py-2.5 px-4 font-extrabold text-[#047857]">{row.block}</td>
+                    <td className="py-2.5 px-4 text-[#334155]">({row.v.join(', ')})</td>
+                    <td className="py-2.5 px-4 text-[#1D4ED8] font-bold">{row.kp}</td>
+                    <td className="py-2.5 px-4 font-bold text-[#0F172A]">{row.mod}</td>
+                    <td className="py-2.5 px-4">
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] font-extrabold">
+                        {row.out.join('')}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="px-4 py-2.5 bg-[#FFFBEB] border-t border-[#FDE68A] flex items-center justify-between text-[15px]">
+              <span className="font-semibold text-[#92400E]">Resultado completo (Tabla 2)</span>
+              <span className="tabular-math font-extrabold text-[#B45309]">ALGEBRA → BVLÑMKMU</span>
+            </div>
           </div>
         </div>
 
-        <div className="surface-card rounded-2xl p-4 w-full text-sm text-[#334155]">
-          <p className="font-bold text-[#0F172A]">Relleno de longitud impar</p>
-          <p className="mt-1 text-xs leading-relaxed">
-            <strong>ALGEBRA</strong> tiene 7 letras. Para bloques de 2 se completa con{' '}
-            <strong className="tabular-math text-[#B45309]">X</strong>:{' '}
-            <span className="tabular-math font-bold">AL · GE · BR · AX</span>.
-          </p>
-        </div>
+        {/* Moving numbers row for active 2x2 block */}
+        <FlyingDotProductBar
+          animKey={`alg-${current.block}`}
+          rowLabel={`Fila 1 × ${current.block}`}
+          rowValues={K_2X2[0]}
+          colValues={current.v}
+          colLetters={current.letters}
+          resultLetter={current.out[0]}
+        />
       </div>
-
-      <div className="col-span-8 surface-card rounded-2xl overflow-hidden">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-[#EDF2F8] text-xs font-bold text-[#334155]">
-              <th className="py-3 px-4">Bloque</th>
-              <th className="py-3 px-4">Vector P</th>
-              <th className="py-3 px-4">Producto K · P</th>
-              <th className="py-3 px-4">Módulo 27</th>
-              <th className="py-3 px-4">Letras</th>
-              <th className="py-3 px-4">Detalle</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#EDF2F8] tabular-math text-sm">
-            {ALGEBRA_ROWS.map((row, idx) => {
-              const shown = step >= idx;
-              return (
-                <tr
-                  key={row.block}
-                  className={`transition-opacity duration-200 ${
-                    shown ? 'opacity-100 bg-white' : 'opacity-20 bg-[#F8FAFC]'
-                  }`}
-                >
-                  <td className="py-3.5 px-4 font-bold text-[#047857]">{row.block}</td>
-                  <td className="py-3.5 px-4 text-[#334155]">{row.p}</td>
-                  <td className="py-3.5 px-4 text-[#1D4ED8] font-semibold">{row.kp}</td>
-                  <td className="py-3.5 px-4 font-bold text-[#0F172A]">{row.mod}</td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2.5 py-1 rounded-md bg-[#FEF3C7] text-[#92400E] font-extrabold">
-                      {row.out}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 font-sans text-xs text-[#64748B]">{row.note}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        <div className="px-5 py-3.5 bg-[#FFFBEB] border-t border-[#FDE68A] flex items-center justify-between">
-          <span className="text-sm font-semibold text-[#92400E]">Resultado final cifrado (Tabla 2)</span>
-          <span className="tabular-math text-lg font-extrabold text-[#B45309]">
-            ALGEBRA → BVLÑMKMU
-          </span>
-        </div>
-      </div>
-    </div>
-  </SlideLayout>
-);
+    </SlideLayout>
+  );
+};

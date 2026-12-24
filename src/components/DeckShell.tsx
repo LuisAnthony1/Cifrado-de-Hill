@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Crosshair,
   LayoutGrid,
-  Minimize2,
   Play,
   RotateCw,
   X,
@@ -377,39 +376,23 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         laserEnabled ? 'cursor-none' : 'cursor-default'
       }`}
     >
-      {/* Minimal icon-only PLAY trigger at the top edge (user brief) */}
-      <div
-        data-interactive="true"
-        className={`fixed top-3 left-1/2 -translate-x-1/2 z-40 transition-opacity duration-200 ${
-          isPresenting || isFullscreen ? 'opacity-25 hover:opacity-100' : 'opacity-95'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => void togglePresentation()}
-          title={
-            isPresenting || isFullscreen
-              ? 'Salir de pantalla completa (F)'
-              : 'Iniciar presentación en pantalla completa (F)'
-          }
-          aria-label={
-            isPresenting || isFullscreen
-              ? 'Salir de pantalla completa'
-              : 'Iniciar presentación en pantalla completa'
-          }
-          className={`pressable w-8 h-8 rounded-full flex items-center justify-center shadow-md border transition-colors cursor-pointer ${
-            isPresenting || isFullscreen
-              ? 'bg-[#0F172A]/85 border-[#334155] text-white hover:bg-[#0F172A]'
-              : 'bg-[#1D4ED8] border-[#1E40AF] text-white hover:bg-[#1E40AF]'
-          }`}
+      {/* Minimal icon-only PLAY trigger at the top edge ONLY before entering fullscreen (ESC exits fullscreen cleanly) */}
+      {!isPresenting && !isFullscreen && (
+        <div
+          data-interactive="true"
+          className="fixed top-3 left-1/2 -translate-x-1/2 z-40"
         >
-          {isPresenting || isFullscreen ? (
-            <Minimize2 className="w-3.5 h-3.5" strokeWidth={2.2} />
-          ) : (
+          <button
+            type="button"
+            onClick={() => void togglePresentation()}
+            title="Iniciar presentación en pantalla completa (F)"
+            aria-label="Iniciar presentación en pantalla completa"
+            className="pressable w-8 h-8 rounded-full flex items-center justify-center shadow-md border bg-[#1D4ED8] border-[#1E40AF] text-white hover:bg-[#1E40AF] transition-colors cursor-pointer"
+          >
             <Play className="w-3.5 h-3.5 translate-x-[0.5px] fill-current" strokeWidth={2} />
-          )}
-        </button>
-      </div>
+          </button>
+        </div>
+      )}
 
       {/* Whisper-quiet bottom-right presenter micro-controls (hidden while portrait launch cover is active) */}
       {!(isPortraitNarrow && !allowPortraitView && !isPresenting) && (
@@ -479,6 +462,21 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
           className="fixed inset-0 z-35 bg-[#F6F8FB] flex flex-col justify-between px-6 pt-16 pb-8 select-none"
         >
           <div className="flex-1 flex flex-col justify-center">
+            <div className="flex items-center gap-3 mb-5">
+              <img
+                src="/assets/logo-unsaac.png"
+                alt="Escudo UNSAAC"
+                className="h-12 w-auto object-contain"
+              />
+              <img
+                src="/assets/logo-informatica.jpg"
+                alt="Logo Ingeniería Informática y de Sistemas UNSAAC"
+                className="h-11 w-11 rounded-xl object-cover border border-[#DCE3EE]"
+              />
+              <span className="text-xs font-bold text-[#334155] leading-tight">
+                UNSAAC · Ingeniería Informática y de Sistemas
+              </span>
+            </div>
             <h1 className="font-display text-[36px] leading-[1.06] font-extrabold tracking-[-0.03em] text-[#0F172A]">
               Cifrado de Hill en{' '}
               <span className="text-[#1D4ED8] inline-flex items-baseline">
