@@ -37,7 +37,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
   return (
     <SlideLayout
       title="Laboratorio de Cifrado Hill en ℤ₂₇"
-      subtitle="Escribe cualquier palabra o edita K: observa la validación modular, las multiplicaciones exactas y por qué una clave es o no invertible."
+      subtitle="Validación modular en tiempo real de matrices clave 3×3 en ℤ₂₇, cifrado por bloques y análisis de invertibilidad."
       slideNumber={28}
       sectionLabel="Laboratorio"
       bottomControls={
@@ -84,7 +84,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
               htmlFor="hill-live-input"
               className="block text-[13.5px] font-bold text-[#334155] mb-1.5"
             >
-              Escribe un PIN o palabra (A–Z incluida Ñ)
+              Texto de entrada o PIN (alfabeto A–Z, incluida Ñ)
             </label>
             <input
               id="hill-live-input"
@@ -267,7 +267,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
           <div className="grid grid-cols-12 gap-3 flex-1 min-h-0">
             <div className="col-span-6 surface-card rounded-2xl overflow-hidden flex flex-col">
               <div className="bg-[#EDF2F8] px-3 py-1.5 text-[12px] font-bold text-[#334155] flex justify-between">
-                <span>Bloques (toca uno)</span>
+                <span>Bloques (3×1)</span>
                 <span>P → C → P</span>
               </div>
               <div className="divide-y divide-[#EDF2F8] overflow-y-auto thin-scroll flex-1">
@@ -302,7 +302,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
               {activeBlock ? (
                 <>
                   <p className="text-[12px] font-bold text-[#1D4ED8] mb-1.5">
-                    Cálculo explicado · Bloque #{safeBlockIdx + 1} («{activeBlock.plainChars}» → «
+                    Desarrollo del Bloque #{safeBlockIdx + 1} («{activeBlock.plainChars}» → «
                     {activeBlock.cipherChars}»)
                   </p>
                   <div className="space-y-1 tabular-math text-[12px] text-[#0F172A]">

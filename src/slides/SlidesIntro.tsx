@@ -329,8 +329,9 @@ export const Slide03Cybersecurity: React.FC<SlideProps> = ({ step }) => {
               </div>
               <p className="text-[17px] text-[#334155] leading-relaxed">
                 Estructuras precalculadas que revierten <strong>hashes rápidos sin salt</strong>{' '}
-                (como MD5 o SHA-1 sin sal). <em>Precisión técnica:</em> las tablas arcoíris atacan
-                hashes filtrados, no claves en texto plano (que se leen sin recuperación).
+                (como MD5 o SHA-1). <strong>Alcance:</strong> las tablas arcoíris comprometen
+                hashes filtrados sin sal, mientras que las claves en texto plano quedan expuestas
+                directamente.
               </p>
             </div>
           </StepReveal>
@@ -367,9 +368,9 @@ export const Slide03Cybersecurity: React.FC<SlideProps> = ({ step }) => {
               <div className="mt-4 pt-3.5 border-t border-[#EDF2F8] flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-[#B45309] shrink-0 mt-1" />
                 <p className="text-[15px] text-[#475569] leading-snug">
-                  <strong>Nota de rigor:</strong> A diferencia de RSA (llave pública/privada), Hill
-                  es <strong>simétrico</strong> y se modela académicamente para demostrar
-                  transformaciones lineales de estado.
+                  <strong>Distinción clave:</strong> A diferencia de RSA (llave pública/privada),
+                  Hill es un cifrado <strong>simétrico</strong> orientado a modelar transformaciones
+                  lineales reversibles.
                 </p>
               </div>
             </div>

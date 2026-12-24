@@ -150,7 +150,8 @@ export interface ScriptSnippet {
   shortLabel: string;
   role: string;
   accent: 'cobalt' | 'emerald' | 'amber' | 'violet';
-  howToExplain: string;
+  modulePurpose: string;
+  keyFunctions: string[];
   code: string;
 }
 
@@ -161,8 +162,14 @@ export const REAL_SCRIPTS: ScriptSnippet[] = [
     shortLabel: 'Hill.py (Librería)',
     role: 'Núcleo algebraico reutilizable',
     accent: 'cobalt',
-    howToExplain:
-      'Explica que este archivo es la librería matemática: no depende del menú ni del texto fijo. Otros scripts importan sus funciones con "from Hill import ...".',
+    modulePurpose:
+      'Encapsula el motor matemático desacoplado de la interfaz: alfabeto ℤ₂₇, determinante exacto por Sarrus, cofactores, adjunta, inversión modular y operaciones por bloques 3×1.',
+    keyFunctions: [
+      'determinante_sarrus(M)',
+      'matriz_cofactores(M)',
+      'inversa_modular(M)',
+      'cifrar / descifrar',
+    ],
     code: `from math import gcd
 import numpy as np
 
@@ -183,8 +190,13 @@ def cifrar(M, vector, verbose=False):
     shortLabel: 'Reto PIN "RED"',
     role: 'Verificación mínima del reto',
     accent: 'emerald',
-    howToExplain:
-      'Explica que este script es la prueba rápida del informe: cifra "RED", obtiene "XBL", descifra con K⁻¹ y verifica con np.array_equal que K·K⁻¹ ≡ I₃.',
+    modulePurpose:
+      'Valida automáticamente el caso central de la investigación: cifra el PIN «RED» en «XBL», aplica K⁻¹ para recuperar «RED» y verifica la identidad K · K⁻¹ ≡ I₃ (mod 27).',
+    keyFunctions: [
+      'PIN = "RED" → XBL → RED',
+      'det(K) = 8 · 8⁻¹ ≡ 17',
+      'np.array_equal(..., I₃)',
+    ],
     code: `import numpy as np
 from Hill import (MOD, texto_a_vector, vector_a_texto,
                   inversa_modular, cifrar, descifrar)
@@ -207,8 +219,13 @@ print("K·K⁻¹ = I (mod 27):", np.array_equal((K @ K_inv) % MOD, np.eye(3, dty
     shortLabel: 'Traza Paso a Paso',
     role: 'Traza didáctica (Pasos 0 al 5)',
     accent: 'amber',
-    howToExplain:
-      'Explica que este programa imprime cada etapa como en el desarrollo manual: preparación con "X", determinante, cofactores, adjunta, K⁻¹, cifrado y comprobación final.',
+    modulePurpose:
+      'Imprime en consola las seis etapas completas del desarrollo manual para cadenas arbitrarias: preparación con relleno «X», Sarrus, cofactores, adjunta, K⁻¹ y verificación.',
+    keyFunctions: [
+      'rellenar_bloque() con "X"',
+      'inversa_modular(verbose=True)',
+      'Traza bloque a bloque',
+    ],
     code: `texto = input("Ingrese el texto a cifrar: ").strip()
 vector_original = texto_a_vector(texto)
 vector = rellenar_bloque(vector_original.copy())
@@ -228,8 +245,13 @@ identidad = (K @ K_inv) % MOD            # Debe ser I₃`,
     shortLabel: 'Menú Interactivo',
     role: 'Interfaz de consola (4 opciones)',
     accent: 'violet',
-    howToExplain:
-      'Explica que encapsula todo en un menú interactivo (bucle while True) donde el usuario elige cifrar, descifrar, auditar K / K⁻¹ o comparar contra un resultado esperado.',
+    modulePurpose:
+      'Provee una interfaz interactiva por consola para cifrar y descifrar textos en ℤ₂₇, inspeccionar K y K⁻¹, y contrastar salidas frente a resultados esperados.',
+    keyFunctions: [
+      '1) Cifrar cadena en ℤ₂₇',
+      '2) Descifrar con K⁻¹',
+      '3) Auditoría K · K⁻¹ ≡ I₃',
+    ],
     code: `def menu():
     print("  1) Cifrar un texto")
     print("  2) Descifrar un texto")

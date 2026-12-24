@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, FileCode2, MessageSquareText, Play, Terminal, XCircle } from 'lucide-react';
+import { CheckCircle2, Cpu, FileCode2, Play, Terminal, XCircle } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { toneClasses } from '../components/MathBlocks';
@@ -114,7 +114,7 @@ const AnimatedCodeStage: React.FC<{
   );
 };
 
-/* ── SLIDE 30: ARQUITECTURA 4 MÓDULOS + INSPECTOR COMPLETO DE LOS 4 SCRIPTS CON GUÍA DE EXPLICACIÓN ── */
+/* ── SLIDE 30: ARQUITECTURA EN 4 MÓDULOS PYTHON Y CONTRASTE TABLA B1 ── */
 const PARITY_ROWS = [
   { param: 'Vector del PIN «RED»', manual: 'P = (18, 4, 3)ᵀ', python: '[18, 4, 3]' },
   { param: 'det(K) mod 27', manual: '8 (Sarrus y Laplace)', python: '8' },
@@ -130,7 +130,7 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="Implementación Computacional: 4 Módulos Python"
-      subtitle="Inspecciona la arquitectura modular y abre cualquiera de los 4 scripts reales con guía para explicar su función."
+      subtitle="Separación modular entre el núcleo algebraico en ℤ₂₇, scripts de validación y contraste con el desarrollo manual."
       slideNumber={30}
       sectionLabel="Código Python"
       bottomControls={
@@ -255,14 +255,31 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
               </div>
             </div>
 
-            <div className="col-span-4 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-4 flex flex-col justify-center gap-2">
-              <div className="flex items-center gap-2 text-[#1D4ED8]">
-                <MessageSquareText className="w-5 h-5" />
-                <span className="font-display text-[16px] font-bold">Cómo explicar este módulo</span>
+            <div className="col-span-4 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-4 flex flex-col justify-between gap-2.5">
+              <div>
+                <div className="flex items-center gap-2 text-[#1D4ED8] mb-2">
+                  <Cpu className="w-4.5 h-4.5 shrink-0" />
+                  <span className="font-display text-[16px] font-bold">
+                    Responsabilidad del Módulo
+                  </span>
+                </div>
+                <p className="text-[14px] text-[#1E3A8A] leading-relaxed">
+                  {activeScript.modulePurpose}
+                </p>
               </div>
-              <p className="text-[14.5px] text-[#1E3A8A] leading-relaxed">
-                {activeScript.howToExplain}
-              </p>
+              <div className="pt-2.5 border-t border-[#BFDBFE] space-y-1">
+                <p className="text-[11.5px] font-bold text-[#1D4ED8]">Componentes clave</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {activeScript.keyFunctions.map((fn) => (
+                    <span
+                      key={fn}
+                      className="code-literal text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-[#BFDBFE] text-[#0F172A]"
+                    >
+                      {fn}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -281,8 +298,8 @@ export const Slide31CodeWalkthrough1: React.FC<SlideProps> = () => {
 
   return (
     <SlideLayout
-      title="Código Python Animado (1/2): Núcleo Algebraico en Hill.py"
-      subtitle="Recorrido automático función por función con colores estilo VS Code / IDLE; toca cualquier bloque para fijarlo."
+      title="Código Python (1/2): Núcleo Algebraico en Hill.py"
+      subtitle="Implementación exacta en enteros de Sarrus, cofactores, validación MCD(det K, 27) = 1 y matriz inversa K⁻¹."
       slideNumber={31}
       sectionLabel="Código Python"
       bottomControls={
@@ -352,8 +369,8 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = () => {
 
   return (
     <SlideLayout
-      title="Código Python (2/2): Ejecución Interactiva en Consola Web"
-      subtitle="Escribe cualquier palabra y pulsa «Ejecutar» para ver compilar y correr en vivo tus scripts reales de Python."
+      title="Código Python (2/2): Bloques y Ejecución en Consola"
+      subtitle="Vectorización por bloques con relleno «X» y ejecución interactiva de los módulos del Anexo A y Anexo B."
       slideNumber={32}
       sectionLabel="Código Python"
       bottomControls={

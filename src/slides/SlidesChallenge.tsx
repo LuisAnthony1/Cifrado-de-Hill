@@ -120,7 +120,7 @@ export const Slide20Sarrus: React.FC<SlideProps> = ({ step, setStep }) => {
   return (
     <SlideLayout
       title="Matriz Clave K y Validación por Regla de Sarrus"
-      subtitle="Observa cómo las diagonales principales (+) y secundarias (−) recorren la matriz ampliada para obtener det(K)."
+      subtitle="Cálculo exacto del determinante por diagonales principales (+) y secundarias (−) para verificar MCD(det K, 27) = 1."
       slideNumber={20}
       sectionLabel="Validación"
       bottomControls={
@@ -280,7 +280,7 @@ export const Slide22EncryptSteps: React.FC<SlideProps> = ({ step, setStep }) => 
   return (
     <SlideLayout
       title="Desarrollo de Encriptación: «RED» → «XBL»"
-      subtitle="Sigue cómo cada fila de K se mueve para multiplicarse con el vector P y reducirse en ℤ₂₇."
+      subtitle="Producto matricial fila por columna C ≡ K · P (mod 27) aplicado al vector P = (18, 4, 3)ᵀ del PIN «RED»."
       slideNumber={22}
       sectionLabel="Encriptación"
       bottomControls={

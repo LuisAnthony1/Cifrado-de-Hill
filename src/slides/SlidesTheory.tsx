@@ -597,7 +597,7 @@ export const Slide15RingVsField: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="¿Por qué ℤ₂₇ es un Anillo y no un Cuerpo?"
-      subtitle="Al ser 27 = 3³ un número compuesto, los 9 múltiplos de 3 carecen de inverso multiplicativo. Toca cualquier residuo para comprobarlo."
+      subtitle="Al ser 27 = 3³ un número compuesto, los 9 múltiplos de 3 carecen de inverso multiplicativo; solo las 18 unidades son invertibles."
       slideNumber={15}
       sectionLabel="Marco Matemático"
     >
@@ -807,7 +807,7 @@ export const Slide17Example2x2: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="Calentamiento Didáctico 2×2: Cifrado de «ALGEBRA»"
-      subtitle="División en bloques de 2 con relleno «X» y clave unimodular 2×2, observando cómo se mueven los números."
+      subtitle="División en bloques de longitud 2 con relleno «X» y multiplicación matricial por clave unimodular 2×2 (det K = 1) en ℤ₂₇."
       slideNumber={17}
       sectionLabel="Marco Matemático"
       bottomControls={

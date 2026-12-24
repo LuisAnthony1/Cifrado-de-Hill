@@ -121,7 +121,7 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="Cálculo de los Nueve Cofactores y Transposición a Adj(K)"
-      subtitle="Los menores 2×2 y la transposición Cof(K) ↔ Adj(K) se animan automáticamente; toca cualquier celda para fijarla."
+      subtitle="Determinación de los nueve cofactores Cᵢⱼ = (−1)ⁱ⁺ʲ · Mᵢⱼ en ℤ₂₇ y obtención de la adjunta Adj(K) = [Cof(K)]ᵀ."
       slideNumber={24}
       sectionLabel="Desencriptación"
       bottomControls={
@@ -170,7 +170,7 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = () => {
           <div className="surface-elevated rounded-2xl p-4 flex items-center justify-around">
             <MatrixGrid
               values={DEFAULT_KEY_K}
-              label="Toca una celda (i, j)"
+              label="Matriz K (3×3)"
               tone="cobalt"
               crossedRow={current.row}
               crossedCol={current.col}
@@ -368,7 +368,7 @@ export const Slide26IdentityCheck: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="Verificación Algebraica: K · K⁻¹ ≡ I₃ (mod 27)"
-      subtitle="Las filas de K y columnas de K⁻¹ se multiplican en bucle automático; toca cualquier celda para fijar una posición."
+      subtitle="Comprobación posición por posición de que el producto de K y su inversa modular K⁻¹ genera la identidad I₃ en ℤ₂₇."
       slideNumber={26}
       sectionLabel="Desencriptación"
       bottomControls={
@@ -486,7 +486,7 @@ export const Slide27PinRecovery: React.FC<SlideProps> = ({ step, setStep }) => {
   return (
     <SlideLayout
       title={`Recuperación Exacta: ${ex.cipherLabel} → ${ex.plainLabel}`}
-      subtitle="Cada fila de K⁻¹ multiplica automáticamente al vector cifrado C para reconstruir exactamente el PIN original."
+      subtitle="Aplicación del producto matricial P ≡ K⁻¹ · C (mod 27) para reconstruir íntegramente el bloque original sin pérdida."
       slideNumber={27}
       sectionLabel="Desencriptación"
       bottomControls={

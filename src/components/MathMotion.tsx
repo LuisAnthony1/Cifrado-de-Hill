@@ -368,8 +368,8 @@ export const AnimatedTransposeMatrix: React.FC<{
       </div>
       <p className="text-xs text-[#64748B]">
         {transposed
-          ? 'Los elementos fuera de la diagonal cruzaron su posición (i,j) → (j,i)'
-          : 'Pulsa «Transponer» abajo para ver cruzar los números por la diagonal'}
+          ? 'Los elementos fuera de la diagonal cruzaron su posición (i, j) → (j, i)'
+          : 'Cada entrada (i, j) pasa a la posición transpuesta (j, i) respecto a la diagonal principal'}
       </p>
     </div>
   );
