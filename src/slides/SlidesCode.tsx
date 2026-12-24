@@ -130,7 +130,7 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="Implementación Computacional: 4 Módulos Python"
-      subtitle="Separación modular entre el núcleo algebraico en ℤ₂₇, scripts de validación y contraste con el desarrollo manual."
+      subtitle="Organización del código en cuatro archivos y contraste exacto frente al cálculo manual."
       slideNumber={30}
       sectionLabel="Código Python"
       bottomControls={
@@ -260,7 +260,7 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
                 <div className="flex items-center gap-2 text-[#1D4ED8] mb-2">
                   <Cpu className="w-4.5 h-4.5 shrink-0" />
                   <span className="font-display text-[16px] font-bold">
-                    Responsabilidad del Módulo
+                    ¿Qué hace este archivo?
                   </span>
                 </div>
                 <p className="text-[14px] text-[#1E3A8A] leading-relaxed">
@@ -268,7 +268,7 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
                 </p>
               </div>
               <div className="pt-2.5 border-t border-[#BFDBFE] space-y-1">
-                <p className="text-[11.5px] font-bold text-[#1D4ED8]">Componentes clave</p>
+                <p className="text-[11.5px] font-bold text-[#1D4ED8]">Operaciones principales</p>
                 <div className="flex flex-wrap gap-1.5">
                   {activeScript.keyFunctions.map((fn) => (
                     <span
@@ -299,7 +299,7 @@ export const Slide31CodeWalkthrough1: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="Código Python (1/2): Núcleo Algebraico en Hill.py"
-      subtitle="Implementación exacta en enteros de Sarrus, cofactores, validación MCD(det K, 27) = 1 y matriz inversa K⁻¹."
+      subtitle="Cómo calcula Hill.py el determinante, los cofactores y la matriz inversa K⁻¹ paso a paso."
       slideNumber={31}
       sectionLabel="Código Python"
       bottomControls={
@@ -370,7 +370,7 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="Código Python (2/2): Bloques y Ejecución en Consola"
-      subtitle="Vectorización por bloques con relleno «X» y ejecución interactiva de los módulos del Anexo A y Anexo B."
+      subtitle="Conversión de texto a bloques de 3 letras y prueba directa de los programas en consola."
       slideNumber={32}
       sectionLabel="Código Python"
       bottomControls={

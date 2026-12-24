@@ -51,43 +51,43 @@ def inversa_modular(M, verbose=False):
 export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
   {
     step: 0,
-    title: 'Importaciones y Anillo ℤ₂₇',
+    title: 'Alfabeto y configuración base',
     lines: [1, 6],
     accent: 'amber',
-    badge: 'Alfabeto Español',
+    badge: 'Reglas base',
     explanation:
-      'Importa gcd y NumPy. Fija las 27 letras incluida la Ñ en el índice 14, el módulo 27 y el tamaño de bloque 3×1.',
+      'Carga las herramientas matemáticas y define las 27 letras del español (con la Ñ en el 14), el módulo 27 y bloques de 3 letras.',
     liveExample: 'ALFABETO.index("Ñ") → 14 · ALFABETO.index("R") → 18',
   },
   {
     step: 1,
-    title: 'Determinante exacto por Sarrus',
+    title: 'Cálculo del determinante (Sarrus)',
     lines: [8, 12],
     accent: 'cobalt',
-    badge: 'Enteros Puros',
+    badge: 'Sin decimales',
     explanation:
-      'No usamos np.linalg.det() porque trabaja en coma flotante ℝ. Con enteros int() el determinante es exacto sin redondeo.',
-    liveExample: 'determinante_sarrus(K) → 22 - 14 = 8',
+      'Multiplica las diagonales principales menos las secundarias usando solo números enteros, evitando errores de redondeo con decimales.',
+    liveExample: 'determinante_sarrus(K) → 22 − 14 = 8',
   },
   {
     step: 2,
-    title: 'Submatrices 2×2 y Cofactores',
+    title: 'Matriz de cofactores',
     lines: [14, 21],
     accent: 'violet',
-    badge: 'np.delete',
+    badge: 'Cofactores',
     explanation:
-      'Elimina fila i (axis=0) y columna j (axis=1), calcula el menor 2×2, alterna el signo (-1)**(i+j) y aplica % 27.',
-    liveExample: 'cof[0, 0] = (+1)*(-3) % 27 → 24',
+      'Para cada posición quita su fila y columna, calcula la matriz pequeña 2×2, aplica el signo alternado (+/−) y ajusta el resultado a módulo 27.',
+    liveExample: 'cof[0, 0] = (+1)·(−3) mod 27 → 24',
   },
   {
     step: 3,
-    title: 'Validación MCD e Inversa K⁻¹',
+    title: 'Validación y matriz inversa K⁻¹',
     lines: [23, 29],
     accent: 'emerald',
-    badge: 'pow(det,-1,27)',
+    badge: 'Inversa K⁻¹',
     explanation:
-      'Rechaza determinantes múltiplos de 3 con ValueError, halla 8⁻¹ = 17 con Euclides extendido nativo y transpone con .T.',
-    liveExample: 'pow(8, -1, 27) → 17 · (17 * adjunta) % 27 → K⁻¹',
+      'Comprueba que el determinante no sea múltiplo de 3; si es válido, halla su inverso modular (8⁻¹ = 17), transpone los cofactores y forma K⁻¹.',
+    liveExample: 'inv_det = 17 · (17 × adjunta) mod 27 → K⁻¹',
   },
 ];
 
@@ -114,33 +114,33 @@ def descifrar_bloque(M_inv, C):
 export const HILL_BLOCKS_ANNOTATIONS: CodeAnnotation[] = [
   {
     step: 0,
-    title: 'Normalización y Vectorización',
+    title: 'Convertir texto a números',
     lines: [1, 6],
     accent: 'violet',
-    badge: 'texto_a_vector',
+    badge: 'Texto → Vector',
     explanation:
-      'Convierte a mayúsculas, quita espacios, valida que cada letra pertenezca al alfabeto español ℤ₂₇ y retorna un vector NumPy entero.',
-    liveExample: 'texto_a_vector("RED") → array([18, 4, 3])',
+      'Pasa el texto a mayúsculas, borra espacios, revisa que todas las letras estén en el alfabeto español y cambia cada letra por su número del 0 al 26.',
+    liveExample: '"RED" → [18, 4, 3]',
   },
   {
     step: 1,
-    title: 'Relleno Automático con "X"',
+    title: 'Completar bloques de 3 letras',
     lines: [8, 13],
     accent: 'amber',
-    badge: 'Padding mod 3',
+    badge: 'Relleno "X"',
     explanation:
-      'Si la longitud no es múltiplo de 3, calcula (-len) % 3 y añade "X" (24) al final para que cada bloque mida exactamente 3.',
-    liveExample: '"SISTEMA" (7) → faltan = (-7)%3 = 2 → "SISTEMAXX"',
+      'Si el texto no se puede dividir exactamente de 3 en 3, agrega letras "X" al final hasta completar el último bloque.',
+    liveExample: '"SISTEMA" (7 letras) → "SISTEMAXX" (9)',
   },
   {
     step: 2,
-    title: 'Producto Matricial Vectorizado (@)',
+    title: 'Cifrar y descifrar cada bloque',
     lines: [15, 19],
     accent: 'cobalt',
-    badge: 'NumPy @',
+    badge: 'Producto K · P',
     explanation:
-      'El operador @ ejecuta (3×3)·(3×1) en NumPy y aplica % 27 de forma exacta en una sola línea tanto al cifrar como al descifrar.',
-    liveExample: '(K @ [18,4,3]) % 27 → [24, 1, 11] ("XBL")',
+      'Multiplica la matriz clave por cada bloque de 3 números y aplica módulo 27: con K se cifra el mensaje y con K⁻¹ se recupera el original.',
+    liveExample: '(K · [18, 4, 3]) mod 27 → [24, 1, 11] ("XBL")',
   },
 ];
 
@@ -159,11 +159,11 @@ export const REAL_SCRIPTS: ScriptSnippet[] = [
   {
     id: 'hill',
     filename: 'Hill.py',
-    shortLabel: 'Hill.py (Librería)',
-    role: 'Núcleo algebraico reutilizable',
+    shortLabel: 'Hill.py (Base)',
+    role: 'Funciones principales',
     accent: 'cobalt',
     modulePurpose:
-      'Encapsula el motor matemático desacoplado de la interfaz: alfabeto ℤ₂₇, determinante exacto por Sarrus, cofactores, adjunta, inversión modular y operaciones por bloques 3×1.',
+      'Es el archivo base del proyecto: reúne todas las operaciones matemáticas (Sarrus, cofactores, matriz inversa K⁻¹ y manejo de bloques) para que los demás programas solo las importen y las usen.',
     keyFunctions: [
       'determinante_sarrus(M)',
       'matriz_cofactores(M)',
@@ -188,14 +188,14 @@ def cifrar(M, vector, verbose=False):
     id: 'min',
     filename: 'Encriptacion y Desencriptacion Hill.py',
     shortLabel: 'Reto PIN "RED"',
-    role: 'Verificación mínima del reto',
+    role: 'Prueba del reto RED',
     accent: 'emerald',
     modulePurpose:
-      'Valida automáticamente el caso central de la investigación: cifra el PIN «RED» en «XBL», aplica K⁻¹ para recuperar «RED» y verifica la identidad K · K⁻¹ ≡ I₃ (mod 27).',
+      'Ejecuta directamente el ejemplo principal del trabajo: transforma el PIN «RED» en «XBL», usa la matriz inversa K⁻¹ para recuperar «RED» y confirma que K · K⁻¹ devuelve la matriz identidad.',
     keyFunctions: [
-      'PIN = "RED" → XBL → RED',
-      'det(K) = 8 · 8⁻¹ ≡ 17',
-      'np.array_equal(..., I₃)',
+      'PIN "RED" → "XBL" → "RED"',
+      'det(K) = 8 · inverso = 17',
+      'Verifica K · K⁻¹ = I₃',
     ],
     code: `import numpy as np
 from Hill import (MOD, texto_a_vector, vector_a_texto,
@@ -216,15 +216,15 @@ print("K·K⁻¹ = I (mod 27):", np.array_equal((K @ K_inv) % MOD, np.eye(3, dty
   {
     id: 'step',
     filename: 'Encriptacion y Desencriptacion Hill Paso a Paso.py',
-    shortLabel: 'Traza Paso a Paso',
-    role: 'Traza didáctica (Pasos 0 al 5)',
+    shortLabel: 'Paso a Paso',
+    role: 'Desarrollo paso a paso',
     accent: 'amber',
     modulePurpose:
-      'Imprime en consola las seis etapas completas del desarrollo manual para cadenas arbitrarias: preparación con relleno «X», Sarrus, cofactores, adjunta, K⁻¹ y verificación.',
+      'Pide cualquier texto y muestra en pantalla cada cálculo en orden igual que en el informe: relleno con «X», determinante, cofactores, matriz inversa K⁻¹, cifrado por bloques y verificación final.',
     keyFunctions: [
-      'rellenar_bloque() con "X"',
-      'inversa_modular(verbose=True)',
-      'Traza bloque a bloque',
+      'Relleno automático con "X"',
+      'Muestra cada paso en consola',
+      'Comprueba el resultado final',
     ],
     code: `texto = input("Ingrese el texto a cifrar: ").strip()
 vector_original = texto_a_vector(texto)
@@ -242,15 +242,15 @@ identidad = (K @ K_inv) % MOD            # Debe ser I₃`,
   {
     id: 'menu',
     filename: 'Menu desifrado y cifrado Hill.py',
-    shortLabel: 'Menú Interactivo',
-    role: 'Interfaz de consola (4 opciones)',
+    shortLabel: 'Menú en Consola',
+    role: 'Menú interactivo',
     accent: 'violet',
     modulePurpose:
-      'Provee una interfaz interactiva por consola para cifrar y descifrar textos en ℤ₂₇, inspeccionar K y K⁻¹, y contrastar salidas frente a resultados esperados.',
+      'Presenta un menú sencillo en consola con 4 opciones: cifrar un texto, descifrar un código, ver las matrices K y K⁻¹ o comparar el resultado obtenido frente a uno esperado.',
     keyFunctions: [
-      '1) Cifrar cadena en ℤ₂₇',
+      '1) Cifrar cualquier texto',
       '2) Descifrar con K⁻¹',
-      '3) Auditoría K · K⁻¹ ≡ I₃',
+      '3) Ver K, K⁻¹ y validar',
     ],
     code: `def menu():
     print("  1) Cifrar un texto")
@@ -270,31 +270,31 @@ def opcion_cifrar():
 export const PYTHON_MODULES = [
   {
     name: 'Hill.py',
-    role: 'Núcleo algebraico',
+    role: 'Funciones base',
     accent: 'cobalt' as const,
     summary:
-      'Define el alfabeto ℤ₂₇, texto↔vector, relleno con X, Sarrus entero, cofactores, adjunta, inversa modular y cifrado/descifrado por bloques.',
+      'Reúne las funciones principales: alfabeto de 27 letras, relleno con X, determinante, cofactores, matriz inversa y cifrado/descifrado.',
   },
   {
     name: 'Encriptacion y Desencriptacion Hill.py',
-    role: 'Verificación mínima',
+    role: 'Prueba del reto',
     accent: 'emerald' as const,
     summary:
-      'Ejecuta el caso del reto «RED» → «XBL» → «RED», imprime K, K⁻¹, det(K)=8, 8⁻¹=17 y valida K·K⁻¹ ≡ I₃.',
+      'Cifra el PIN «RED» en «XBL», lo descifra con K⁻¹ y comprueba que K · K⁻¹ devuelve la identidad I₃.',
   },
   {
     name: 'Encriptacion y Desencriptacion Hill Paso a Paso.py',
-    role: 'Traza didáctica',
+    role: 'Paso a paso',
     accent: 'amber' as const,
     summary:
-      'Muestra los 5 pasos completos en consola para cualquier texto con relleno automático (ej. «SISTEMA» → «SISTEMAXX»).',
+      'Muestra en consola cada etapa del cálculo manual para cualquier texto con relleno automático (ej. «SISTEMA» → «SISTEMAXX»).',
   },
   {
     name: 'Menu desifrado y cifrado Hill.py',
-    role: 'Interfaz interactiva',
+    role: 'Menú en consola',
     accent: 'violet' as const,
     summary:
-      'Menú de consola de 4 opciones para cifrar, descifrar, auditar K / K⁻¹ y comparar contra un resultado esperado.',
+      'Menú interactivo de 4 opciones para cifrar, descifrar, ver las matrices K y K⁻¹ y comprobar resultados.',
   },
 ];
 
