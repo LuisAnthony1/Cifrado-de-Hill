@@ -341,7 +341,7 @@ export const Slide31CodeWalkthrough1: React.FC<SlideProps> = () => {
   );
 };
 
-/* ── SLIDE 32: CÓDIGO PYTHON (2/2) + COMPILADOR / EJECUTOR EN VIVO EN LA WEB ── */
+/* ── SLIDE 32: CÓDIGO PYTHON (2/2) Y TERMINAL ── */
 export const Slide32CodeWalkthrough2: React.FC<SlideProps> = () => {
   const { index: activeAnnIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(
     HILL_BLOCKS_ANNOTATIONS.length,
@@ -500,7 +500,7 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = () => {
             <div className="flex items-center gap-2 min-w-0">
               <Terminal className="w-4 h-4 text-[#047857] shrink-0" />
               <span className="text-[13px] font-bold text-[#0F172A] truncate">
-                Terminal Python en Vivo
+                Terminal
               </span>
             </div>
 

@@ -11,7 +11,7 @@ export const Slide07BackgroundDivider: React.FC<SlideProps> = () => {
     { year: '1929', place: 'EE. UU.', title: 'Lester S. Hill', detail: 'Publica el primer cifrado matricial poligráfico en The American Mathematical Monthly' },
     { year: '2001', place: 'UMass, EE. UU.', title: 'M. Eisenberg', detail: 'Proyecto computacional de álgebra lineal y cifrado de Hill con Mathematica' },
     { year: '2014', place: 'UCSM, Arequipa', title: 'J. Herrera Damiani', detail: 'Protocolos criptográficos, técnicas genéticas y análisis del cifrado de Hill' },
-    { year: '2026', place: 'UNSAAC, Cusco', title: 'Presente Estudio', detail: 'Modelo 3×3 en ℤ₂₇, 4 módulos Python y plataforma interactiva en vivo' },
+    { year: '2026', place: 'UNSAAC, Cusco', title: 'Presente Estudio', detail: 'Modelo 3×3 en ℤ₂₇, 4 módulos Python y presentación web' },
   ];
 
   return (

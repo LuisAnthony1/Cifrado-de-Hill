@@ -35,7 +35,7 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
   - Multiplicación fila × columna animada (`RED` → `XBL` y `XBL` → `RED`).
   - Explorador interactivo de los **9 cofactores** $C_{ij}$ y transposición a $\text{Adj}(K)$.
   - **Algoritmo de Euclides Extendido** ($8^{-1} \equiv 17 \pmod{27}$) y comprobación $K \cdot K^{-1} \equiv I_3$.
-  - **Laboratorio Interactivo en Vivo:** Cifra y descifra cualquier texto (`RED`, `SOL`, `SISTEMA`, `CUSCO`, `INFORMATICA`, etc.) y permite editar la matriz $K$ en tiempo real validando $\text{MCD}(\det K, 27) = 1$.
+  - **Laboratorio de Cifrado Hill:** Cifra y descifra cualquier texto (`RED`, `SOL`, `SISTEMA`, `CUSCO`, `INFORMATICA`, etc.) y permite editar la matriz $K$ validando $\text{MCD}(\det K, 27) = 1$.
   - **Recorrido Animado de Código Python (`Hill.py`):** Resaltado progresivo línea por línea y consola interactiva simulada con las evidencias del Anexo B.
   - **Demostración del Ataque de Texto Claro Conocido** ($K \equiv C' \cdot (P')^{-1} \pmod{27}$) y comparativa con **Argon2id** y **AES-256-GCM**.
 - **Controles de Expositor:** Mapa visual de las 35 diapositivas (`G` / `Esc`), puntero láser virtual (`L`), salto directo de diapositiva (`Shift + →` / `Shift + ←`) y gestos táctiles (*swipe*) en móvil.
@@ -81,7 +81,7 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 │   │   ├── SlidesTheory.tsx     # Diapositivas 10–17 (Espacios vectoriales, Reloj mod 12, Congruencia, Z27, Inverso, Anillo vs Cuerpo, Teorema K⁻¹, Ejemplo 2×2)
 │   │   ├── SlidesChallenge.tsx  # Diapositivas 18–22 (Escenario ERP/Cajero, Variables, Sarrus animado, Fase de Encriptación RED→XBL)
 │   │   ├── SlidesDecryption.tsx # Diapositivas 23–27 (Flujo 7 pasos + Laplace, 9 Cofactores + Adjunta, Euclides Extendido + K⁻¹, K·K⁻¹=I₃, Recuperación RED y SOL)
-│   │   ├── SlidesLabAndResults.tsx # Diapositivas 28–29 (Laboratorio interactivo en vivo + Biyectividad y Difusión Poligráfica)
+│   │   ├── SlidesLabAndResults.tsx # Diapositivas 28–29 (Laboratorio Hill + Biyectividad y Difusión Poligráfica)
 │   │   ├── SlidesCode.tsx       # Diapositivas 30–32 (Arquitectura 4 módulos Python, Walkthrough animado de Hill.py y consola interactiva)
 │   │   └── SlidesClosing.tsx    # Diapositivas 33–35 (Conclusiones, Ataque Texto Claro Conocido vs Argon2id/AES-256-GCM, Referencias APA 7 y Cierre)
 │   ├── types/

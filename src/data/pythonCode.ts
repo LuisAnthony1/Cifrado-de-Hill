@@ -373,9 +373,10 @@ export function runPythonSimulation(
       command: 'python "Menu desifrado y cifrado Hill.py"',
       status: 'ok',
       lines: [
-        '╔══════════ CIFRADO DE HILL 3x3 — Z27 ══════════╗',
-        '║  1) Cifrar   2) Descifrar   3) Ver K y K⁻¹    ║',
-        '╚═══════════════════════════════════════════════╝',
+        '╔═════════════════════════════════════════════╗',
+        '║         CIFRADO DE HILL 3x3 — Z27           ║',
+        '║  1) Cifrar  2) Descifrar  3) Ver K y K^-1   ║',
+        '╚═════════════════════════════════════════════╝',
         'Seleccione una opción (1-4): 1',
         `Ingrese el texto a cifrar: ${inputClean}`,
         `  Texto rellenado (X): ${padded} (${res.blocks.length} bloque${res.blocks.length > 1 ? 's' : ''})`,

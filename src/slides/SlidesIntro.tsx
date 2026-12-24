@@ -134,7 +134,7 @@ export const Slide01Cover: React.FC<SlideProps> = ({ goToSlide }) => {
         <div className="surface-elevated rounded-[28px] p-6 relative overflow-hidden">
           <div className="flex items-center justify-between mb-4">
             <span className="text-[14px] font-bold text-[#334155]">
-              Transformación Matricial en Vivo
+              Transformación Matricial
             </span>
             <span className="tabular-math text-xs font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
               Orden 3×3 · mod 27
@@ -433,7 +433,7 @@ export const Slide04Caesar: React.FC<SlideProps> = ({ step }) => {
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-[20px] font-bold text-[#0F172A]">
-                Sustitución Monoalfabética en Vivo
+                Sustitución Monoalfabética
               </h2>
               <p className="text-[14.5px] text-[#475569]">
                 Cada letra se mueve exactamente <strong className="tabular-math text-[#1D4ED8]">+{shift}</strong> posiciones en el alfabeto.

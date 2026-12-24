@@ -17,15 +17,15 @@ React + Vite + TypeScript + Tailwind CSS + Framer Motion (100% frontend, sin var
 
 ## Product Purpose
 
-Entregar una presentación web interactiva tipo diapositivas (35 pantallas fijas sin scroll vertical ni horizontal) sobre la *Implementación Matricial del Cifrado de Hill para la Protección de Credenciales en Sistemas de Información* (anillo $\mathbb{Z}_{27}$ con matriz clave $3\times 3$ en escenario ERP bancario / cajeros automáticos). Busca superar a Canva y PowerPoint mediante animaciones matemáticas paso a paso, explicaciones animadas del código Python, laboratorios interactivos en vivo y permanencia perpetua en la web.
+Entregar una presentación web tipo diapositivas (35 pantallas fijas sin scroll vertical ni horizontal) sobre la *Implementación Matricial del Cifrado de Hill para la Protección de Credenciales en Sistemas de Información* (anillo $\mathbb{Z}_{27}$ con matriz clave $3\times 3$ en escenario ERP bancario / cajeros automáticos). Busca superar a Canva y PowerPoint mediante animaciones matemáticas paso a paso, explicaciones del código Python, laboratorio interactivo y permanencia perpetua en la web.
 
 ## Positioning
 
-A diferencia de una presentación estática (PPTX/Canva), cada diapositiva es un escenario matemático vivo: el cálculo matricial en $\mathbb{Z}_{27}$, la validación de invertibilidad, el cifrado/descifrado del PIN `RED`, la difusión poligráfica, el ataque de texto claro conocido y la lectura guiada del código Python se demuestran en tiempo real dentro del propio deck, sin salir a herramientas externas.
+A diferencia de una presentación estática (PPTX/Canva), cada diapositiva es un escenario matemático dinámico: el cálculo matricial en $\mathbb{Z}_{27}$, la validación de invertibilidad, el cifrado/descifrado del PIN `RED`, la difusión poligráfica, el ataque de texto claro conocido y la lectura del código Python se demuestran directamente dentro del propio deck, sin salir a herramientas externas.
 
 ## Operating Context
 
-- Exposición en vivo desde laptop/proyector mediante clic en pantalla o teclas de dirección (`←`, `→`, `Espacio`), activable en pantalla completa desde un botón discreto tipo icono `Play` en la parte superior.
+- Exposición desde laptop/proyector mediante clic en los cuartos laterales de pantalla o teclas de dirección (`←`, `→`, `Espacio`), activable en pantalla completa desde la cápsula `Empezar`.
 - Visualización en dispositivos móviles al abrir el enlace desplegado en Vercel: al pulsar el botón `Play` intenta entrar en pantalla completa y bloquear la orientación en horizontal (`landscape`) automáticamente en navegadores compatibles (Android), con aviso elegante para girar el teléfono en iOS/Safari.
 - Despliegue estático directo en GitHub + Vercel sin backend ni archivo `.env`.
 
@@ -52,7 +52,7 @@ A diferencia de una presentación estática (PPTX/Canva), cada diapositiva es un
 ## Product Principles
 
 1. **Rigor matemático exacto sin atajos:** Todos los cálculos, residuos mod 27, cofactores, adjunta, inverso modular y trazas coinciden al 100% con el informe manual y el código Python.
-2. **Escenario vivo, no lámina estática:** Cada diapositiva usa pasos revelados progresivamente o controles interactivos en vivo para explicar un concepto a la vez con máxima claridad.
+2. **Escenario dinámico, no lámina estática:** Cada diapositiva usa pasos revelados progresivamente o controles interactivos para mostrar un concepto a la vez con máxima claridad.
 3. **Interfaz silenciosa:** Los controles del reproductor (Play, progreso, índice, láser) se apartan del protagonismo para que las matrices, los vectores y las demostraciones dominen la pantalla.
 4. **Legibilidad de aula en tema claro:** Contraste alto, tipografía matemática y tabular precisa, jerarquía limpia y cero saturación visual.
 

@@ -10,7 +10,7 @@ import {
   procesarTextoHill,
 } from '../lib/hillMath';
 
-/* ── SLIDE 28: LABORATORIO INTERACTIVO EXPLICATIVO CON DESGLOSE EN VIVO ── */
+/* ── SLIDE 28: LABORATORIO DE CIFRADO HILL EN Z27 ── */
 export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
   const [text, setText] = useState('RED');
   const [matrix, setMatrix] = useState<Matrix3x3>(DEFAULT_KEY_K);
@@ -68,7 +68,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
             onClick={() => goToSlide(31)}
             className="pressable inline-flex items-center gap-1.5 text-[12.5px] font-bold px-3.5 py-1 rounded-full bg-[#0F172A] text-white hover:bg-[#1E293B] cursor-pointer"
           >
-            <Terminal className="w-3.5 h-3.5" /> Probar en Terminal Python
+            <Terminal className="w-3.5 h-3.5" /> Abrir Terminal
           </button>
         </div>
       }
