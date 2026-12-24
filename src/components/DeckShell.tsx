@@ -446,7 +446,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
                 <section
                   key={slideDef.id}
                   id={`mobile-slide-${slideDef.number}`}
-                  className="mobile-slide-section"
+                  className="mobile-slide-section relative"
                 >
                   <SlideComponent
                     step={slideDef.maxStep}
@@ -454,6 +454,11 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
                     goToSlide={(idx) => goToSlide(idx, slides[idx]?.maxStep ?? 0)}
                     setStep={() => {}}
                   />
+                  <div className="mt-2 flex justify-end">
+                    <span className="tabular-math text-[11px] font-semibold text-[#64748B]/80">
+                      {String(slideDef.number).padStart(2, '0')} / {slides.length}
+                    </span>
+                  </div>
                 </section>
               );
             })}
@@ -561,26 +566,6 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         }}
         className="relative shrink-0 overflow-hidden"
       >
-        {/* Persistent section pill (no top slide counter; never refreshes when consecutive slides share the same section) */}
-        {!currentSlide.isDivider && currentSlide.section !== 'portada' && (
-          <div className="absolute top-10 right-11 z-20 pointer-events-none">
-            <div className="flex items-center rounded-full bg-white border border-[#DCE3EE] px-4 py-1.5 text-[13px] font-semibold text-[#475569] shadow-xs overflow-hidden">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={currentSlide.sectionLabel}
-                  initial={{ opacity: 0, transform: 'translateY(4px)' }}
-                  animate={{ opacity: 1, transform: 'translateY(0px)' }}
-                  exit={{ opacity: 0, transform: 'translateY(-4px)' }}
-                  transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                  className="inline-block whitespace-nowrap"
-                >
-                  {currentSlide.sectionLabel}
-                </motion.span>
-              </AnimatePresence>
-            </div>
-          </div>
-        )}
-
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div
             key={currentSlide.id}

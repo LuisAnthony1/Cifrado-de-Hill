@@ -1,36 +1,30 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { BookOpenCheck, Cpu, Globe2, MapPin } from 'lucide-react';
+import { BookOpenCheck, Cpu } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { StepReveal } from '../components/MathBlocks';
 
-/* ── SLIDE 07: SEPARADOR 02 · ANTECEDENTES (ENTRADA AUTOMÁTICA ESCALONADA) ── */
+/* ── SLIDE 07: ANTECEDENTES DE LA INVESTIGACIÓN (EVOLUCIÓN DE ESTUDIOS PREVIOS) ── */
 export const Slide07BackgroundDivider: React.FC<SlideProps> = () => {
   const timeline = [
-    { year: '1929', place: 'EE. UU.', title: 'Lester S. Hill', detail: 'Publica el primer cifrado matricial poligráfico en The American Mathematical Monthly' },
-    { year: '2001', place: 'UMass, EE. UU.', title: 'M. Eisenberg', detail: 'Proyecto computacional de álgebra lineal y cifrado de Hill con Mathematica' },
-    { year: '2014', place: 'UCSM, Arequipa', title: 'J. Herrera Damiani', detail: 'Protocolos criptográficos, técnicas genéticas y análisis del cifrado de Hill' },
-    { year: '2026', place: 'UNSAAC, Cusco', title: 'Presente Estudio', detail: 'Modelo 3×3 en ℤ₂₇, 4 módulos Python y presentación web' },
+    { kind: 'Origen del método', year: '1929', place: 'EE. UU.', title: 'Lester S. Hill', detail: 'Publica el primer cifrado matricial poligráfico en The American Mathematical Monthly' },
+    { kind: 'Antecedente internacional', year: '2001', place: 'UMass, EE. UU.', title: 'M. Eisenberg', detail: 'Proyecto computacional de álgebra lineal y cifrado de Hill con Mathematica' },
+    { kind: 'Antecedente nacional', year: '2014', place: 'UCSM, Arequipa', title: 'J. Herrera Damiani', detail: 'Protocolos criptográficos, técnicas genéticas y análisis del cifrado de Hill' },
+    { kind: 'Presente investigación', year: '2026', place: 'UNSAAC, Cusco', title: 'Este Estudio', detail: 'Modelo 3×3 en ℤ₂₇, 4 módulos Python y presentación web' },
   ];
 
   return (
     <div className="w-full h-full flex flex-col justify-center px-16 py-12 select-none relative">
-      <div className="absolute top-10 right-14">
-        <span className="text-sm font-bold px-4 py-1.5 rounded-full border bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]">
-          Sección 02
-        </span>
-      </div>
-
-      <h1 className="font-display text-[56px] leading-[1.04] font-extrabold tracking-[-0.03em] text-[#0F172A]">
+      <h1 className="font-display text-[54px] leading-[1.04] font-extrabold tracking-[-0.03em] text-[#0F172A]">
         Antecedentes de la Investigación
       </h1>
-      <p className="mt-4 text-[21px] text-[#475569] max-w-[66ch]">
-        Revisión de estudios previos a nivel nacional e internacional que sustentan el modelado
+      <p className="mt-4 text-[21px] text-[#475569] max-w-[68ch]">
+        Evolución de los estudios previos (internacionales y nacionales) que fundamentan el modelado
         matricial y computacional del Cifrado de Hill.
       </p>
 
-      <div className="mt-10 grid grid-cols-4 gap-5">
+      <div className="mt-9 grid grid-cols-4 gap-5">
         {timeline.map((item, idx) => (
           <motion.div
             key={item.year}
@@ -45,6 +39,7 @@ export const Slide07BackgroundDivider: React.FC<SlideProps> = () => {
                   : 'bg-white border-[#DCE3EE] shadow-xs'
               }`}
             >
+              <p className="text-[12px] font-bold text-[#64748B] mb-1.5">{item.kind}</p>
               <div className="flex items-center justify-between mb-3">
                 <span
                   className={`tabular-math text-[26px] font-extrabold ${
@@ -72,11 +67,6 @@ export const Slide08NationalBg: React.FC<SlideProps> = ({ step }) => (
     subtitle="Universidad Católica de Santa María (Arequipa, Perú) · Tesis de Pregrado en Ingeniería de Sistemas."
     slideNumber={8}
     sectionLabel="Antecedentes"
-    rightBadge={
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] px-3.5 py-1.5 text-[13px] font-bold text-[#047857]">
-        <MapPin className="w-4 h-4" /> Perú
-      </span>
-    }
   >
     <div className="grid grid-cols-12 gap-6 h-full items-center">
       <div className="col-span-12 surface-elevated rounded-2xl p-6">
@@ -153,11 +143,6 @@ export const Slide09InternationalBg: React.FC<SlideProps> = ({ step }) => (
     subtitle="University of Massachusetts (Estados Unidos) · Proceedings of the 12th ICTCM (pp. 100–104)."
     slideNumber={9}
     sectionLabel="Antecedentes"
-    rightBadge={
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] px-3.5 py-1.5 text-[13px] font-bold text-[#1D4ED8]">
-        <Globe2 className="w-4 h-4" /> EE. UU.
-      </span>
-    }
   >
     <div className="grid grid-cols-12 gap-6 h-full items-center">
       <div className="col-span-12 surface-elevated rounded-2xl p-6">

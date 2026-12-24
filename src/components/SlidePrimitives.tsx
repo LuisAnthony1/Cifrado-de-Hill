@@ -1,63 +1,39 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { AccentTone, toneClasses } from './MathBlocks';
-import { useStaticMode } from '../hooks/useAutoCycle';
 
 /**
  * Standard content slide container locked to the 1280x720 fixed stage.
- * - Larger +2px typography scale for effortless classroom projection legibility.
+ * - Clean editorial header without floating section pills or duplicate top counters;
+ *   unified 01/35..35/35 slide numbering lives consistently at the bottom-right in web, mobile, and PDF.
  * - Ergonomic bottomControls dock so touchscreen presenters reach buttons easily at the bottom.
- * - Top-right slide counter removed (already shown at bottom-right); on desktop the section pill
- *   renders persistently in DeckShell so unchanged section badges never refresh on slide transitions.
  */
 export const SlideLayout: React.FC<{
   title: string;
   subtitle?: string;
   slideNumber?: number;
-  sectionLabel: string;
+  sectionLabel?: string;
   rightBadge?: React.ReactNode;
   bottomControls?: React.ReactNode;
   children: React.ReactNode;
 }> = ({
   title,
   subtitle,
-  sectionLabel,
-  rightBadge,
   bottomControls,
   children,
 }) => {
-  const isStaticMode = useStaticMode();
-
   return (
     <div className="w-full h-full flex flex-col px-11 pt-9 pb-7 select-none">
-      {/* Top editorial header row (static badges only; interactive controls live at the bottom) */}
-      <header className="flex items-start justify-between gap-6 pb-3.5 border-b border-[#DCE3EE]">
-        <div className="min-w-0">
-          <h1 className="font-display text-[34px] leading-[1.1] font-bold tracking-[-0.025em] text-[#0F172A]">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="mt-1.5 text-[17.5px] leading-snug text-[#475569] max-w-[74ch] [text-wrap:balance]">
-              {subtitle}
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-3 shrink-0 pt-1">
-          {rightBadge}
-          {isStaticMode ? (
-            <div className="flex items-center rounded-full bg-white border border-[#DCE3EE] px-4 py-1.5 text-[13px] font-semibold text-[#475569] shadow-xs">
-              <span>{sectionLabel}</span>
-            </div>
-          ) : (
-            /* Width-matched invisible spacer reserving exact room for DeckShell's stationary section pill */
-            <div
-              aria-hidden="true"
-              className="flex items-center rounded-full border border-transparent px-4 py-1.5 text-[13px] font-semibold invisible select-none pointer-events-none"
-            >
-              <span>{sectionLabel}</span>
-            </div>
-          )}
-        </div>
+      {/* Clean top editorial header row */}
+      <header className="pb-3.5 border-b border-[#DCE3EE]">
+        <h1 className="font-display text-[34px] leading-[1.1] font-bold tracking-[-0.025em] text-[#0F172A]">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="mt-1.5 text-[17.5px] leading-snug text-[#475569] max-w-[88ch]">
+            {subtitle}
+          </p>
+        )}
       </header>
 
       {/* Main fixed-height content region */}
@@ -80,7 +56,7 @@ export const SlideLayout: React.FC<{
  * Architectural section divider slide — bold daylight typography + bespoke AI artwork.
  */
 export const SectionDivider: React.FC<{
-  indexNumber: string;
+  indexNumber?: string;
   title: string;
   description: string;
   formula?: string;
@@ -90,7 +66,6 @@ export const SectionDivider: React.FC<{
   highlights?: string[];
   step?: number;
 }> = ({
-  indexNumber,
   title,
   description,
   formula,
@@ -103,13 +78,6 @@ export const SectionDivider: React.FC<{
 
   return (
     <div className="w-full h-full grid grid-cols-12 items-center gap-10 px-14 py-12 select-none relative">
-      <div className="absolute top-10 right-14">
-        <span
-          className={`text-sm font-bold px-4 py-1.5 rounded-full border ${palette.bg} ${palette.border} ${palette.text}`}
-        >
-          Sección {indexNumber}
-        </span>
-      </div>
 
       <div
         className={
