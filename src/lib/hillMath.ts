@@ -213,6 +213,8 @@ export interface KeyAnalysis {
   valid: boolean;
   detRaw: number;
   detMod: number;
+  posSum: number;
+  negSum: number;
   mcd: number;
   invDet: number | null;
   cofMatrix: Matrix3x3;
@@ -221,6 +223,11 @@ export interface KeyAnalysis {
   productCheck: Matrix3x3 | null;
   isIdentity: boolean;
   errorMessage?: string;
+  failureKind?: 'singular' | 'multiple-of-3';
+  failureTitle?: string;
+  failureReason?: string;
+  failureProof?: string;
+  failureFix?: string;
 }
 
 /** Full modular inversion analysis K⁻¹ ≡ (det K)⁻¹ · Adj(K) (mod 27) */
@@ -230,10 +237,13 @@ export function analizarClave(M: Matrix3x3): KeyAnalysis {
   const { cofMatrix, adjMatrix } = calcularCofactores(M);
 
   if (mcd !== 1) {
+    const isSingular = sarrus.detMod === 0;
     return {
       valid: false,
       detRaw: sarrus.detRaw,
       detMod: sarrus.detMod,
+      posSum: sarrus.posSum,
+      negSum: sarrus.negSum,
       mcd,
       invDet: null,
       cofMatrix,
@@ -242,6 +252,18 @@ export function analizarClave(M: Matrix3x3): KeyAnalysis {
       productCheck: null,
       isIdentity: false,
       errorMessage: `ValueError: M no es invertible mod 27 — MCD(${sarrus.detMod}, 27) = ${mcd} ≠ 1`,
+      failureKind: isSingular ? 'singular' : 'multiple-of-3',
+      failureTitle: isSingular
+        ? `Matriz singular: det(K) = ${sarrus.detRaw} ≡ 0 (mod 27)`
+        : `Determinante múltiplo de 3: det(K) = ${sarrus.detRaw} ≡ ${sarrus.detMod} (mod 27)`,
+      failureReason: isSingular
+        ? `Por Sarrus (${sarrus.posSum} − ${sarrus.negSum} = ${sarrus.detRaw} ≡ 0), sus filas son linealmente dependientes en ℤ₂₇: distintos mensajes colisionan en el mismo criptograma y se pierde información.`
+        : `Aunque det(K) = ${sarrus.detRaw} ≠ 0 en ℝ, en el anillo ℤ₂₇ (27 = 3³) el valor ${sarrus.detMod} comparte el factor primo 3 con 27, por lo que MCD(${sarrus.detMod}, 27) = ${mcd} ≠ 1.`,
+      failureProof: isSingular
+        ? `Para hallar K⁻¹ hace falta 0⁻¹ mod 27, pero 0 · x ≡ 0 (mod 27) para todo x; nunca produce 1.`
+        : `Ningún entero x cumple ${sarrus.detMod} · x ≡ 1 (mod 27), porque todo producto da un múltiplo de 3 ({0, 3, 6, …, 24}). Sin (${sarrus.detMod})⁻¹, no existe K⁻¹ ≡ (det K)⁻¹ · Adj(K).`,
+      failureFix:
+        'Edita cualquier celda de K hasta obtener un determinante mod 27 que NO sea múltiplo de 3 (18 valores válidos: 1, 2, 4, 5, 7, 8, 10…).',
     };
   }
 
@@ -269,6 +291,8 @@ export function analizarClave(M: Matrix3x3): KeyAnalysis {
     valid: true,
     detRaw: sarrus.detRaw,
     detMod: sarrus.detMod,
+    posSum: sarrus.posSum,
+    negSum: sarrus.negSum,
     mcd: 1,
     invDet,
     cofMatrix,

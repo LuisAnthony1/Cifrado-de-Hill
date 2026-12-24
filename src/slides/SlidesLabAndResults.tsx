@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertOctagon, CheckCircle2, RefreshCw, Sparkles, Terminal } from 'lucide-react';
+import { AlertOctagon, CheckCircle2, RefreshCw, Terminal } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { MatrixGrid, StepReveal } from '../components/MathBlocks';
@@ -36,15 +36,10 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
 
   return (
     <SlideLayout
-      title="Laboratorio Interactivo en Vivo: Cifrador Hill en ℤ₂₇"
-      subtitle="Escribe cualquier palabra o edita K en vivo: observa las multiplicaciones exactas para explicar cada bloque al instante."
+      title="Laboratorio de Cifrado Hill en ℤ₂₇"
+      subtitle="Escribe cualquier palabra o edita K: observa la validación modular, las multiplicaciones exactas y por qué una clave es o no invertible."
       slideNumber={28}
       sectionLabel="Laboratorio"
-      rightBadge={
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] border border-[#6EE7B7] px-3.5 py-1.5 text-[13px] font-bold text-[#065F46]">
-          <Sparkles className="w-3.5 h-3.5" /> Interactivo en Vivo
-        </span>
-      }
       bottomControls={
         <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs flex-wrap justify-center">
           <span className="text-[12.5px] font-bold text-[#475569]">Ejemplos rápidos:</span>
@@ -189,42 +184,81 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
               />
             </div>
           ) : (
-            <div className="rounded-2xl p-3.5 border border-[#FECDD3] bg-[#FFF1F2] flex items-start gap-3">
-              <AlertOctagon className="w-6 h-6 text-[#BE123C] shrink-0 mt-0.5" />
-              <div>
-                <p className="font-display text-[17px] font-bold text-[#9F1239]">
-                  Clave Rechazada — No existe K⁻¹ en ℤ₂₇
-                </p>
-                <p className="mt-0.5 tabular-math text-[13px] font-bold text-[#BE123C]">
-                  {result.analysis.errorMessage}
-                </p>
-                <p className="mt-0.5 text-[13.5px] text-[#9F1239]">
-                  El determinante ({result.analysis.detMod}) es múltiplo de 3; descifrar es imposible.
-                </p>
+            <div className="rounded-2xl px-4 py-3 border border-[#FECDD3] bg-[#FFF4F6] flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <AlertOctagon className="w-5 h-5 text-[#BE123C] shrink-0" />
+                  <p className="font-display text-[15.5px] font-bold text-[#9F1239]">
+                    {result.analysis.failureTitle}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 tabular-math text-[11.5px] font-bold">
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-[#FECDD3] text-[#BE123C]">
+                    MCD({result.analysis.detMod}, 27) = {result.analysis.mcd} ≠ 1
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMatrix(DEFAULT_KEY_K)}
+                    className="pressable px-2.5 py-0.5 rounded-md bg-[#BE123C] text-white hover:bg-[#9F1239] cursor-pointer"
+                  >
+                    Usar K válida
+                  </button>
+                </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-2 text-[12px] leading-snug text-[#881337]">
+                <div className="rounded-xl bg-white/85 border border-[#FECDD3] px-2.5 py-1.5">
+                  <strong className="text-[#9F1239]">¿Por qué falla?</strong>{' '}
+                  {result.analysis.failureReason}
+                </div>
+                <div className="rounded-xl bg-white/85 border border-[#FECDD3] px-2.5 py-1.5">
+                  <strong className="text-[#9F1239]">Prueba en ℤ₂₇:</strong>{' '}
+                  {result.analysis.failureProof}
+                </div>
+              </div>
+
+              <p className="text-[11.8px] font-semibold text-[#9F1239]">
+                <strong>Cómo resolverlo:</strong> {result.analysis.failureFix}
+              </p>
             </div>
           )}
 
           {/* Output summary */}
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="surface-card rounded-xl px-3.5 py-2.5">
+            <div className="surface-card rounded-xl px-3.5 py-2">
               <span className="text-[12px] font-bold text-[#64748B]">
                 Preparado {result.padCount > 0 ? `(+${result.padCount} X)` : '(exacto)'}
               </span>
-              <p className="tabular-math text-[19px] font-extrabold text-[#047857] tracking-wider truncate">
+              <p className="tabular-math text-[18px] font-extrabold text-[#047857] tracking-wider truncate">
                 {result.padded || '—'}
               </p>
             </div>
-            <div className="surface-card rounded-xl px-3.5 py-2.5 border-[#FDE68A] bg-[#FFFDF5]">
+            <div className="surface-card rounded-xl px-3.5 py-2 border-[#FDE68A] bg-[#FFFDF5]">
               <span className="text-[12px] font-bold text-[#B45309]">Criptograma C</span>
-              <p className="tabular-math text-[19px] font-extrabold text-[#B45309] tracking-wider truncate">
+              <p className="tabular-math text-[18px] font-extrabold text-[#B45309] tracking-wider truncate">
                 {result.cipherText || '—'}
               </p>
             </div>
-            <div className="surface-card rounded-xl px-3.5 py-2.5 border-[#DDD6FE] bg-[#FAF8FF]">
-              <span className="text-[12px] font-bold text-[#5B21B6]">Recuperado P</span>
-              <p className="tabular-math text-[19px] font-extrabold text-[#5B21B6] tracking-wider truncate">
-                {result.recoveredText ?? 'Bloqueado'}
+            <div
+              className={`surface-card rounded-xl px-3.5 py-2 ${
+                result.analysis.valid
+                  ? 'border-[#DDD6FE] bg-[#FAF8FF]'
+                  : 'border-[#FECDD3] bg-[#FFF4F6]'
+              }`}
+            >
+              <span
+                className={`text-[12px] font-bold ${
+                  result.analysis.valid ? 'text-[#5B21B6]' : 'text-[#BE123C]'
+                }`}
+              >
+                {result.analysis.valid ? 'Recuperado P' : 'Descifrado'}
+              </span>
+              <p
+                className={`tabular-math text-[16.5px] font-extrabold tracking-tight truncate ${
+                  result.analysis.valid ? 'text-[#5B21B6]' : 'text-[#BE123C]'
+                }`}
+              >
+                {result.recoveredText ?? 'Sin inversa K⁻¹'}
               </p>
             </div>
           </div>
@@ -285,10 +319,14 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
                       </div>
                     ))}
                   </div>
-                  {activeBlock.decryptedChars && (
+                  {activeBlock.decryptedChars ? (
                     <p className="mt-2 pt-1.5 border-t border-[#DBEAFE] tabular-math text-[12px] font-bold text-[#047857]">
                       Descifrado K⁻¹·[{activeBlock.cipherVec.join(',')}] ≡ [
                       {activeBlock.decryptedVec?.join(',')}] → «{activeBlock.decryptedChars}»
+                    </p>
+                  ) : (
+                    <p className="mt-2 pt-1.5 border-t border-[#FECDD3] text-[11.8px] font-semibold text-[#BE123C] leading-snug">
+                      K·P sí cifra («{activeBlock.plainChars}» → «{activeBlock.cipherChars}»), pero al no existir ({result.analysis.detMod})⁻¹ mod 27 hay colisiones y no se puede recuperar «{activeBlock.plainChars}».
                     </p>
                   )}
                 </>
