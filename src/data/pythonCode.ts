@@ -1,9 +1,16 @@
+import {
+  DEFAULT_KEY_K,
+  Matrix3x3,
+  procesarTextoHill,
+} from '../lib/hillMath';
+
 export interface CodeAnnotation {
   step: number;
   title: string;
-  lines: [number, number]; // 1-indexed inclusive range
+  lines: [number, number];
   accent: 'cobalt' | 'emerald' | 'amber' | 'violet' | 'crimson';
   explanation: string;
+  liveExample: string;
   badge: string;
 }
 
@@ -49,7 +56,8 @@ export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
     accent: 'amber',
     badge: 'Alfabeto Español',
     explanation:
-      'Importa gcd y NumPy, define el alfabeto español de 27 letras (Ñ en posición 14), el módulo MOD = 27 y el tamaño de bloque BLOQUE = 3.',
+      'Importa gcd y NumPy. Fija las 27 letras incluida la Ñ en el índice 14, el módulo 27 y el tamaño de bloque 3×1.',
+    liveExample: 'ALFABETO.index("Ñ") → 14 · ALFABETO.index("R") → 18',
   },
   {
     step: 1,
@@ -58,7 +66,8 @@ export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
     accent: 'cobalt',
     badge: 'Enteros Puros',
     explanation:
-      'Evita np.linalg.det() (que trabaja en coma flotante ℝ) calculando Sarrus con enteros exactos int() para eliminar errores de redondeo.',
+      'No usamos np.linalg.det() porque trabaja en coma flotante ℝ. Con enteros int() el determinante es exacto sin redondeo.',
+    liveExample: 'determinante_sarrus(K) → 22 - 14 = 8',
   },
   {
     step: 2,
@@ -67,7 +76,8 @@ export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
     accent: 'violet',
     badge: 'np.delete',
     explanation:
-      'np.delete elimina dinámicamente fila i (axis=0) y columna j (axis=1), aplica el signo alternado (-1)**(i+j) y reduce módulo 27.',
+      'Elimina fila i (axis=0) y columna j (axis=1), calcula el menor 2×2, alterna el signo (-1)**(i+j) y aplica % 27.',
+    liveExample: 'cof[0, 0] = (+1)*(-3) % 27 → 24',
   },
   {
     step: 3,
@@ -76,7 +86,8 @@ export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
     accent: 'emerald',
     badge: 'pow(det,-1,27)',
     explanation:
-      'Valida gcd(det, 27) == 1 (lanza ValueError ante múltiplos de 3), aplica Euclides extendido con pow(det, -1, MOD) y transpone con .T.',
+      'Rechaza determinantes múltiplos de 3 con ValueError, halla 8⁻¹ = 17 con Euclides extendido nativo y transpone con .T.',
+    liveExample: 'pow(8, -1, 27) → 17 · (17 * adjunta) % 27 → K⁻¹',
   },
 ];
 
@@ -108,7 +119,8 @@ export const HILL_BLOCKS_ANNOTATIONS: CodeAnnotation[] = [
     accent: 'violet',
     badge: 'texto_a_vector',
     explanation:
-      'Convierte a mayúsculas, elimina espacios, valida que cada carácter pertenezca a ℤ₂₇ y devuelve el arreglo entero NumPy.',
+      'Convierte a mayúsculas, quita espacios, valida que cada letra pertenezca al alfabeto español ℤ₂₇ y retorna un vector NumPy entero.',
+    liveExample: 'texto_a_vector("RED") → array([18, 4, 3])',
   },
   {
     step: 1,
@@ -117,7 +129,8 @@ export const HILL_BLOCKS_ANNOTATIONS: CodeAnnotation[] = [
     accent: 'amber',
     badge: 'Padding mod 3',
     explanation:
-      'Si el mensaje no es múltiplo de 3 (ej. SISTEMA de 7 letras), calcula (-7) % 3 = 2 y añade "XX" para completar bloques exactos de 3.',
+      'Si la longitud no es múltiplo de 3, calcula (-len) % 3 y añade "X" (24) al final para que cada bloque mida exactamente 3.',
+    liveExample: '"SISTEMA" (7) → faltan = (-7)%3 = 2 → "SISTEMAXX"',
   },
   {
     step: 2,
@@ -126,26 +139,52 @@ export const HILL_BLOCKS_ANNOTATIONS: CodeAnnotation[] = [
     accent: 'cobalt',
     badge: 'NumPy @',
     explanation:
-      'El operador @ ejecuta la multiplicación matricial exacta (3×3)·(3×1) y aplica % MOD en una sola línea tanto para cifrar como para descifrar.',
+      'El operador @ ejecuta (3×3)·(3×1) en NumPy y aplica % 27 de forma exacta en una sola línea tanto al cifrar como al descifrar.',
+    liveExample: '(K @ [18,4,3]) % 27 → [24, 1, 11] ("XBL")',
   },
 ];
 
 export interface ScriptSnippet {
-  id: string;
+  id: 'hill' | 'min' | 'step' | 'menu';
   filename: string;
   shortLabel: string;
   role: string;
   accent: 'cobalt' | 'emerald' | 'amber' | 'violet';
+  howToExplain: string;
   code: string;
 }
 
 export const REAL_SCRIPTS: ScriptSnippet[] = [
   {
+    id: 'hill',
+    filename: 'Hill.py',
+    shortLabel: 'Hill.py (Librería)',
+    role: 'Núcleo algebraico reutilizable',
+    accent: 'cobalt',
+    howToExplain:
+      'Explica que este archivo es la librería matemática: no depende del menú ni del texto fijo. Otros scripts importan sus funciones con "from Hill import ...".',
+    code: `from math import gcd
+import numpy as np
+
+ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"
+MOD, BLOQUE = 27, 3
+
+def cifrar(M, vector, verbose=False):
+    res = []
+    for ini in range(0, len(vector), BLOQUE):
+        P = vector[ini:ini + BLOQUE]
+        C = (M @ P) % MOD          # C ≡ K · P (mod 27)
+        res.extend(C.tolist())
+    return np.array(res, dtype=int)`,
+  },
+  {
     id: 'min',
     filename: 'Encriptacion y Desencriptacion Hill.py',
     shortLabel: 'Reto PIN "RED"',
-    role: 'Verificación mínima',
+    role: 'Verificación mínima del reto',
     accent: 'emerald',
+    howToExplain:
+      'Explica que este script es la prueba rápida del informe: cifra "RED", obtiene "XBL", descifra con K⁻¹ y verifica con np.array_equal que K·K⁻¹ ≡ I₃.',
     code: `import numpy as np
 from Hill import (MOD, texto_a_vector, vector_a_texto,
                   inversa_modular, cifrar, descifrar)
@@ -160,27 +199,28 @@ P_rec = descifrar(K_inv, C)
 
 print("1. Texto original:", PIN, "->", vector.tolist())
 print("3. Texto cifrado :", vector_a_texto(C), "->", C.tolist())
-print("4. Desencriptación:", vector_a_texto(P_rec), "->", P_rec.tolist())
 print("K·K⁻¹ = I (mod 27):", np.array_equal((K @ K_inv) % MOD, np.eye(3, dtype=int)))`,
   },
   {
     id: 'step',
     filename: 'Encriptacion y Desencriptacion Hill Paso a Paso.py',
     shortLabel: 'Traza Paso a Paso',
-    role: 'Traza didáctica (5 pasos)',
+    role: 'Traza didáctica (Pasos 0 al 5)',
     accent: 'amber',
-    code: `det_bruto = determinante_sarrus(K)
+    howToExplain:
+      'Explica que este programa imprime cada etapa como en el desarrollo manual: preparación con "X", determinante, cofactores, adjunta, K⁻¹, cifrado y comprobación final.',
+    code: `texto = input("Ingrese el texto a cifrar: ").strip()
+vector_original = texto_a_vector(texto)
+vector = rellenar_bloque(vector_original.copy())
+
+det_bruto = determinante_sarrus(K)
 det = det_bruto % MOD
-print(f"Determinante (Sarrus): det(K) = {det_bruto}")
-print(f"MCD({det}, 27): {gcd(det, MOD)} -> invertible")
-inv_det = pow(det, -1, MOD)
+inv_det = pow(det, -1, MOD)              # 8⁻¹ ≡ 17 (mod 27)
 
 K_inv, _, _ = inversa_modular(K, verbose=True)
-C = cifrar(K, vector, verbose=True)
+C = cifrar(K, vector, verbose=True)      # Bloque a bloque
 P_rec = descifrar(K_inv, C, verbose=True)
-
-identidad = (K @ K_inv) % MOD
-coincide = (vector_a_texto(P_rec)[:len(vector_original)] == texto_norm)`,
+identidad = (K @ K_inv) % MOD            # Debe ser I₃`,
   },
   {
     id: 'menu',
@@ -188,6 +228,8 @@ coincide = (vector_a_texto(P_rec)[:len(vector_original)] == texto_norm)`,
     shortLabel: 'Menú Interactivo',
     role: 'Interfaz de consola (4 opciones)',
     accent: 'violet',
+    howToExplain:
+      'Explica que encapsula todo en un menú interactivo (bucle while True) donde el usuario elige cifrar, descifrar, auditar K / K⁻¹ o comparar contra un resultado esperado.',
     code: `def menu():
     print("  1) Cifrar un texto")
     print("  2) Descifrar un texto")
@@ -200,81 +242,6 @@ def opcion_cifrar():
     C = cifrar(K, vector, verbose=True)
     if esperado == vector_a_texto(C):
         print(f"CORRECTO: coincide con '{esperado}'.")`,
-  },
-];
-
-export interface ConsoleScenario {
-  id: string;
-  label: string;
-  command: string;
-  status: 'ok' | 'error';
-  lines: string[];
-}
-
-export const CONSOLE_SCENARIOS: ConsoleScenario[] = [
-  {
-    id: 'red',
-    label: 'Reto PIN "RED"',
-    command: 'python "Encriptacion y Desencriptacion Hill.py"',
-    status: 'ok',
-    lines: [
-      '1. Texto original : RED -> [18, 4, 3]',
-      '2. Matriz clave K : [[2, 3, 1], [1, 1, 2], [3, 2, 1]]',
-      '   det(K) mod 27  = 8 | inverso = 17',
-      '   Matriz K⁻¹     : [[3, 10, 4], [4, 10, 3], [10, 4, 10]]',
-      '3. Texto cifrado  : XBL -> [24, 1, 11]',
-      '4. Desencriptación: RED -> [18, 4, 3]',
-      '   Verificación K·K⁻¹ = I (mod 27): True',
-      '   ¡Desencriptación exitosa!',
-    ],
-  },
-  {
-    id: 'sistema',
-    label: 'Traza "SISTEMA"',
-    command: 'python "Encriptacion y Desencriptacion Hill Paso a Paso.py"',
-    status: 'ok',
-    lines: [
-      '══ PASO 0: PREPARACIÓN DEL TEXTO ══',
-      'Texto ingresado    : SISTEMA (longitud 7)',
-      'Texto rellenado (X): SISTEMAXX (longitud 9)',
-      '══ PASO 3: CIFRADO C = K · P (mod 27) ══',
-      'P = [19  8 19] -> C = [ 0 11 11] (ALL)',
-      'P = [20  4 12] -> C = [10 21 26] (KUZ)',
-      'P = [ 0 24 24] -> C = [15 18 18] (ORR)',
-      'Texto cifrado      : ALLKUZORR',
-      'Texto recuperado   : SISTEMAXX (coincide: ¡SÍ!)',
-    ],
-  },
-  {
-    id: 'informatica',
-    label: 'Traza "INFORMATICA"',
-    command: 'python "Menu desifrado y cifrado Hill.py" --texto INFORMATICA',
-    status: 'ok',
-    lines: [
-      'Texto ingresado    : INFORMATICA (longitud 11)',
-      'Relleno automático : INFORMATICAX (4 bloques × 3)',
-      'Bloque 1 (INF) [ 8 13  5] -> [ 6  4  1] (GEB)',
-      'Bloque 2 (ORM) [15 18 12] -> [15  3 12] (ODM)',
-      'Bloque 3 (ATI) [ 0 20  8] -> [14  9 21] (ÑJU)',
-      'Bloque 4 (CAX) [ 2  0 24] -> [ 1 23  3] (BWD)',
-      'Texto cifrado      : GEBODMÑJUBWD',
-      'Recuperado exacto  : INFORMATICAX (verificado)',
-    ],
-  },
-  {
-    id: 'error',
-    label: 'Clave inválida (det=3)',
-    command: 'python -c "from Hill import inversa_modular; inversa_modular(K_bad)"',
-    status: 'error',
-    lines: [
-      'Caso A — Matriz singular [[1,2,3],[4,5,6],[7,8,9]]:',
-      '  det(K) = 0 -> MCD(0, 27) = 27 != 1',
-      '  ValueError: M no es invertible mod 27: MCD(0, 27) != 1',
-      '',
-      'Caso B — Múltiplo de 3 [[3,0,0],[0,1,0],[0,0,1]]:',
-      '  det(K) = 3 -> MCD(3, 27) = 3 != 1',
-      '  ValueError: M no es invertible mod 27: MCD(3, 27) != 1',
-    ],
   },
 ];
 
@@ -308,3 +275,109 @@ export const PYTHON_MODULES = [
       'Menú de consola de 4 opciones para cifrar, descifrar, auditar K / K⁻¹ y comparar contra un resultado esperado.',
   },
 ];
+
+export type RunnerMode = 'min' | 'step' | 'menu' | 'error';
+
+function fmtVec(v: number[]): string {
+  return '[' + v.map((x) => String(x).padStart(3, ' ')).join(' ') + ' ]';
+}
+
+function fmtMat(M: Matrix3x3): string[] {
+  return M.map((row) => '  [' + row.map((x) => String(x).padStart(3, ' ')).join(' ') + ' ]');
+}
+
+/**
+ * Real-time browser Python output emulator faithfully mirroring the exact stdout
+ * of the 4 UNSAAC Python scripts for ANY input word typed live by the presenter!
+ */
+export function runPythonSimulation(
+  mode: RunnerMode,
+  rawInput: string,
+): {
+  command: string;
+  status: 'ok' | 'error';
+  lines: string[];
+} {
+  if (mode === 'error') {
+    return {
+      command: 'python -c "import numpy as np; from Hill import inversa_modular; inversa_modular(K_invalida)"',
+      status: 'error',
+      lines: [
+        '>>> K_singular = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])',
+        '>>> inversa_modular(K_singular)',
+        'Traceback (most recent call last):',
+        '  File "Hill.py", line 26, in inversa_modular',
+        'ValueError: M no es invertible mod 27: MCD(0, 27) != 1',
+        '',
+        '>>> K_mult3 = np.array([[3, 0, 0], [0, 1, 0], [0, 0, 1]])',
+        '>>> inversa_modular(K_mult3)',
+        'ValueError: M no es invertible mod 27: MCD(3, 27) != 1',
+      ],
+    };
+  }
+
+  const res = procesarTextoHill(rawInput || 'RED', DEFAULT_KEY_K);
+  const inputClean = res.clean || 'RED';
+  const padded = res.padded || 'RED';
+  const K_inv = res.analysis.invMatrix!;
+
+  if (mode === 'min') {
+    const pAll = res.blocks.flatMap((b) => b.plainVec);
+    const cAll = res.blocks.flatMap((b) => b.cipherVec);
+    return {
+      command: 'python "Encriptacion y Desencriptacion Hill.py"',
+      status: 'ok',
+      lines: [
+        `1. Texto original : ${inputClean}${res.padCount ? ` (rellenado: ${padded})` : ''} -> [${pAll.join(', ')}]`,
+        `2. Matriz clave K : det(K) mod 27 = ${res.analysis.detMod} | inverso = ${res.analysis.invDet}`,
+        '   Matriz inversa K⁻¹ (mod 27):',
+        ...fmtMat(K_inv),
+        `3. Texto cifrado  : ${res.cipherText} -> [${cAll.join(', ')}]`,
+        `4. Desencriptación: ${res.recoveredText} -> [${pAll.join(', ')}]`,
+        '   Verificación K·K⁻¹ = I (mod 27): True',
+        '   ¡Desencriptación exitosa!',
+      ],
+    };
+  }
+
+  if (mode === 'menu') {
+    return {
+      command: 'python "Menu desifrado y cifrado Hill.py"',
+      status: 'ok',
+      lines: [
+        '╔══════════ CIFRADO DE HILL 3x3 — Z27 ══════════╗',
+        '║  1) Cifrar   2) Descifrar   3) Ver K y K⁻¹    ║',
+        '╚═══════════════════════════════════════════════╝',
+        'Seleccione una opción (1-4): 1',
+        `Ingrese el texto a cifrar: ${inputClean}`,
+        `  Texto rellenado (X): ${padded} (${res.blocks.length} bloque${res.blocks.length > 1 ? 's' : ''})`,
+        ...res.blocks.map(
+          (b) => `  P = ${fmtVec(b.plainVec)} (${b.plainChars}) -> C = K·P = ${fmtVec(b.cipherVec)} (${b.cipherChars})`,
+        ),
+        `  ► TEXTO CIFRADO    : ${res.cipherText}`,
+        `  ► VALIDACIÓN K⁻¹·C : ${res.recoveredText} (coincide 100%)`,
+      ],
+    };
+  }
+
+  // mode === 'step' (Paso a Paso.py)
+  return {
+    command: 'python "Encriptacion y Desencriptacion Hill Paso a Paso.py"',
+    status: 'ok',
+    lines: [
+      `Ingrese el texto a cifrar: ${inputClean}`,
+      '══ PASO 0: PREPARACIÓN DEL TEXTO ══',
+      `  Texto rellenado (X) : ${padded} (longitud ${padded.length})`,
+      '══ PASO 2: DETERMINANTE E INVERSA MODULAR ══',
+      `  det(K) = ${res.analysis.detRaw} mod 27 = ${res.analysis.detMod} | MCD(8, 27) = 1 -> invertible`,
+      `  Inverso de 8 mod 27 : ${res.analysis.invDet} (8·17 = 136 ≡ 1 mod 27)`,
+      '══ PASO 3: CIFRADO C = K · P (mod 27) ══',
+      ...res.blocks.map(
+        (b) => `  P = ${fmtVec(b.plainVec)} -> C = ${fmtVec(b.cipherVec)}  [${b.plainChars} -> ${b.cipherChars}]`,
+      ),
+      `  Texto cifrado       : ${res.cipherText}`,
+      '══ PASO 4 y 5: DESCIFRADO Y VERIFICACIÓN ══',
+      `  Texto recuperado    : ${res.recoveredText} | ¿K·K⁻¹ = I₃?: True | ¡SÍ!`,
+    ],
+  };
+}

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertOctagon, CheckCircle2, RefreshCw, Sparkles } from 'lucide-react';
+import { AlertOctagon, CheckCircle2, RefreshCw, Sparkles, Terminal } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { MatrixGrid, StepReveal } from '../components/MathBlocks';
@@ -10,12 +10,15 @@ import {
   procesarTextoHill,
 } from '../lib/hillMath';
 
-/* ── SLIDE 28: LABORATORIO INTERACTIVO EN VIVO EN Z27 (SIN ANTHONY, CON CORCHETES Y +2PX) ── */
-export const Slide28LiveLab: React.FC<SlideProps> = () => {
+/* ── SLIDE 28: LABORATORIO INTERACTIVO EXPLICATIVO CON DESGLOSE EN VIVO ── */
+export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
   const [text, setText] = useState('RED');
   const [matrix, setMatrix] = useState<Matrix3x3>(DEFAULT_KEY_K);
+  const [selectedBlockIdx, setSelectedBlockIdx] = useState(0);
 
   const result = useMemo(() => procesarTextoHill(text, matrix), [matrix, text]);
+  const safeBlockIdx = Math.min(selectedBlockIdx, Math.max(0, result.blocks.length - 1));
+  const activeBlock = result.blocks[safeBlockIdx];
 
   const updateCell = (r: number, c: number, raw: string) => {
     const num = Number.parseInt(raw, 10);
@@ -34,7 +37,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
   return (
     <SlideLayout
       title="Laboratorio Interactivo en Vivo: Cifrador Hill en ℤ₂₇"
-      subtitle="Escribe cualquier PIN o palabra y modifica la matriz K en tiempo real: el motor ejecuta exactamente la aritmética entera de Hill.py."
+      subtitle="Escribe cualquier palabra o edita K en vivo: observa las multiplicaciones exactas para explicar cada bloque al instante."
       slideNumber={28}
       sectionLabel="Laboratorio"
       rightBadge={
@@ -42,65 +45,84 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
           <Sparkles className="w-3.5 h-3.5" /> Interactivo en Vivo
         </span>
       }
+      bottomControls={
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs flex-wrap justify-center">
+          <span className="text-[12.5px] font-bold text-[#475569]">Ejemplos rápidos:</span>
+          {['RED', 'SOL', 'CUSCO', 'BANCO', 'SISTEMA', 'UNSAAC', 'INFORMATICA', 'ÑANDU'].map(
+            (preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => {
+                  setText(preset);
+                  setSelectedBlockIdx(0);
+                }}
+                className={`pressable tabular-math text-[12.5px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
+                  text.toUpperCase() === preset
+                    ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                    : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE] hover:border-[#93C5FD]'
+                }`}
+              >
+                {preset}
+              </button>
+            ),
+          )}
+          <span className="w-[1px] h-4 bg-[#DCE3EE] mx-1" />
+          <button
+            type="button"
+            onClick={() => goToSlide(31)}
+            className="pressable inline-flex items-center gap-1.5 text-[12.5px] font-bold px-3.5 py-1 rounded-full bg-[#0F172A] text-white hover:bg-[#1E293B] cursor-pointer"
+          >
+            <Terminal className="w-3.5 h-3.5" /> Probar en Terminal Python
+          </button>
+        </div>
+      }
     >
       <div
         data-interactive="true"
-        className="grid grid-cols-12 gap-5 h-full items-stretch"
+        className="grid grid-cols-12 gap-4 h-full min-h-0 items-stretch"
       >
         {/* Left column: Input text + Editable 3x3 key */}
-        <div className="col-span-5 flex flex-col gap-3.5 justify-between">
-          <div className="surface-card rounded-2xl p-4">
+        <div className="col-span-5 flex flex-col gap-3 justify-between min-h-0">
+          <div className="surface-card rounded-2xl p-3.5">
             <label
               htmlFor="hill-live-input"
-              className="block text-[14px] font-bold text-[#334155] mb-1.5"
+              className="block text-[13.5px] font-bold text-[#334155] mb-1.5"
             >
-              Mensaje o PIN (alfabeto español A–Z incluida Ñ)
+              Escribe un PIN o palabra (A–Z incluida Ñ)
             </label>
             <input
               id="hill-live-input"
               type="text"
               value={text}
               maxLength={15}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Ej. RED, SOL, SISTEMA, CUSCO"
+              onChange={(e) => {
+                setText(e.target.value);
+                setSelectedBlockIdx(0);
+              }}
+              placeholder="Ej. RED, SOL, CUSCO, SISTEMA"
               className="w-full rounded-xl bg-[#F6F8FB] border border-[#CBD5E1] px-3.5 py-2 tabular-math text-[20px] font-bold tracking-wider uppercase text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white outline-none"
             />
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {['RED', 'SOL', 'SISTEMA', 'CUSCO', 'INFORMATICA', 'ÑANDU'].map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setText(preset)}
-                  className={`pressable tabular-math text-[12.5px] font-bold px-3 py-1 rounded-lg border cursor-pointer ${
-                    text.toUpperCase() === preset
-                      ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                      : 'bg-white text-[#475569] border-[#DCE3EE] hover:border-[#93C5FD]'
-                  }`}
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
           </div>
 
-          <div className="surface-card rounded-2xl p-4 flex-1 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[14px] font-bold text-[#1D4ED8]">Matriz Clave K (Editable)</span>
+          <div className="surface-card rounded-2xl p-3.5 flex-1 flex flex-col justify-between min-h-0">
+            <div className="flex items-center justify-between">
+              <span className="text-[13.5px] font-bold text-[#1D4ED8]">Matriz Clave K (Editable)</span>
               <button
                 type="button"
                 onClick={() => setMatrix(DEFAULT_KEY_K)}
-                className="pressable inline-flex items-center gap-1 text-[13px] font-semibold text-[#64748B] hover:text-[#1D4ED8] cursor-pointer"
+                className="pressable inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#64748B] hover:text-[#1D4ED8] cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Restablecer K
               </button>
             </div>
 
-            <div className="inline-flex items-stretch mx-auto my-1 px-1 py-1">
+            <div className="inline-flex items-stretch mx-auto my-0.5 px-1 py-0.5">
               <span
                 aria-hidden="true"
                 className="w-2.5 shrink-0 border-y-2 border-l-2 rounded-l-[4px] border-[#1D4ED8] opacity-75"
               />
-              <div className="grid grid-cols-3 gap-2 px-2 py-0.5 w-[192px]">
+              <div className="grid grid-cols-3 gap-1.5 px-2 py-0.5 w-[184px]">
                 {matrix.map((row, rIdx) =>
                   row.map((val, cIdx) => (
                     <input
@@ -109,7 +131,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
                       value={val}
                       aria-label={`Celda K fila ${rIdx + 1} columna ${cIdx + 1}`}
                       onChange={(e) => updateCell(rIdx, cIdx, e.target.value)}
-                      className="w-full h-11 rounded-lg border border-[#BFDBFE] bg-[#F8FAFF] text-center tabular-math text-[18px] font-bold text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white outline-none"
+                      className="w-full h-10 rounded-lg border border-[#BFDBFE] bg-[#F8FAFF] text-center tabular-math text-[17px] font-bold text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white outline-none"
                     />
                   )),
                 )}
@@ -120,7 +142,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 mt-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
               {PRESET_KEYS.map((pk) => (
                 <button
                   key={pk.label}
@@ -135,28 +157,27 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
           </div>
         </div>
 
-        {/* Right column: Key audit + K⁻¹ + Block trace */}
-        <div className="col-span-7 flex flex-col gap-3.5 justify-between">
+        {/* Right column: Key audit + K⁻¹ + Block Table + Live Step-by-Step Guide for Explaining */}
+        <div className="col-span-7 flex flex-col gap-3 justify-between min-h-0">
           {result.analysis.valid && result.analysis.invMatrix ? (
-            <div className="surface-elevated rounded-2xl p-4 border-[#A7F3D0] bg-[#F4FDF9] flex items-center justify-between gap-4">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 text-[16px] font-bold text-[#047857]">
-                  <CheckCircle2 className="w-5 h-5" />
+            <div className="surface-elevated rounded-2xl px-4 py-3 border-[#A7F3D0] bg-[#F4FDF9] flex items-center justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 text-[15.5px] font-bold text-[#047857]">
+                  <CheckCircle2 className="w-4.5 h-4.5" />
                   Clave Válida e Invertible en ℤ₂₇
                 </div>
-                <div className="flex flex-wrap gap-2 tabular-math text-[13.5px] font-bold">
-                  <span className="px-2.5 py-1 rounded-md bg-white border border-[#A7F3D0] text-[#0F172A]">
+                <div className="flex flex-wrap gap-1.5 tabular-math text-[12.5px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#A7F3D0] text-[#0F172A]">
                     det(K) = {result.analysis.detRaw} ≡ {result.analysis.detMod}
                   </span>
-                  <span className="px-2.5 py-1 rounded-md bg-white border border-[#A7F3D0] text-[#047857]">
+                  <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#A7F3D0] text-[#047857]">
                     MCD({result.analysis.detMod}, 27) = 1
                   </span>
-                  <span className="px-2.5 py-1 rounded-md bg-[#EDE9FE] text-[#5B21B6]">
+                  <span className="px-2.5 py-0.5 rounded-md bg-[#EDE9FE] text-[#5B21B6]">
                     det⁻¹ = {result.analysis.invDet}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#D1FAE5] text-[#065F46]">
-                    <CheckCircle2 className="w-4 h-4" />
-                    K·K⁻¹ = I₃
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#D1FAE5] text-[#065F46]">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> K·K⁻¹ = I₃
                   </span>
                 </div>
               </div>
@@ -164,87 +185,117 @@ export const Slide28LiveLab: React.FC<SlideProps> = () => {
                 values={result.analysis.invMatrix}
                 label="K⁻¹ calculada"
                 tone="violet"
-                size="sm"
+                size="xs"
               />
             </div>
           ) : (
-            <div className="rounded-2xl p-4 border border-[#FECDD3] bg-[#FFF1F2] flex items-start gap-3">
+            <div className="rounded-2xl p-3.5 border border-[#FECDD3] bg-[#FFF1F2] flex items-start gap-3">
               <AlertOctagon className="w-6 h-6 text-[#BE123C] shrink-0 mt-0.5" />
               <div>
-                <p className="font-display text-[18px] font-bold text-[#9F1239]">
+                <p className="font-display text-[17px] font-bold text-[#9F1239]">
                   Clave Rechazada — No existe K⁻¹ en ℤ₂₇
                 </p>
-                <p className="mt-1 tabular-math text-[13.5px] font-bold text-[#BE123C]">
+                <p className="mt-0.5 tabular-math text-[13px] font-bold text-[#BE123C]">
                   {result.analysis.errorMessage}
                 </p>
-                <p className="mt-1 text-[14px] text-[#9F1239]">
-                  El determinante ({result.analysis.detMod}) es múltiplo de 3; múltiples textos
-                  colisionarían y sería imposible descifrar unívocamente.
+                <p className="mt-0.5 text-[13.5px] text-[#9F1239]">
+                  El determinante ({result.analysis.detMod}) es múltiplo de 3; descifrar es imposible.
                 </p>
               </div>
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="surface-card rounded-xl p-3.5">
-              <span className="text-[12.5px] font-bold text-[#64748B]">
+          {/* Output summary */}
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="surface-card rounded-xl px-3.5 py-2.5">
+              <span className="text-[12px] font-bold text-[#64748B]">
                 Preparado {result.padCount > 0 ? `(+${result.padCount} X)` : '(exacto)'}
               </span>
-              <p className="mt-0.5 tabular-math text-[20px] font-extrabold text-[#047857] tracking-wider truncate">
+              <p className="tabular-math text-[19px] font-extrabold text-[#047857] tracking-wider truncate">
                 {result.padded || '—'}
               </p>
             </div>
-            <div className="surface-card rounded-xl p-3.5 border-[#FDE68A] bg-[#FFFDF5]">
-              <span className="text-[12.5px] font-bold text-[#B45309]">Criptograma C</span>
-              <p className="mt-0.5 tabular-math text-[20px] font-extrabold text-[#B45309] tracking-wider truncate">
+            <div className="surface-card rounded-xl px-3.5 py-2.5 border-[#FDE68A] bg-[#FFFDF5]">
+              <span className="text-[12px] font-bold text-[#B45309]">Criptograma C</span>
+              <p className="tabular-math text-[19px] font-extrabold text-[#B45309] tracking-wider truncate">
                 {result.cipherText || '—'}
               </p>
             </div>
-            <div className="surface-card rounded-xl p-3.5 border-[#DDD6FE] bg-[#FAF8FF]">
-              <span className="text-[12.5px] font-bold text-[#5B21B6]">Recuperado P</span>
-              <p className="mt-0.5 tabular-math text-[20px] font-extrabold text-[#5B21B6] tracking-wider truncate">
+            <div className="surface-card rounded-xl px-3.5 py-2.5 border-[#DDD6FE] bg-[#FAF8FF]">
+              <span className="text-[12px] font-bold text-[#5B21B6]">Recuperado P</span>
+              <p className="tabular-math text-[19px] font-extrabold text-[#5B21B6] tracking-wider truncate">
                 {result.recoveredText ?? 'Bloqueado'}
               </p>
             </div>
           </div>
 
-          <div className="surface-card rounded-2xl overflow-hidden flex-1 flex flex-col">
-            <div className="bg-[#EDF2F8] px-4 py-2 text-[12.5px] font-bold text-[#334155] grid grid-cols-12">
-              <span className="col-span-2">Bloque</span>
-              <span className="col-span-3">Vector P</span>
-              <span className="col-span-3">C = K·P mod 27</span>
-              <span className="col-span-2">Cifrado</span>
-              <span className="col-span-2">Descifrado</span>
+          {/* Clickable block list + live explanatory formula breakdown */}
+          <div className="grid grid-cols-12 gap-3 flex-1 min-h-0">
+            <div className="col-span-6 surface-card rounded-2xl overflow-hidden flex flex-col">
+              <div className="bg-[#EDF2F8] px-3 py-1.5 text-[12px] font-bold text-[#334155] flex justify-between">
+                <span>Bloques (toca uno)</span>
+                <span>P → C → P</span>
+              </div>
+              <div className="divide-y divide-[#EDF2F8] overflow-y-auto thin-scroll flex-1">
+                {result.blocks.length === 0 ? (
+                  <p className="p-3 text-center text-[13px] text-[#64748B]">
+                    Escribe al menos una letra (A–Z, Ñ).
+                  </p>
+                ) : (
+                  result.blocks.map((b, idx) => (
+                    <button
+                      key={b.blockIndex}
+                      type="button"
+                      onClick={() => setSelectedBlockIdx(idx)}
+                      className={`w-full text-left px-3 py-2 tabular-math text-[13px] flex items-center justify-between cursor-pointer transition-colors ${
+                        idx === safeBlockIdx ? 'bg-[#EFF6FF]' : 'bg-white hover:bg-[#F8FAFC]'
+                      }`}
+                    >
+                      <span className="font-extrabold text-[#047857]">
+                        #{idx + 1} {b.plainChars}
+                      </span>
+                      <span className="text-[#64748B] text-[12px]">[{b.plainVec.join(',')}]</span>
+                      <span className="font-extrabold text-[#B45309]">{b.cipherChars}</span>
+                      <span className="font-bold text-[#5B21B6]">{b.decryptedChars ?? '—'}</span>
+                    </button>
+                  ))
+                )}
+              </div>
             </div>
-            <div className="divide-y divide-[#EDF2F8] overflow-y-auto thin-scroll max-h-[168px]">
-              {result.blocks.length === 0 ? (
-                <p className="p-4 text-center text-[14px] text-[#64748B]">
-                  Escribe al menos una letra (A–Z, Ñ) para ejecutar el cifrado matricial.
-                </p>
-              ) : (
-                result.blocks.map((b) => (
-                  <div
-                    key={b.blockIndex}
-                    className="px-4 py-2.5 tabular-math text-[14px] grid grid-cols-12 items-center bg-white"
-                  >
-                    <span className="col-span-2 font-bold text-[#047857]">{b.plainChars}</span>
-                    <span className="col-span-3 text-[#475569]">[{b.plainVec.join(', ')}]</span>
-                    <span className="col-span-3 text-[#1D4ED8] font-semibold">
-                      [{b.cipherVec.join(', ')}]
-                    </span>
-                    <span className="col-span-2 font-extrabold text-[#B45309]">{b.cipherChars}</span>
-                    <span className="col-span-2 inline-flex items-center gap-1 font-extrabold text-[#5B21B6]">
-                      {b.decryptedChars ? (
-                        <>
-                          {b.decryptedChars}
-                          <CheckCircle2 className="w-4 h-4 text-[#047857]" />
-                        </>
-                      ) : (
-                        '—'
-                      )}
-                    </span>
+
+            {/* Live step-by-step arithmetic explainer for the selected block */}
+            <div className="col-span-6 rounded-2xl bg-[#F8FAFF] border border-[#BFDBFE] p-3 flex flex-col justify-center">
+              {activeBlock ? (
+                <>
+                  <p className="text-[12px] font-bold text-[#1D4ED8] mb-1.5">
+                    Cálculo explicado · Bloque #{safeBlockIdx + 1} («{activeBlock.plainChars}» → «
+                    {activeBlock.cipherChars}»)
+                  </p>
+                  <div className="space-y-1 tabular-math text-[12px] text-[#0F172A]">
+                    {[0, 1, 2].map((r) => (
+                      <div key={r} className="flex items-center justify-between gap-1">
+                        <span className="truncate">
+                          c{r + 1}={matrix[r][0]}({activeBlock.plainVec[0]})+{matrix[r][1]}(
+                          {activeBlock.plainVec[1]})+{matrix[r][2]}({activeBlock.plainVec[2]})=
+                          <strong>{activeBlock.rawCipherVec[r]}</strong>
+                        </span>
+                        <span className="shrink-0 font-extrabold text-[#B45309]">
+                          ≡{activeBlock.cipherVec[r]}({activeBlock.cipherChars[r]})
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                ))
+                  {activeBlock.decryptedChars && (
+                    <p className="mt-2 pt-1.5 border-t border-[#DBEAFE] tabular-math text-[12px] font-bold text-[#047857]">
+                      Descifrado K⁻¹·[{activeBlock.cipherVec.join(',')}] ≡ [
+                      {activeBlock.decryptedVec?.join(',')}] → «{activeBlock.decryptedChars}»
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-[13px] text-[#64748B]">
+                  Escribe texto para ver las ecuaciones paso a paso.
+                </p>
               )}
             </div>
           </div>

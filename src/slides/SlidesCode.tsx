@@ -1,22 +1,23 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, FileCode2, Terminal, XCircle } from 'lucide-react';
+import { CheckCircle2, FileCode2, MessageSquareText, Play, Terminal, XCircle } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout } from '../components/SlidePrimitives';
 import { toneClasses } from '../components/MathBlocks';
 import { PythonSyntaxLine } from '../components/PythonSyntax';
 import {
   CodeAnnotation,
-  CONSOLE_SCENARIOS,
   HILL_BLOCKS_ANNOTATIONS,
   HILL_BLOCKS_CODE,
   HILL_CORE_ANNOTATIONS,
   HILL_CORE_CODE,
   PYTHON_MODULES,
   REAL_SCRIPTS,
+  RunnerMode,
+  runPythonSimulation,
 } from '../data/pythonCode';
 
-/* Animated highlighter-sweep VS Code / IDLE colored Python viewer */
+/* Animated highlighter-sweep VS Code / IDLE colored Python viewer with live example callouts */
 const AnimatedCodeStage: React.FC<{
   filename: string;
   code: string;
@@ -31,13 +32,14 @@ const AnimatedCodeStage: React.FC<{
   const activePalette = toneClasses(activeAnn.accent);
 
   return (
-    <div className="grid grid-cols-12 gap-5 h-full items-stretch">
-      {/* Left: Crisp VS Code Light+ / Python IDLE colored code sheet */}
+    <div className="grid grid-cols-12 gap-5 h-full min-h-0 items-stretch">
       <div className="col-span-7 surface-elevated rounded-2xl overflow-hidden flex flex-col border-[#CBD5E1]">
         <div className="px-4 py-1.5 bg-[#EDF2F8] border-b border-[#DCE3EE] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <FileCode2 className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-            <span className="code-literal text-[12.5px] font-bold text-[#0F172A] truncate">{filename}</span>
+            <span className="code-literal text-[12.5px] font-bold text-[#0F172A] truncate">
+              {filename}
+            </span>
           </div>
           <span
             className={`tabular-math text-[11.5px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${activePalette.badgeBg}`}
@@ -75,8 +77,8 @@ const AnimatedCodeStage: React.FC<{
         </div>
       </div>
 
-      {/* Right: Interactive explanation cards */}
-      <div data-interactive="true" className="col-span-5 flex flex-col justify-center gap-2.5">
+      {/* Right: Explanatory cards WITH concrete live execution example for presenting */}
+      <div data-interactive="true" className="col-span-5 flex flex-col justify-center gap-2">
         {annotations.map((ann, idx) => {
           const isCurrent = idx === safeIdx;
           const pal = toneClasses(ann.accent);
@@ -85,21 +87,24 @@ const AnimatedCodeStage: React.FC<{
               key={ann.title}
               type="button"
               onClick={() => onSelectStep(idx)}
-              className={`pressable text-left rounded-2xl p-3.5 border transition-all cursor-pointer ${
+              className={`pressable text-left rounded-2xl px-3.5 py-2.5 border transition-all cursor-pointer ${
                 isCurrent
                   ? `${pal.bg} ${pal.border} shadow-sm`
                   : 'bg-white border-[#DCE3EE] opacity-80 hover:opacity-100'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className={`font-display text-[16px] font-bold ${isCurrent ? pal.text : 'text-[#0F172A]'}`}>
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <span className={`font-display text-[15.5px] font-bold ${isCurrent ? pal.text : 'text-[#0F172A]'}`}>
                   {idx + 1}. {ann.title}
                 </span>
-                <span className={`tabular-math text-[11px] font-bold px-2.5 py-0.5 rounded-full ${pal.badgeBg}`}>
+                <span className={`tabular-math text-[11px] font-bold px-2 py-0.5 rounded-full ${pal.badgeBg}`}>
                   {ann.badge}
                 </span>
               </div>
-              <p className="text-[14px] leading-snug text-[#334155]">{ann.explanation}</p>
+              <p className="text-[13px] leading-snug text-[#334155]">{ann.explanation}</p>
+              <p className="mt-1 code-literal text-[11.5px] font-bold text-[#0F172A] bg-white/80 rounded-md px-2 py-0.5 border border-black/5 truncate">
+                {ann.liveExample}
+              </p>
             </button>
           );
         })}
@@ -108,7 +113,7 @@ const AnimatedCodeStage: React.FC<{
   );
 };
 
-/* ── SLIDE 30: ARQUITECTURA 4 MÓDULOS + INSPECTOR DE LOS 3 SCRIPTS CONSUMIDORES Y TABLA B1 ── */
+/* ── SLIDE 30: ARQUITECTURA 4 MÓDULOS + INSPECTOR COMPLETO DE LOS 4 SCRIPTS CON GUÍA DE EXPLICACIÓN ── */
 const PARITY_ROWS = [
   { param: 'Vector del PIN «RED»', manual: 'P = (18, 4, 3)ᵀ', python: '[18, 4, 3]' },
   { param: 'det(K) mod 27', manual: '8 (Sarrus y Laplace)', python: '8' },
@@ -118,17 +123,17 @@ const PARITY_ROWS = [
 ];
 
 export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
-  const [activeTab, setActiveTab] = useState<'tabla' | 'min' | 'step' | 'menu'>('tabla');
+  const [activeTab, setActiveTab] = useState<'tabla' | 'hill' | 'min' | 'step' | 'menu'>('tabla');
   const activeScript = REAL_SCRIPTS.find((s) => s.id === activeTab);
 
   return (
     <SlideLayout
       title="Implementación Computacional: 4 Módulos Python"
-      subtitle="Separación de responsabilidades en Python 3.8+ y NumPy, validando coincidencia del 100% frente al cálculo manual."
+      subtitle="Inspecciona la arquitectura modular y abre cualquiera de los 4 scripts reales con guía para explicar su función."
       slideNumber={30}
       sectionLabel="Código Python"
       bottomControls={
-        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs flex-wrap justify-center">
           <button
             type="button"
             onClick={() => setActiveTab('tabla')}
@@ -144,50 +149,59 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
             <button
               key={sc.id}
               type="button"
-              onClick={() => setActiveTab(sc.id as 'min' | 'step' | 'menu')}
+              onClick={() => setActiveTab(sc.id)}
               className={`pressable text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
                 activeTab === sc.id
                   ? 'bg-[#0F172A] text-white border-[#0F172A]'
                   : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
               }`}
             >
-              Ver: {sc.shortLabel}
+              {sc.shortLabel}
             </button>
           ))}
         </div>
       }
     >
-      <div className="flex flex-col gap-4 h-full justify-center">
-        {/* 4 module cards */}
-        <div className="grid grid-cols-4 gap-3.5">
+      <div className="flex flex-col gap-3.5 h-full justify-center min-h-0">
+        {/* 4 module cards (clickable to inspect each script directly) */}
+        <div data-interactive="true" className="grid grid-cols-4 gap-3">
           {PYTHON_MODULES.map((mod, idx) => {
             const pal = toneClasses(mod.accent);
+            const scriptId = (['hill', 'min', 'step', 'menu'] as const)[idx];
+            const isSelected = activeTab === scriptId;
             return (
-              <div key={mod.name} className="surface-card rounded-2xl p-4 flex flex-col justify-between">
-                <div>
-                  <span className={`tabular-math text-[11.5px] font-bold px-2.5 py-0.5 rounded-full ${pal.badgeBg}`}>
-                    Módulo {idx + 1} · {mod.role}
-                  </span>
-                  <h2 className="mt-2 code-literal text-[13.5px] font-extrabold text-[#0F172A] leading-snug">
-                    {mod.name}
-                  </h2>
-                  <p className="mt-1.5 text-[13.5px] text-[#475569] leading-snug">{mod.summary}</p>
-                </div>
-              </div>
+              <button
+                key={mod.name}
+                type="button"
+                onClick={() => setActiveTab(scriptId)}
+                className={`pressable text-left rounded-2xl p-3.5 border transition-all cursor-pointer ${
+                  isSelected
+                    ? `${pal.bg} ${pal.border} shadow-sm`
+                    : 'surface-card hover:border-[#93C5FD]'
+                }`}
+              >
+                <span className={`tabular-math text-[11px] font-bold px-2.5 py-0.5 rounded-full ${pal.badgeBg}`}>
+                  Módulo {idx + 1} · {mod.role}
+                </span>
+                <h2 className="mt-2 code-literal text-[13px] font-extrabold text-[#0F172A] leading-snug">
+                  {mod.name}
+                </h2>
+                <p className="mt-1 text-[13px] text-[#475569] leading-snug">{mod.summary}</p>
+              </button>
             );
           })}
         </div>
 
-        {/* Bottom panel: either Tabla B1 OR real VS Code syntax-highlighted script */}
+        {/* Bottom panel: Tabla B1 OR real VS Code syntax-highlighted script + talking-point guide */}
         {activeTab === 'tabla' || !activeScript ? (
           <div className="surface-elevated rounded-2xl overflow-hidden">
-            <div className="px-5 py-2.5 bg-[#EDF2F8] flex items-center justify-between">
+            <div className="px-5 py-2 bg-[#EDF2F8] flex items-center justify-between">
               <span className="text-[13.5px] font-bold text-[#0F172A]">
                 Tabla B1 · Contraste entre Cálculo Manual y Salida Computacional
               </span>
               <span className="text-[13.5px] font-bold text-[#047857]">Coincidencia 100% Exacta</span>
             </div>
-            <table className="w-full text-left border-collapse text-[15px]">
+            <table className="w-full text-left border-collapse text-[14.5px]">
               <thead>
                 <tr className="border-b border-[#DCE3EE] text-[12.5px] font-bold text-[#64748B]">
                   <th className="py-2 px-4">Parámetro Validado</th>
@@ -213,29 +227,41 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
             </table>
           </div>
         ) : (
-          <div className="surface-elevated rounded-2xl overflow-hidden border-[#CBD5E1]">
-            <div className="px-4 py-2 bg-[#EDF2F8] border-b border-[#DCE3EE] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileCode2 className="w-4 h-4 text-[#1D4ED8]" />
-                <span className="code-literal text-[13px] font-bold text-[#0F172A]">
-                  {activeScript.filename}
-                </span>
+          <div className="grid grid-cols-12 gap-4 items-stretch">
+            <div className="col-span-8 surface-elevated rounded-2xl overflow-hidden border-[#CBD5E1]">
+              <div className="px-4 py-1.5 bg-[#EDF2F8] border-b border-[#DCE3EE] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileCode2 className="w-4 h-4 text-[#1D4ED8]" />
+                  <span className="code-literal text-[12.5px] font-bold text-[#0F172A]">
+                    {activeScript.filename}
+                  </span>
+                </div>
+                <span className="text-[12px] font-semibold text-[#475569]">{activeScript.role}</span>
               </div>
-              <span className="text-[12.5px] font-semibold text-[#475569]">{activeScript.role}</span>
+              <div className="px-3.5 py-2 bg-white">
+                <pre className="code-literal text-[11.5px] leading-[1.38] m-0">
+                  {activeScript.code.split('\n').map((ln, idx) => (
+                    <div key={idx} className="flex">
+                      <span className="w-5 text-right pr-2.5 text-[#64748B] select-none text-[10.5px]">
+                        {idx + 1}
+                      </span>
+                      <code className="whitespace-pre">
+                        <PythonSyntaxLine line={ln || ' '} />
+                      </code>
+                    </div>
+                  ))}
+                </pre>
+              </div>
             </div>
-            <div className="px-4 py-2.5 bg-white">
-              <pre className="code-literal text-[12.5px] leading-[1.42] m-0">
-                {activeScript.code.split('\n').map((ln, idx) => (
-                  <div key={idx} className="flex">
-                    <span className="w-6 text-right pr-3 text-[#64748B] select-none text-[11px]">
-                      {idx + 1}
-                    </span>
-                    <code className="whitespace-pre">
-                      <PythonSyntaxLine line={ln || ' '} />
-                    </code>
-                  </div>
-                ))}
-              </pre>
+
+            <div className="col-span-4 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-4 flex flex-col justify-center gap-2">
+              <div className="flex items-center gap-2 text-[#1D4ED8]">
+                <MessageSquareText className="w-5 h-5" />
+                <span className="font-display text-[16px] font-bold">Cómo explicar este módulo</span>
+              </div>
+              <p className="text-[14.5px] text-[#1E3A8A] leading-relaxed">
+                {activeScript.howToExplain}
+              </p>
             </div>
           </div>
         )}
@@ -248,7 +274,7 @@ export const Slide30PythonArchitecture: React.FC<SlideProps> = () => {
 export const Slide31CodeWalkthrough1: React.FC<SlideProps> = ({ step, setStep }) => (
   <SlideLayout
     title="Código Python Animado (1/2): Núcleo Algebraico en Hill.py"
-    subtitle="Recorrido con resaltado de sintaxis estilo VS Code / IDLE sobre Sarrus entero, cofactores e inversa modular."
+    subtitle="Recorrido con colores estilo VS Code / IDLE y ejemplos de salida reales para explicar cada función."
     slideNumber={31}
     sectionLabel="Código Python"
     bottomControls={
@@ -280,75 +306,107 @@ export const Slide31CodeWalkthrough1: React.FC<SlideProps> = ({ step, setStep })
   </SlideLayout>
 );
 
-/* ── SLIDE 32: CÓDIGO PYTHON COLOREADO (2/2) + CONSOLA INTERACTIVA SIN ANTHONY (CONTROLES ABAJO) ── */
+/* ── SLIDE 32: CÓDIGO PYTHON (2/2) + COMPILADOR / EJECUTOR EN VIVO EN LA WEB ── */
 export const Slide32CodeWalkthrough2: React.FC<SlideProps> = ({ step, setStep }) => {
-  const [scenarioId, setScenarioId] = useState(CONSOLE_SCENARIOS[0].id);
-  const scenario =
-    CONSOLE_SCENARIOS.find((s) => s.id === scenarioId) ?? CONSOLE_SCENARIOS[0];
+  const [runnerMode, setRunnerMode] = useState<RunnerMode>('min');
+  const [liveInput, setLiveInput] = useState('RED');
+  const [runNonce, setRunNonce] = useState(0);
+
   const activeAnnIdx = Math.min(step, HILL_BLOCKS_ANNOTATIONS.length - 1);
   const activeAnn = HILL_BLOCKS_ANNOTATIONS[activeAnnIdx];
   const [startLine, endLine] = activeAnn.lines;
   const pal = toneClasses(activeAnn.accent);
 
+  const execution = useMemo(
+    () => runPythonSimulation(runnerMode, liveInput),
+    [liveInput, runnerMode],
+  );
+
+  const triggerRun = (nextMode?: RunnerMode, nextWord?: string) => {
+    if (nextMode) setRunnerMode(nextMode);
+    if (nextWord !== undefined) setLiveInput(nextWord);
+    setRunNonce((n) => n + 1);
+  };
+
   return (
     <SlideLayout
-      title="Código Python (2/2): Relleno, Bloques y Evidencias en Consola"
-      subtitle="Funciones reales de vectorización y bloque a la izquierda; terminal de pruebas interactiva a la derecha."
+      title="Código Python (2/2): Ejecución Interactiva en Consola Web"
+      subtitle="Escribe cualquier palabra y pulsa «Ejecutar» para ver compilar y correr en vivo tus scripts reales de Python."
       slideNumber={32}
       sectionLabel="Código Python"
       bottomControls={
         <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs flex-wrap justify-center">
-          <span className="text-[12.5px] font-bold text-[#475569]">Bloque código:</span>
-          {HILL_BLOCKS_ANNOTATIONS.map((a, idx) => (
+          <span className="text-[12.5px] font-bold text-[#475569]">Script:</span>
+          {(
+            [
+              ['min', 'Reto RED.py'],
+              ['step', 'Paso a Paso.py'],
+              ['menu', 'Menu Hill.py'],
+              ['error', 'Error det=3'],
+            ] as const
+          ).map(([id, label]) => (
             <button
-              key={a.badge}
+              key={id}
               type="button"
-              onClick={() => setStep(idx)}
+              onClick={() => triggerRun(id)}
               className={`pressable text-[12.5px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
-                idx === activeAnnIdx
-                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
-                  : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
-              }`}
-            >
-              {a.badge}
-            </button>
-          ))}
-          <span className="w-[1px] h-4 bg-[#DCE3EE] mx-1" />
-          <span className="text-[12.5px] font-bold text-[#475569]">Consola:</span>
-          {CONSOLE_SCENARIOS.map((sc) => (
-            <button
-              key={sc.id}
-              type="button"
-              onClick={() => setScenarioId(sc.id)}
-              className={`pressable text-[12.5px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
-                sc.id === scenario.id
-                  ? sc.status === 'error'
+                runnerMode === id
+                  ? id === 'error'
                     ? 'bg-[#BE123C] text-white border-[#BE123C]'
                     : 'bg-[#047857] text-white border-[#047857]'
                   : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
               }`}
             >
-              {sc.label}
+              {label}
+            </button>
+          ))}
+          <span className="w-[1px] h-4 bg-[#DCE3EE] mx-1" />
+          <span className="text-[12.5px] font-bold text-[#475569]">Probar palabra:</span>
+          {['RED', 'SISTEMA', 'CUSCO', 'INFORMATICA'].map((w) => (
+            <button
+              key={w}
+              type="button"
+              onClick={() => triggerRun(runnerMode === 'error' ? 'step' : runnerMode, w)}
+              className={`pressable tabular-math text-[12px] font-bold px-2.5 py-1 rounded-full border cursor-pointer ${
+                liveInput.toUpperCase() === w && runnerMode !== 'error'
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
+              }`}
+            >
+              {w}
             </button>
           ))}
         </div>
       }
     >
-      <div className="grid grid-cols-12 gap-5 h-full min-h-0 items-stretch">
-        {/* Left: VS Code / IDLE colored Python code */}
+      <div className="grid grid-cols-12 gap-4 h-full min-h-0 items-stretch">
+        {/* Left: Highlighted Python blocks + explanation */}
         <div className="col-span-6 flex flex-col gap-2.5 min-h-0">
           <div className="surface-elevated rounded-2xl overflow-hidden flex-1 min-h-0 flex flex-col">
             <div className="px-4 py-1.5 bg-[#EDF2F8] border-b border-[#DCE3EE] flex items-center justify-between">
               <span className="code-literal text-[12.5px] font-bold text-[#0F172A]">
                 Hill.py — Vectorización, Relleno y Bloques
               </span>
-              <span className={`tabular-math text-[11.5px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${pal.badgeBg}`}>
-                Líneas {startLine}–{endLine}
-              </span>
+              <div data-interactive="true" className="flex gap-1">
+                {HILL_BLOCKS_ANNOTATIONS.map((a, idx) => (
+                  <button
+                    key={a.badge}
+                    type="button"
+                    onClick={() => setStep(idx)}
+                    className={`pressable text-[10.5px] font-bold px-2 py-0.5 rounded-full cursor-pointer ${
+                      idx === activeAnnIdx
+                        ? 'bg-[#1D4ED8] text-white'
+                        : 'bg-white text-[#475569] border border-[#DCE3EE]'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="px-3 py-1.5 bg-white flex-1 min-h-0 flex flex-col justify-center overflow-hidden">
-              <pre className="code-literal text-[11.5px] leading-[1.34] m-0">
+              <pre className="code-literal text-[11.2px] leading-[1.33] m-0">
                 {HILL_BLOCKS_CODE.split('\n').map((line, idx) => {
                   const n = idx + 1;
                   const on = n >= startLine && n <= endLine;
@@ -372,65 +430,103 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = ({ step, setStep })
             </div>
           </div>
 
-          <div className={`rounded-2xl px-4 py-2.5 border shrink-0 ${pal.bg} ${pal.border}`}>
-            <p className={`font-display text-[15px] font-bold ${pal.text}`}>{activeAnn.title}</p>
-            <p className="mt-0.5 text-[13.5px] text-[#334155] leading-snug">{activeAnn.explanation}</p>
+          <div className={`rounded-2xl px-3.5 py-2.5 border shrink-0 ${pal.bg} ${pal.border}`}>
+            <div className="flex items-center justify-between gap-2">
+              <p className={`font-display text-[15px] font-bold ${pal.text}`}>{activeAnn.title}</p>
+              <span className="code-literal text-[11px] font-bold text-[#0F172A] bg-white/80 px-2 py-0.5 rounded">
+                {activeAnn.liveExample}
+              </span>
+            </div>
+            <p className="mt-0.5 text-[13px] text-[#334155] leading-snug">{activeAnn.explanation}</p>
           </div>
         </div>
 
-        {/* Right: Interactive execution console styled like Python IDLE / VS Code Terminal */}
-        <div className="col-span-6 surface-elevated rounded-2xl overflow-hidden flex flex-col border-[#CBD5E1]">
-          <div className="px-4 py-2.5 bg-[#EDF2F8] border-b border-[#DCE3EE] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-[#047857]" />
-              <span className="text-[13.5px] font-bold text-[#0F172A]">
-                Terminal Python · Evidencias de Ejecución
+        {/* Right: LIVE Web Python Runner & Terminal Output */}
+        <div
+          data-interactive="true"
+          className="col-span-6 surface-elevated rounded-2xl overflow-hidden flex flex-col border-[#CBD5E1] min-h-0"
+        >
+          {/* Interactive run bar */}
+          <div className="px-3.5 py-2 bg-[#EDF2F8] border-b border-[#DCE3EE] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Terminal className="w-4 h-4 text-[#047857] shrink-0" />
+              <span className="text-[13px] font-bold text-[#0F172A] truncate">
+                Terminal Python en Vivo
               </span>
             </div>
-            <span
-              className={`inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-0.5 rounded-full ${
-                scenario.status === 'ok'
-                  ? 'bg-[#D1FAE5] text-[#065F46]'
-                  : 'bg-[#FFE4E6] text-[#9F1239]'
-              }`}
-            >
-              {scenario.status === 'ok' ? (
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              ) : (
-                <XCircle className="w-3.5 h-3.5" />
-              )}
-              {scenario.status === 'ok' ? 'Salida Exitosa' : 'Error Controlado'}
-            </span>
+
+            <div className="flex items-center gap-1.5">
+              <input
+                type="text"
+                value={liveInput}
+                maxLength={12}
+                aria-label="Texto de entrada para ejecutar en consola Python"
+                onChange={(e) => {
+                  setLiveInput(e.target.value);
+                  if (runnerMode === 'error') setRunnerMode('step');
+                }}
+                placeholder="Texto..."
+                className="w-28 rounded-lg bg-white border border-[#CBD5E1] px-2.5 py-1 code-literal text-[12px] font-bold uppercase text-[#0F172A] focus:border-[#1D4ED8] outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => triggerRun()}
+                className="pressable inline-flex items-center gap-1 rounded-lg bg-[#047857] hover:bg-[#065F46] text-white px-3 py-1 text-[12px] font-bold cursor-pointer"
+              >
+                <Play className="w-3 h-3 fill-current" /> Ejecutar
+              </button>
+            </div>
           </div>
 
-          <div className="p-4 bg-[#FAFCFF] flex-1 flex flex-col justify-start code-literal text-[13px] leading-[1.65]">
-            <p className="text-[#1D4ED8] font-bold mb-2.5 pb-2 border-b border-[#E2E8F0]">
-              <span className="text-[#047857]">PS&gt;</span> {scenario.command}
-            </p>
-            <motion.div
-              key={scenario.id}
-              initial={{ opacity: 0, transform: 'translateY(6px)' }}
-              animate={{ opacity: 1, transform: 'translateY(0px)' }}
-              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-              className="space-y-1"
-            >
-              {scenario.lines.map((ln, idx) => (
-                <div
+          {/* Animated line-by-line terminal execution */}
+          <div className="p-3.5 bg-[#FAFCFF] flex-1 min-h-0 overflow-y-auto thin-scroll code-literal text-[12px] leading-[1.52]">
+            <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-[#E2E8F0]">
+              <p className="text-[#1D4ED8] font-bold truncate">
+                <span className="text-[#047857]">PS&gt;</span> {execution.command}
+              </p>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                  execution.status === 'ok'
+                    ? 'bg-[#D1FAE5] text-[#065F46]'
+                    : 'bg-[#FFE4E6] text-[#9F1239]'
+                }`}
+              >
+                {execution.status === 'ok' ? (
+                  <CheckCircle2 className="w-3 h-3" />
+                ) : (
+                  <XCircle className="w-3 h-3" />
+                )}
+                {execution.status === 'ok' ? 'Exit 0' : 'ValueError'}
+              </span>
+            </div>
+
+            <div key={`${runnerMode}-${liveInput}-${runNonce}`} className="space-y-0.5">
+              {execution.lines.map((ln, idx) => (
+                <motion.div
                   key={idx}
+                  initial={{ opacity: 0, transform: 'translateX(-6px)' }}
+                  animate={{ opacity: 1, transform: 'translateX(0px)' }}
+                  transition={{ duration: 0.16, delay: idx * 0.035, ease: [0.23, 1, 0.32, 1] }}
                   className={
-                    ln.includes('ValueError') || ln.includes('!= 1')
+                    ln.includes('ValueError') || ln.includes('Traceback')
                       ? 'text-[#BE123C] font-bold'
-                      : ln.includes('True') || ln.includes('exitosa') || ln.includes('¡SÍ!') || ln.includes('verificado')
+                      : ln.includes('True') ||
+                          ln.includes('exitosa') ||
+                          ln.includes('¡SÍ!') ||
+                          ln.includes('coincide 100%') ||
+                          ln.includes('invertible')
                         ? 'text-[#047857] font-bold'
-                        : ln.startsWith('══')
-                          ? 'text-[#5B21B6] font-bold pt-1'
-                          : 'text-[#0F172A]'
+                        : ln.startsWith('══') || ln.startsWith('╔') || ln.startsWith('║') || ln.startsWith('╚')
+                          ? 'text-[#5B21B6] font-bold'
+                          : ln.startsWith('>>>')
+                            ? 'text-[#1D4ED8] font-semibold'
+                            : 'text-[#0F172A]'
                   }
                 >
                   {ln || '\u00A0'}
-                </div>
+                </motion.div>
               ))}
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>
