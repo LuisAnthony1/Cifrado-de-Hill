@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -83,92 +83,60 @@ const C_PRIME: number[][] = [
 ];
 
 export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
-  const [view, setView] = useState<'both' | 'attack' | 'production'>('both');
-
   return (
     <SlideLayout
       title="Recomendaciones: Vulnerabilidad Lineal vs. Estándares Reales"
       subtitle="Demostración del ataque de texto claro conocido sobre Hill y arquitectura moderna para sistemas en producción."
       slideNumber={34}
       sectionLabel="Recomendaciones"
-      bottomControls={
-        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
-          {(
-            [
-              ['both', 'Vista Comparativa'],
-              ['attack', 'Enfocar Ataque Lineal'],
-              ['production', 'Enfocar Estándares Reales'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setView(id)}
-              className={`pressable text-[13px] font-bold px-4 py-1.5 rounded-full border cursor-pointer ${
-                view === id
-                  ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                  : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      }
     >
       <div className="grid grid-cols-12 gap-5 h-full items-stretch">
         {/* Left: Known-plaintext attack proof */}
-        <div
-          className={`${
-            view === 'production' ? 'hidden' : view === 'attack' ? 'col-span-12' : 'col-span-6'
-          } rounded-2xl bg-[#FFF8F9] border border-[#FECDD3] p-5 flex flex-col justify-between`}
-        >
+        <div className="col-span-6 rounded-2xl bg-[#FFF8F9] border border-[#FECDD3] p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 text-[#BE123C] mb-1.5">
+            <div className="flex items-center gap-2 text-[#BE123C] mb-2">
               <AlertTriangle className="w-5 h-5" />
-              <h2 className="font-display text-[20px] font-bold">
+              <h2 className="font-display text-[21px] font-bold">
                 Ataque de Texto Claro Conocido (Known-Plaintext)
               </h2>
             </div>
-            <p className="text-[14.5px] text-[#334155] leading-snug">
+            <p className="text-[15.5px] text-[#334155] leading-relaxed">
               Por ser lineal, bastan <strong>3 pares conocidos</strong> linealmente independientes (
               <span className="tabular-math font-bold">RED→XBL</span>,{' '}
               <span className="tabular-math font-bold">SOL→NCQ</span>,{' '}
               <span className="tabular-math font-bold">MES→BAJ</span>) para recuperar la clave K:
             </p>
-            <div className="mt-2.5 rounded-xl bg-[#FFE4E6]/80 px-4 py-2 text-center tabular-math text-[15px] font-bold text-[#9F1239]">
+            <div className="mt-3 rounded-xl bg-[#FFE4E6]/80 px-4 py-2.5 text-center tabular-math text-[15.5px] font-bold text-[#9F1239]">
               K ≡ C′ · (P′)⁻¹ (mod 27) &nbsp;·&nbsp; det(P′) = 3 110 ≡ 5 (coprimo)
             </div>
           </div>
 
-          <div className="flex items-center justify-around my-1">
+          <div className="flex items-center justify-around my-2">
             <MatrixGrid values={P_PRIME} label="P′" tone="slate" size="xs" />
             <MatrixGrid values={C_PRIME} label="C′" tone="amber" size="xs" />
             <MatrixGrid values={DEFAULT_KEY_K} label="K Expuesta" tone="crimson" size="xs" />
           </div>
 
-          <p className="text-[14px] font-semibold text-[#9F1239] pt-2.5 border-t border-[#FECDD3]">
+          <p className="text-[14.5px] font-semibold text-[#9F1239] pt-3 border-t border-[#FECDD3]">
             Conclusión práctica: nunca usar Hill en producción para contraseñas ni credenciales reales.
           </p>
         </div>
 
         {/* Right: Modern Production Stack + AI illustration */}
         <StepReveal
-          visible={step >= 1 || view === 'production'}
-          dimmedWhenHidden={view === 'both'}
-          className={`${
-            view === 'attack' ? 'hidden' : view === 'production' ? 'col-span-12' : 'col-span-6'
-          } surface-elevated rounded-2xl p-5 flex flex-col justify-center gap-3.5 border-[#DDD6FE]`}
+          visible={step >= 1}
+          dimmedWhenHidden
+          className="col-span-6 surface-elevated rounded-2xl p-6 flex flex-col justify-center gap-4 border-[#DDD6FE]"
         >
-          <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#EDF2F8]">
+          <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#EDF2F8]">
             <div className="flex-1">
               <div className="flex items-center gap-2 text-[#5B21B6] mb-1">
                 <ShieldCheck className="w-5 h-5" />
-                <h2 className="font-display text-[20px] font-bold text-[#0F172A]">
+                <h2 className="font-display text-[21px] font-bold text-[#0F172A]">
                   Arquitectura Recomendada en Producción
                 </h2>
               </div>
-              <p className="text-[14px] text-[#475569] leading-snug">
+              <p className="text-[14.5px] text-[#475569] leading-snug">
                 Estándares vigentes <strong>NIST</strong> & <strong>OWASP</strong> resistentes a
                 ataques algebraicos y GPU:
               </p>
@@ -180,22 +148,22 @@ export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
             />
           </div>
 
-          <div className="space-y-2 text-[14.5px] leading-snug">
-            <div className="rounded-xl bg-[#F5F3FF] px-3.5 py-2.5">
+          <div className="space-y-2.5 text-[15px] leading-snug">
+            <div className="rounded-xl bg-[#F5F3FF] px-4 py-3">
               <strong className="text-[#5B21B6]">1. Argon2id (NIST SP 800-63B-4):</strong>{' '}
               <span className="text-[#334155]">
                 Hash lento resistente a GPU con <em>salt</em> único por usuario; neutraliza tablas
                 arcoíris y no es reversible.
               </span>
             </div>
-            <div className="rounded-xl bg-[#EFF6FF] px-3.5 py-2.5">
+            <div className="rounded-xl bg-[#EFF6FF] px-4 py-3">
               <strong className="text-[#1D4ED8]">2. AES-256-GCM (NIST FIPS 197):</strong>{' '}
               <span className="text-[#334155]">
                 Conserva multiplicación matricial (MixColumns 4×4 en GF(2⁸)), pero intercala{' '}
                 <strong>SubBytes no lineal</strong> en 14 rondas.
               </span>
             </div>
-            <div className="rounded-xl bg-[#ECFDF5] px-3.5 py-2.5">
+            <div className="rounded-xl bg-[#ECFDF5] px-4 py-3">
               <strong className="text-[#047857]">3. Consultas Parametrizadas (OWASP):</strong>{' '}
               <span className="text-[#334155]">
                 Defensa primaria frente a SQLi + línea futura académica: matrices n×n con vector de

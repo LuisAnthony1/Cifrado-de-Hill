@@ -406,7 +406,6 @@ export const SLIDES: SlideDefinition[] = [
     title: 'Ataque Lineal vs. Argon2id y AES-256-GCM',
     shortTitle: 'Ataque vs Argon2id / AES',
     maxStep: 1,
-    isInteractive: true,
     component: Slide34AttackAndStandards,
   },
   {
