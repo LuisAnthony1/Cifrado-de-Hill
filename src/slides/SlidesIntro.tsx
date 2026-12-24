@@ -5,7 +5,11 @@ import {
   ArrowRight,
   CheckCircle2,
   Database,
+  ExternalLink,
+  FileCode2,
+  FileText,
   FlaskConical,
+  GitBranch,
   KeyRound,
   Lock,
   ShieldAlert,
@@ -181,6 +185,45 @@ export const Slide01Cover: React.FC<SlideProps> = ({ step, goToSlide }) => {
               Ir al Laboratorio
             </button>
           </div>
+        </div>
+
+        {/* Direct resource buttons on Cover: Report (PDF), Python Scripts, GitHub Repo */}
+        <div
+          data-interactive="true"
+          className="mt-3.5 grid grid-cols-3 gap-2.5"
+        >
+          <a
+            href="/docs/Informe_Cifrado_de_Hill_UNSAAC.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pressable surface-card rounded-xl px-3 py-2.5 flex items-center justify-center gap-1.5 text-[13px] font-bold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
+          >
+            <FileText className="w-4 h-4 text-[#BE123C] shrink-0" />
+            <span>Informe</span>
+            <ExternalLink className="w-3 h-3 opacity-55 shrink-0" />
+          </a>
+
+          <a
+            href="https://github.com/LuisAnthony1/Cifrado-de-Hill/tree/main/python"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pressable surface-card rounded-xl px-3 py-2.5 flex items-center justify-center gap-1.5 text-[13px] font-bold text-[#0F172A] hover:border-[#047857] hover:text-[#047857]"
+          >
+            <FileCode2 className="w-4 h-4 text-[#047857] shrink-0" />
+            <span>Python</span>
+            <ExternalLink className="w-3 h-3 opacity-55 shrink-0" />
+          </a>
+
+          <a
+            href="https://github.com/LuisAnthony1/Cifrado-de-Hill"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pressable surface-card rounded-xl px-3 py-2.5 flex items-center justify-center gap-1.5 text-[13px] font-bold text-[#0F172A] hover:border-[#5B21B6] hover:text-[#5B21B6]"
+          >
+            <GitBranch className="w-4 h-4 text-[#5B21B6] shrink-0" />
+            <span>Repositorio</span>
+            <ExternalLink className="w-3 h-3 opacity-55 shrink-0" />
+          </a>
         </div>
       </div>
     </div>

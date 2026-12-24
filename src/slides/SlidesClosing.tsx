@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
+  ExternalLink,
   FlaskConical,
   RotateCcw,
   ShieldCheck,
@@ -207,49 +208,117 @@ export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
   );
 };
 
-/* ── SLIDE 35: REFERENCIAS BIBLIOGRÁFICAS (APA 7) Y CIERRE CON LOGOS OFICIALES ── */
-const REFERENCES_LEFT = [
-  'Cancellieri, L. N., Savoie, L., Klimovsky, E., & Gaitán, M. (2020). Encriptación de datos mediante el cifrado de Hill: recurso didáctico para matrices invertibles. UTN.',
-  'Daemen, J., & Rijmen, V. (2002). The design of Rijndael: AES — The Advanced Encryption Standard. Springer.',
-  'Eisenberg, M. (2001). Hill ciphers: A linear algebra project with Mathematica. Proceedings of the 12th ICTCM (pp. 100–104). Addison-Wesley.',
-  'Grossman, S. I. (2012). Álgebra lineal (7.ª ed.). McGraw-Hill Interamericana.',
-  'Herrera Damiani, J. (2014). Optimización en la seguridad de almacenamiento de datos, utilizando protocolos criptográficos mediante técnicas genéticas [Tesis, UCSM].',
-  'Hill, L. S. (1929). Cryptography in an algebraic alphabet. The American Mathematical Monthly, 36(6), 306–312.',
-  'Jáuregui, F. P., Panduro, J. J. R., Ortega, S., & Becerra, E. (2015). Circuito custom DSP en FPGAs para determinante 3×3 y matriz inversa. Redalyc.',
+/* ── SLIDE 35: REFERENCIAS BIBLIOGRÁFICAS (APA 7) CON ENLACES REALES Y CIERRE ── */
+interface ReferenceEntry {
+  text: string;
+  url?: string;
+  linkLabel?: string;
+}
+
+const REFERENCES_LEFT: ReferenceEntry[] = [
+  {
+    text: 'Cancellieri, L. N., Savoie, L., Klimovsky, E., & Gaitán, M. (2020). Encriptación de datos mediante el cifrado de Hill: recurso didáctico para matrices invertibles. UTN.',
+    url: 'https://ria.utn.edu.ar/bitstreams/c3152db0-2f7c-4b7b-81f6-3e4277d19aac/download',
+    linkLabel: 'PDF UTN',
+  },
+  {
+    text: 'Daemen, J., & Rijmen, V. (2002). The design of Rijndael: AES — The Advanced Encryption Standard. Springer.',
+    url: 'https://doi.org/10.1007/978-3-662-04722-4',
+    linkLabel: 'DOI',
+  },
+  {
+    text: 'Eisenberg, M. (2001). Hill ciphers: A linear algebra project with Mathematica. Proceedings of the 12th ICTCM (pp. 100–104). Addison-Wesley.',
+  },
+  {
+    text: 'Grossman, S. I. (2012). Álgebra lineal (7.ª ed.). McGraw-Hill Interamericana.',
+  },
+  {
+    text: 'Herrera Damiani, J. (2014). Optimización en la seguridad de almacenamiento de datos, utilizando protocolos criptográficos mediante técnicas genéticas [Tesis, UCSM].',
+    url: 'https://repositorio.ucsm.edu.pe/bitstream/handle/20.500.12920/4651/71.0525.IS.pdf?isAllowed=y&sequence=1',
+    linkLabel: 'Tesis UCSM',
+  },
+  {
+    text: 'Hill, L. S. (1929). Cryptography in an algebraic alphabet. The American Mathematical Monthly, 36(6), 306–312.',
+    url: 'https://doi.org/10.2307/2298294',
+    linkLabel: 'DOI',
+  },
+  {
+    text: 'Jáuregui, F. P., Panduro, J. J. R., Ortega, S., & Becerra, E. (2015). Circuito custom DSP en FPGAs para determinante 3×3 y matriz inversa. Redalyc.',
+    url: 'https://www.redalyc.org/pdf/5122/512251502002.pdf',
+    linkLabel: 'PDF Redalyc',
+  },
 ];
 
-const REFERENCES_RIGHT = [
-  'Kolman, B., & Hill, D. R. (2006). Álgebra lineal (8.ª ed.). Pearson Educación.',
-  'Lay, D. C. (2012). Álgebra lineal y sus aplicaciones (4.ª ed.). Pearson Educación.',
-  'National Institute of Standards and Technology. (2001). Advanced Encryption Standard (AES) (FIPS PUB 197).',
-  'National Institute of Standards and Technology. (2025). Digital identity guidelines: Authentication and authenticator management (NIST SP 800-63B-4).',
-  'Roldán López, J. (2022). Desarrollo de destrezas en resolución de problemas: Aritmética modular - Parte 1. Dialnet.',
-  'Stinson, D. R., & Paterson, M. B. (2018). Cryptography: Theory and practice (4.ª ed.). CRC Press.',
+const REFERENCES_RIGHT: ReferenceEntry[] = [
+  {
+    text: 'Kolman, B., & Hill, D. R. (2006). Álgebra lineal (8.ª ed.). Pearson Educación.',
+  },
+  {
+    text: 'Lay, D. C. (2012). Álgebra lineal y sus aplicaciones (4.ª ed.). Pearson Educación.',
+  },
+  {
+    text: 'National Institute of Standards and Technology. (2001). Advanced Encryption Standard (AES) (FIPS PUB 197).',
+    url: 'https://doi.org/10.6028/NIST.FIPS.197',
+    linkLabel: 'NIST FIPS 197',
+  },
+  {
+    text: 'National Institute of Standards and Technology. (2025). Digital identity guidelines: Authentication and authenticator management (NIST SP 800-63B-4).',
+    url: 'https://pages.nist.gov/800-63-4/sp800-63b.html',
+    linkLabel: 'NIST SP 800-63B',
+  },
+  {
+    text: 'Roldán López, J. (2022). Desarrollo de destrezas en resolución de problemas: Aritmética modular - Parte 1. Dialnet.',
+    url: 'https://dialnet.unirioja.es/descarga/articulo/8710412.pdf',
+    linkLabel: 'PDF Dialnet',
+  },
+  {
+    text: 'Stinson, D. R., & Paterson, M. B. (2018). Cryptography: Theory and practice (4.ª ed.). CRC Press.',
+    url: 'https://doi.org/10.1201/9781315282497',
+    linkLabel: 'DOI',
+  },
 ];
+
+const ReferenceRow: React.FC<{ item: ReferenceEntry }> = ({ item }) => (
+  <li className="flex items-start gap-2">
+    <BookOpen className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0 mt-0.5" />
+    <span>
+      {item.text}
+      {item.url && (
+        <>
+          {' '}
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-interactive="true"
+            className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-[#1D4ED8] bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] rounded-md px-1.5 py-[0.5px] align-baseline transition-colors"
+          >
+            {item.linkLabel ?? 'Enlace'}
+            <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+        </>
+      )}
+    </span>
+  </li>
+);
 
 export const Slide35ReferencesClosing: React.FC<SlideProps> = ({ goToSlide }) => (
   <SlideLayout
     title="Referencias Bibliográficas (APA 7.ª Edición) y Cierre"
-    subtitle="Fuentes académicas, tratados de álgebra lineal y estándares criptográficos internacionales."
+    subtitle="Fuentes académicas verificadas con enlaces directos a documentos oficiales, tesis y estándares NIST."
     slideNumber={35}
     sectionLabel="Referencias"
   >
-    <div className="flex flex-col justify-between h-full gap-4">
-      <div className="surface-card rounded-2xl p-5 flex-1 grid grid-cols-2 gap-x-7 text-[13.5px] leading-[1.38] text-[#334155]">
+    <div className="flex flex-col justify-between h-full gap-3.5">
+      <div className="surface-card rounded-2xl p-4.5 flex-1 grid grid-cols-2 gap-x-6 text-[12.8px] leading-[1.36] text-[#334155]">
         <ul className="space-y-2">
           {REFERENCES_LEFT.map((ref, idx) => (
-            <li key={idx} className="flex items-start gap-2">
-              <BookOpen className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
-              <span>{ref}</span>
-            </li>
+            <ReferenceRow key={idx} item={ref} />
           ))}
         </ul>
         <ul className="space-y-2">
           {REFERENCES_RIGHT.map((ref, idx) => (
-            <li key={idx} className="flex items-start gap-2">
-              <BookOpen className="w-4 h-4 text-[#1D4ED8] shrink-0 mt-0.5" />
-              <span>{ref}</span>
-            </li>
+            <ReferenceRow key={idx} item={ref} />
           ))}
         </ul>
       </div>

@@ -23,7 +23,9 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 ## Características Principales
 
 - **35 Diapositivas Fijas sin Scroll (`100vw × 100dvh`):** Cada pantalla se adapta con precisión a escritorio, proyector 16:9 y móvil en horizontal sin desplazamiento vertical ni horizontal.
-- **Modo Presentación Instantáneo (Botón Play):** Un control mínimo con icono **Play** en la parte superior activa la **Fullscreen API** del navegador y, en dispositivos móviles compatibles (Android), bloquea automáticamente la orientación en **horizontal (`landscape`)**. En iOS/Safari (donde el sistema restringe el bloqueo de orientación por JavaScript), muestra un aviso elegante para girar el teléfono.
+- **Modo Presentación en Escritorio (Botón Play en esquina inferior izquierda):** Un botón discreto solo icono **Play** en la esquina inferior izquierda activa pantalla completa (`Fullscreen API`) y desaparece durante la proyección (`Esc` sale limpiamente).
+- **Lectura Vertical Fluida en Móvil:** En pantallas móviles (`< 768px`) la web se adapta automáticamente a un recorrido vertical natural sin botón Play y con las 35 láminas ya completadas y separadas por líneas sutiles, sin peleas con rotación ni pantalla completa.
+- **Accesos Directos desde la Portada:** Enlaces integrados al **Informe completo (PDF)**, a los **4 scripts Python reales** dentro de este repositorio y al **Repositorio GitHub**.
 - **Coreografía Paso a Paso por Diapositiva:** Hacer clic en la pantalla o presionar `→` / `Espacio` revela animadamente cada paso matemático o línea de código dentro de la diapositiva antes de avanzar a la siguiente lámina.
 - **Animaciones Matemáticas Reales en $\mathbb{Z}_{27}$:**
   - Reloj interactivo de aritmética modular ($\mathbb{Z}_{12}$).
@@ -43,10 +45,23 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 ## Arquitectura del Proyecto
 
 ```text
+├── python/                      # Los 4 scripts reales de Python del informe académico
+│   ├── Hill.py
+│   ├── Encriptacion y Desencriptacion Hill.py
+│   ├── Encriptacion y Desencriptacion Hill Paso a Paso.py
+│   └── Menu desifrado y cifrado Hill.py
 ├── public/
-│   └── assets/                  # Ilustraciones editoriales diurnas generadas con IA
-│       ├── hero-banking-vault.png
-│       ├── hill-1929-monograph.png
+│   ├── docs/                    # Informe académico oficial (PDF + DOCX)
+│   │   ├── Informe_Cifrado_de_Hill_UNSAAC.pdf
+│   │   └── Informe_Cifrado_de_Hill_UNSAAC.docx
+│   └── assets/                  # Logos oficiales UNSAAC/EPISI, og-preview y visuales IA
+│       ├── logo-unsaac.png
+│       ├── logo-informatica.jpg
+│       ├── og-preview.png
+│       ├── hero-banking-vault.jpg
+│       ├── hill-1929-monograph.jpg
+│       ├── caesar-cipher-wheel.jpg
+│       ├── z27-modular-ring.jpg
 │       └── modern-security-shield.png
 ├── src/
 │   ├── components/
@@ -81,7 +96,25 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 
 ---
 
-## Instalación y Uso Local
+## Códigos Python Incluidos (`python/`)
+
+Este repositorio incluye los **4 módulos originales en Python + NumPy** del Anexo A del informe, listos para ejecutarse localmente:
+
+| Archivo | Propósito |
+| --- | --- |
+| [`python/Hill.py`](python/Hill.py) | Núcleo algebraico en $\mathbb{Z}_{27}$ (alfabeto con `Ñ`, Sarrus entero, cofactores, adjunta, inversa modular y cifrado por bloques) |
+| [`python/Encriptacion y Desencriptacion Hill.py`](python/Encriptacion%20y%20Desencriptacion%20Hill.py) | Verificación mínima del reto (`RED` → `XBL` → `RED` y $K\cdot K^{-1}\equiv I_3$) |
+| [`python/Encriptacion y Desencriptacion Hill Paso a Paso.py`](python/Encriptacion%20y%20Desencriptacion%20Hill%20Paso%20a%20Paso.py) | Traza completa de los 5 pasos en consola para cualquier texto |
+| [`python/Menu desifrado y cifrado Hill.py`](python/Menu%20desifrado%20y%20cifrado%20Hill.py) | Menú interactivo de consola con 4 opciones y validación contra resultado esperado |
+
+```bash
+pip install numpy
+python "python/Encriptacion y Desencriptacion Hill.py"
+```
+
+---
+
+## Instalación y Uso Local (Presentación Web)
 
 No se requiere archivo `.env` ni servidor backend.
 

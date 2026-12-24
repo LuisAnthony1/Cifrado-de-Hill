@@ -1,18 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion, useMotionValue, useSpring } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
   Crosshair,
   LayoutGrid,
   Play,
-  RotateCw,
   X,
 } from 'lucide-react';
 import { SlideDefinition } from '../types/presentation';
 
 const STAGE_WIDTH = 1280;
 const STAGE_HEIGHT = 720;
+const MOBILE_BREAKPOINT = 768;
 
 interface DeckShellProps {
   slides: SlideDefinition[];
@@ -26,14 +26,6 @@ type FullscreenDoc = Document & {
 type FullscreenEl = HTMLElement & {
   webkitRequestFullscreen?: () => Promise<void> | void;
 };
-
-function isMobileOrTouchDevice(): boolean {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.matchMedia('(pointer: coarse)').matches ||
-    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-  );
-}
 
 export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
   const [slideIdx, setSlideIdx] = useState(() => {
@@ -49,6 +41,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     if (!Number.isNaN(s) && s >= 1 && s <= slides.length) return s - 1;
     return 0;
   });
+
   const [step, setStep] = useState(() => {
     if (typeof window === 'undefined') return 0;
     const params = new URLSearchParams(window.location.search);
@@ -61,17 +54,18 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     const st = Number.parseInt(params.get('step') ?? '', 10);
     return !Number.isNaN(st) && st >= 0 ? st : 0;
   });
+
   const [direction, setDirection] = useState<1 | -1>(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPresenting, setIsPresenting] = useState(false);
   const [showOverview, setShowOverview] = useState(false);
   const [laserEnabled, setLaserEnabled] = useState(false);
   const [scale, setScale] = useState(1);
-  const [isPortraitNarrow, setIsPortraitNarrow] = useState(false);
-  const [allowPortraitView, setAllowPortraitView] = useState(false);
-  const [dismissedRotateHint, setDismissedRotateHint] = useState(false);
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < MOBILE_BREAKPOINT : false,
+  );
 
-  // Touch swipe state (momentum-based per Emil Design Eng)
+  // Touch swipe state for tablet landscape mode
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const touchStartTime = useRef<number>(0);
@@ -84,19 +78,11 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
 
   const currentSlide = slides[slideIdx];
 
-  // Viewport scale calculation — exact 16:9 proportional fit with zero scrollbars ever
   const computeLayout = useCallback(() => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const nextScale = Math.min(vw / STAGE_WIDTH, vh / STAGE_HEIGHT);
-    setScale(nextScale);
-
-    const portrait = vh > vw && vw < 768;
-    setIsPortraitNarrow(portrait);
-    if (!portrait) {
-      setDismissedRotateHint(false);
-      setAllowPortraitView(false);
-    }
+    setIsMobileView(vw < MOBILE_BREAKPOINT);
+    setScale(Math.min(vw / STAGE_WIDTH, vh / STAGE_HEIGHT));
   }, []);
 
   useEffect(() => {
@@ -109,7 +95,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     };
   }, [computeLayout]);
 
-  // Track Fullscreen API state changes
+  // Track Fullscreen API state changes (desktop)
   useEffect(() => {
     const onFsChange = () => {
       const doc = document as FullscreenDoc;
@@ -117,12 +103,6 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
       setIsFullscreen(active);
       if (!active) {
         setIsPresenting(false);
-        try {
-          const orientation = screen.orientation as ScreenOrientation & { unlock?: () => void };
-          orientation?.unlock?.();
-        } catch {
-          // Ignore unsupported unlock
-        }
       }
     };
     document.addEventListener('fullscreenchange', onFsChange);
@@ -133,7 +113,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     };
   }, []);
 
-  // Start / Stop fullscreen presentation (+ automatic landscape lock on mobile Android)
+  // Desktop Fullscreen toggle (Play button at bottom-left; ESC exits fullscreen cleanly)
   const togglePresentation = useCallback(async () => {
     const doc = document as FullscreenDoc;
     const el = document.documentElement as FullscreenEl;
@@ -141,7 +121,6 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
 
     if (active || isPresenting) {
       setIsPresenting(false);
-      setDismissedRotateHint(false);
       try {
         if (doc.exitFullscreen && doc.fullscreenElement) {
           await doc.exitFullscreen();
@@ -151,18 +130,10 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
       } catch {
         // Ignore fullscreen exit errors
       }
-      try {
-        const orientation = screen.orientation as ScreenOrientation & { unlock?: () => void };
-        orientation?.unlock?.();
-      } catch {
-        // Ignore unsupported unlock
-      }
       return;
     }
 
     setIsPresenting(true);
-    setDismissedRotateHint(false);
-
     try {
       if (el.requestFullscreen) {
         await el.requestFullscreen();
@@ -170,37 +141,28 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         await el.webkitRequestFullscreen();
       }
     } catch {
-      // iOS Safari does not allow Fullscreen API on non-video elements; keep presenting mode active
-    }
-
-    // Attempt automatic rotation to landscape on mobile devices
-    if (isMobileOrTouchDevice()) {
-      try {
-        const orientation = screen.orientation as ScreenOrientation & {
-          lock?: (mode: string) => Promise<void>;
-        };
-        if (orientation?.lock) {
-          await orientation.lock('landscape');
-        }
-      } catch {
-        // Fallback: if portrait on iOS/unsupported browser, the rotate prompt guides the user cleanly
-      }
+      // Fallback: stay in presenting mode
     }
   }, [isPresenting]);
 
   const goToSlide = useCallback(
     (targetIdx: number, initialStep = 0) => {
       const clamped = Math.max(0, Math.min(slides.length - 1, targetIdx));
+      if (isMobileView) {
+        const el = document.getElementById(`mobile-slide-${clamped + 1}`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       setDirection(clamped >= slideIdx ? 1 : -1);
       setSlideIdx(clamped);
       setStep(Math.max(0, Math.min(slides[clamped].maxStep, initialStep)));
       setShowOverview(false);
     },
-    [slideIdx, slides],
+    [isMobileView, slideIdx, slides],
   );
 
   const advance = useCallback(() => {
-    if (showOverview) return;
+    if (showOverview || isMobileView) return;
     if (step < currentSlide.maxStep) {
       setStep((s) => s + 1);
     } else if (slideIdx < slides.length - 1) {
@@ -208,10 +170,10 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
       setSlideIdx((i) => i + 1);
       setStep(0);
     }
-  }, [currentSlide.maxStep, showOverview, slideIdx, slides.length, step]);
+  }, [currentSlide.maxStep, isMobileView, showOverview, slideIdx, slides.length, step]);
 
   const retreat = useCallback(() => {
-    if (showOverview) return;
+    if (showOverview || isMobileView) return;
     if (step > 0) {
       setStep((s) => s - 1);
     } else if (slideIdx > 0) {
@@ -220,7 +182,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
       setSlideIdx(prevIdx);
       setStep(slides[prevIdx].maxStep);
     }
-  }, [showOverview, slideIdx, slides, step]);
+  }, [isMobileView, showOverview, slideIdx, slides, step]);
 
   const jumpSlide = useCallback(
     (delta: 1 | -1) => {
@@ -234,8 +196,9 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     [slideIdx, slides.length],
   );
 
-  // Keyboard navigation (instant response, no sluggish keyboard animation)
+  // Desktop keyboard shortcuts
   useEffect(() => {
+    if (isMobileView) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (
@@ -301,9 +264,8 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [advance, goToSlide, jumpSlide, retreat, showOverview, slides, togglePresentation]);
+  }, [advance, goToSlide, isMobileView, jumpSlide, retreat, showOverview, slides, togglePresentation]);
 
-  // Click on stage advances (protecting interactive widgets inside slides)
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (showOverview) return;
     const target = e.target as HTMLElement | null;
@@ -314,7 +276,6 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     ) {
       return;
     }
-    // Clicking the far left 12% of screen goes back; rest advances like PowerPoint/Keynote
     const rect = e.currentTarget.getBoundingClientRect();
     const clickRatio = (e.clientX - rect.left) / rect.width;
     if (clickRatio < 0.12) {
@@ -324,7 +285,6 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     }
   };
 
-  // Touch swipe handlers (with velocity check)
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (e.touches.length !== 1) return;
     const target = e.target as HTMLElement | null;
@@ -359,11 +319,38 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
 
   const progressPct = useMemo(() => {
     const totalSlides = slides.length;
-    const subFraction =
-      currentSlide.maxStep > 0 ? step / (currentSlide.maxStep + 1) : 0;
+    const subFraction = currentSlide.maxStep > 0 ? step / (currentSlide.maxStep + 1) : 0;
     return ((slideIdx + subFraction + 0.15) / totalSlides) * 100;
   }, [currentSlide.maxStep, slideIdx, slides.length, step]);
 
+  /* ── MOBILE MODE (<768px): Natural continuous vertical scrolling, NO Play button, NO entrance animations, all slides completed ── */
+  if (isMobileView) {
+    return (
+      <MotionConfig reducedMotion="always">
+        <div className="mobile-deck">
+          {slides.map((slideDef) => {
+            const SlideComponent = slideDef.component;
+            return (
+              <section
+                key={slideDef.id}
+                id={`mobile-slide-${slideDef.number}`}
+                className="mobile-slide-section"
+              >
+                <SlideComponent
+                  step={slideDef.maxStep}
+                  maxStep={slideDef.maxStep}
+                  goToSlide={(idx) => goToSlide(idx, slides[idx]?.maxStep ?? 0)}
+                  setStep={() => {}}
+                />
+              </section>
+            );
+          })}
+        </div>
+      </MotionConfig>
+    );
+  }
+
+  /* ── DESKTOP / PROJECTOR MODE (>=768px): Fixed 16:9 presentation stage, Play button at bottom-left ── */
   const ActiveSlideComponent = currentSlide.component;
 
   return (
@@ -376,30 +363,26 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         laserEnabled ? 'cursor-none' : 'cursor-default'
       }`}
     >
-      {/* Minimal icon-only PLAY trigger at the top edge ONLY before entering fullscreen (ESC exits fullscreen cleanly) */}
+      {/* Minimal icon-only PLAY trigger at the BOTTOM-LEFT corner (disappears in fullscreen; ESC exits cleanly) */}
       {!isPresenting && !isFullscreen && (
-        <div
-          data-interactive="true"
-          className="fixed top-3 left-1/2 -translate-x-1/2 z-40"
-        >
+        <div data-interactive="true" className="fixed bottom-3 left-3.5 z-40">
           <button
             type="button"
             onClick={() => void togglePresentation()}
             title="Iniciar presentación en pantalla completa (F)"
             aria-label="Iniciar presentación en pantalla completa"
-            className="pressable w-8 h-8 rounded-full flex items-center justify-center shadow-md border bg-[#1D4ED8] border-[#1E40AF] text-white hover:bg-[#1E40AF] transition-colors cursor-pointer"
+            className="pressable w-9 h-9 rounded-full flex items-center justify-center shadow-md border bg-[#1D4ED8] border-[#1E40AF] text-white hover:bg-[#1E40AF] transition-colors cursor-pointer"
           >
-            <Play className="w-3.5 h-3.5 translate-x-[0.5px] fill-current" strokeWidth={2} />
+            <Play className="w-4 h-4 translate-x-[1px] fill-current" strokeWidth={2} />
           </button>
         </div>
       )}
 
-      {/* Whisper-quiet bottom-right presenter micro-controls (hidden while portrait launch cover is active) */}
-      {!(isPortraitNarrow && !allowPortraitView && !isPresenting) && (
+      {/* Whisper-quiet bottom-right presenter micro-controls */}
       <div
         data-interactive="true"
         className={`fixed bottom-3 right-3.5 z-40 flex items-center gap-1 rounded-full px-1.5 py-1 bg-white/85 backdrop-blur-md border border-[#DCE3EE] shadow-xs transition-opacity duration-200 ${
-          isPresenting || isFullscreen ? 'opacity-25 hover:opacity-100' : 'opacity-70 hover:opacity-100'
+          isPresenting || isFullscreen ? 'opacity-25 hover:opacity-100' : 'opacity-75 hover:opacity-100'
         }`}
       >
         <button
@@ -453,87 +436,8 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
           <Crosshair className="w-3 h-3" />
         </button>
       </div>
-      )}
 
-      {/* Dedicated legible Portrait Mobile Cover (eliminates tiny 30% scaled desktop preview on phones) */}
-      {isPortraitNarrow && !allowPortraitView && !isPresenting && (
-        <div
-          data-interactive="true"
-          className="fixed inset-0 z-35 bg-[#F6F8FB] flex flex-col justify-between px-6 pt-16 pb-8 select-none"
-        >
-          <div className="flex-1 flex flex-col justify-center">
-            <div className="flex items-center gap-3 mb-5">
-              <img
-                src="/assets/logo-unsaac.png"
-                alt="Escudo UNSAAC"
-                className="h-12 w-auto object-contain"
-              />
-              <img
-                src="/assets/logo-informatica.jpg"
-                alt="Logo Ingeniería Informática y de Sistemas UNSAAC"
-                className="h-11 w-11 rounded-xl object-cover border border-[#DCE3EE]"
-              />
-              <span className="text-xs font-bold text-[#334155] leading-tight">
-                UNSAAC · Ingeniería Informática y de Sistemas
-              </span>
-            </div>
-            <h1 className="font-display text-[36px] leading-[1.06] font-extrabold tracking-[-0.03em] text-[#0F172A]">
-              Cifrado de Hill en{' '}
-              <span className="text-[#1D4ED8] inline-flex items-baseline">
-                <span>ℤ</span>
-                <sub className="text-[0.52em] font-extrabold -bottom-[0.14em] ml-[2px] relative tabular-math">
-                  27
-                </sub>
-              </span>
-            </h1>
-            <p className="mt-3 text-[15px] leading-relaxed text-[#334155]">
-              Implementación Matricial para la Protección de Credenciales en Sistemas de
-              Información · <strong>UNSAAC 2026-II</strong>
-            </p>
-
-            {/* Clean mobile-native mathematical preview */}
-            <div className="mt-6 surface-elevated rounded-2xl p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#475569]">
-                <span>35 diapositivas interactivas</span>
-                <span className="tabular-math font-bold text-[#047857]">det(K) = 8 · mod 27</span>
-              </div>
-              <div className="flex items-center justify-between rounded-xl bg-[#F6F8FB] border border-[#DCE3EE] px-4 py-3 tabular-math text-sm font-bold">
-                <span className="text-[#047857]">PIN «RED»</span>
-                <span className="text-[#1D4ED8]">× K</span>
-                <span className="text-[#B45309]">«XBL»</span>
-                <span className="text-[#5B21B6]">× K⁻¹</span>
-                <span className="text-[#047857]">«RED»</span>
-              </div>
-              <p className="text-xs text-[#64748B] leading-snug">
-                Luis A. Mamani · Pier A. Ninantay · Sadhu J. Gonza · Fabrissio J. Chaman
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <button
-              type="button"
-              onClick={() => void togglePresentation()}
-              className="pressable w-full rounded-full bg-[#1D4ED8] text-white py-3.5 px-5 text-sm font-bold inline-flex items-center justify-center gap-2 shadow-md cursor-pointer"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              Iniciar Presentación en Horizontal
-            </button>
-            <p className="text-center text-xs text-[#64748B]">
-              En Android gira automáticamente a pantalla completa; en iOS rota tu teléfono.
-            </p>
-            <button
-              type="button"
-              onClick={() => setAllowPortraitView(true)}
-              className="pressable w-full py-2 text-xs font-semibold text-[#475569] underline underline-offset-4 cursor-pointer"
-            >
-              Explorar vista previa en vertical
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Fixed 16:9 proportional stage — guarantees zero scroll and zero overflow at every resolution */}
+      {/* Fixed 16:9 proportional stage — guarantees zero scroll and zero overflow */}
       <div
         style={{
           width: `${STAGE_WIDTH}px`,
@@ -601,43 +505,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         </div>
       </div>
 
-      {/* Mobile portrait guidance overlay (graceful fallback when iOS/Safari blocks screen.orientation.lock) */}
-      <AnimatePresence>
-        {isPresenting && isPortraitNarrow && !dismissedRotateHint && (
-          <motion.div
-            data-interactive="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            className="fixed inset-0 z-50 bg-[#F6F8FB]/96 backdrop-blur-md flex flex-col items-center justify-center p-8 text-center"
-          >
-            <motion.div
-              animate={{ rotate: [0, -90, -90, 0] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-16 h-16 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] flex items-center justify-center mb-5 shadow-sm"
-            >
-              <RotateCw className="w-8 h-8" />
-            </motion.div>
-            <h2 className="font-display text-2xl font-bold text-[#0F172A]">
-              Gira tu dispositivo a horizontal
-            </h2>
-            <p className="mt-2.5 text-sm text-[#475569] max-w-xs leading-relaxed">
-              Esta presentación está diseñada en formato panorámico 16:9. En Android gira
-              automáticamente; en iOS rota tu teléfono para aprovechar toda la pantalla.
-            </p>
-            <button
-              type="button"
-              onClick={() => setDismissedRotateHint(true)}
-              className="pressable mt-6 px-5 py-2.5 rounded-full bg-[#1D4ED8] text-white text-sm font-semibold shadow-sm cursor-pointer"
-            >
-              Continuar en vertical
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Slide overview modal (G or top map pill) */}
+      {/* Slide overview modal (G or bottom-right map pill) */}
       <AnimatePresence>
         {showOverview && (
           <motion.div
@@ -663,7 +531,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
                     Índice de las 35 Diapositivas · Cifrado de Hill en ℤ₂₇
                   </h2>
                   <p className="text-xs text-[#64748B]">
-                    Haz clic en cualquier pantalla para saltar directamente · Atajos: ← → Espacio · F pantalla completa · L láser
+                    Haz clic en cualquier pantalla para saltar · ← → Espacio · F pantalla completa · L láser
                   </p>
                 </div>
                 <button
