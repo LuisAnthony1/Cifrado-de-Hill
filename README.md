@@ -2,7 +2,9 @@
 
 **Implementación Matricial del Cifrado de Hill para la Protección de Credenciales en Sistemas de Información**
 
-Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada como alternativa superior a PowerPoint/Canva para la defensa académica del curso **Álgebra Lineal Computacional** — Escuela Profesional de Ingeniería Informática y de Sistemas, **Universidad Nacional de San Antonio Abad del Cusco (UNSAAC)**.
+Presentación web de **35 diapositivas fijas sin scroll** desarrollada en **React 19 + TypeScript + Tailwind CSS + Framer Motion** para la sustentación del trabajo final de **Álgebra Lineal Computacional** en la Escuela Profesional de Ingeniería Informática y de Sistemas de la **Universidad Nacional de San Antonio Abad del Cusco (UNSAAC)**.
+
+Incluye el **informe académico completo (APA 7, 52 páginas)**, la **presentación exportada en PDF vectorial 16:9 (35 páginas idénticas 1 a 1)** y los **4 scripts originales de Python + NumPy**.
 
 ---
 
@@ -15,99 +17,66 @@ Aplicación web de presentación en **35 pantallas fijas sin scroll** diseñada 
 | **Escuela Profesional** | Ingeniería Informática y de Sistemas |
 | **Asignatura** | Álgebra Lineal Computacional |
 | **Docente** | Elizabeth Carpio Joyas |
-| **Ciclo Académico** | 2026-II (Diciembre del 2026 — Cusco, Perú) |
+| **Ciclo Académico** | 2026-II · Diciembre del 2026 — Cusco, Perú |
 | **Integrantes** | Luis Anthony Mamani Mescco · Pier Apolo Ninantay Gonzales · Sadhu Jeffrey Gonza Zapata · Fabrissio J. Chaman |
+
+---
+
+## Entregables Incluidos en el Repositorio
+
+| Entregable | Ubicación | Descripción |
+| --- | --- | --- |
+| **Informe Final (PDF)** | [`public/docs/Informe_Cifrado_de_Hill_UNSAAC.pdf`](public/docs/Informe_Cifrado_de_Hill_UNSAAC.pdf) | Informe completo en normativa APA 7 (52 páginas, demostraciones, tablas y anexos de código) |
+| **Presentación (PDF 16:9)** | [`public/docs/Presentacion_Cifrado_de_Hill_UNSAAC.pdf`](public/docs/Presentacion_Cifrado_de_Hill_UNSAAC.pdf) | Exportación vectorial exacta de las 35 diapositivas (`01 / 35` – `35 / 35`), descargable desde la diapositiva 35 |
+| **Códigos Python (Anexo A)** | [`python/`](python/) | Los 4 módulos ejecutables en Python + NumPy para el anillo $\mathbb{Z}_{27}$ |
+| **Presentación Web** | [`src/`](src/) | Aplicación estática 100% frontend (cero `.env`), lista para local y despliegue inmediato en Vercel |
 
 ---
 
 ## Características Principales
 
-- **35 Diapositivas Fijas sin Scroll (`100vw × 100dvh`):** Cada pantalla se adapta con precisión a escritorio, proyector 16:9 y móvil en horizontal sin desplazamiento vertical ni horizontal.
-- **Modo Presentación en Escritorio (Cápsula «Empezar» en esquina inferior izquierda):** Una cápsula compacta **▶ Empezar** en la esquina inferior izquierda activa pantalla completa (`Fullscreen API`) y desaparece durante la proyección (`Esc` sale limpiamente).
-- **Navegación Segura por Cuartos Laterales (1/4 · 2/4 · 1/4):** Solo los clics en el **cuarto izquierdo** (anterior) y el **cuarto derecho** (siguiente) navegan la presentación; los **2/4 centrales** ignoran clics para evitar cambios accidentales al señalar o interactuar (también disponible vía flechas inferiores y teclado).
-- **Lectura Vertical Fluida en Móvil:** En pantallas móviles (`< 768px`) la web se adapta automáticamente a un recorrido vertical natural sin botón Empezar y con las 35 láminas ya completadas y separadas por líneas sutiles.
-- **Accesos Directos y Descarga PDF:** Portada con enlaces al **Informe (PDF)**, a los **4 scripts Python reales** y al **Repositorio GitHub**; la diapositiva final incluye **«Descargar Presentación (PDF)»** con las 35 láminas vectoriales 16:9 idénticas a la presentación web.
-- **Animaciones Automáticas + Revelado Pedagógico:** Las demostraciones puramente visuales (Portada, multiplicaciones en bucle, mapa $\mathbb{Z}_{27}$, transposición $\text{Cof}(K) \leftrightarrow \text{Adj}(K)$, verificación $K \cdot K^{-1}$ y recorrido de código) corren en bucle automático tipo GIF (con pausa manual al tocar controles), mientras el clic se reserva para revelar información nueva — nunca cambia de diapositiva sin interacción.
-- **Animaciones Matemáticas Reales en $\mathbb{Z}_{27}$:**
-  - Reloj interactivo de aritmética modular ($\mathbb{Z}_{12}$).
-  - Mapa interactivo de los 27 elementos de $\mathbb{Z}_{27}$ (18 unidades invertibles vs. 9 múltiplos de 3 prohibidos).
-  - Determinante animado por **Regla de Sarrus** y verificación por **Cofactores de Laplace** ($\det K = 8$).
-  - Multiplicación fila × columna animada (`RED` → `XBL` y `XBL` → `RED`).
-  - Explorador interactivo de los **9 cofactores** $C_{ij}$ y transposición a $\text{Adj}(K)$.
-  - **Algoritmo de Euclides Extendido** ($8^{-1} \equiv 17 \pmod{27}$) y comprobación $K \cdot K^{-1} \equiv I_3$.
-  - **Laboratorio de Cifrado Hill:** Cifra y descifra cualquier texto (`RED`, `SOL`, `SISTEMA`, `CUSCO`, `INFORMATICA`, etc.) y permite editar la matriz $K$ validando $\text{MCD}(\det K, 27) = 1$.
-  - **Recorrido Animado de Código Python (`Hill.py`):** Resaltado progresivo línea por línea y consola interactiva simulada con las evidencias del Anexo B.
-  - **Demostración del Ataque de Texto Claro Conocido** ($K \equiv C' \cdot (P')^{-1} \pmod{27}$) y comparativa con **Argon2id** y **AES-256-GCM**.
-- **Controles de Expositor:** Mapa visual de las 35 diapositivas (`G` / `Esc`), puntero láser virtual (`L`), salto directo de diapositiva (`Shift + →` / `Shift + ←`) y gestos táctiles (*swipe*) en móvil.
-- **100% Frontend, Cero `.env`:** Toda la matemática entera modular se ejecuta localmente en el navegador; lista para probar en local y desplegar en **Vercel** sin configuración adicional.
+- **35 Diapositivas en Tema Claro (`1280 × 720` escalado sin scroll):** Diseño de alto contraste orientado a proyección en aula y pantallas táctiles, con numeración unificada **`01 / 35` a `35 / 35`** idéntica en web escritorio, móvil y PDF.
+- **Modo Presentación en Escritorio (`▶ Empezar`):** Cápsula compacta en la esquina inferior izquierda para activar pantalla completa (`Fullscreen API`); desaparece durante la exposición y se sale con `Esc`.
+- **Navegación Segura por Cuartos Laterales (`1/4 · 2/4 · 1/4`):** Solo los clics en el cuarto izquierdo (`< 25%`) retroceden y los del cuarto derecho (`> 75%`) avanzan; los `2/4` centrales ignoran clics para evitar saltos accidentales al señalar o interactuar.
+- **Persistencia al Actualizar (`F5` / `Ctrl+R`):** Sincroniza silenciosamente la diapositiva y el sub-paso en la URL (`?s=N.K`) y `sessionStorage` para no perder el avance al recargar la página.
+- **Lectura Vertical Continua en Móvil (`< 768px`):** Muestra las 35 pantallas completadas en orden vertical con separadores sutiles y numeración `01 / 35` – `35 / 35`, sin botones invasivos ni rotación forzada.
+- **Animaciones Automáticas + Revelado Progresivo:** Las demostraciones visuales (portada, producto fila × columna, alfabeto $\mathbb{Z}_{27}$, mapa de residuos, transposición $\text{Cof}(K) \leftrightarrow \text{Adj}(K)$, verificación $K \cdot K^{-1} \equiv I_3$ y recorrido de `Hill.py`) ciclan automáticamente con opción de fijar manualmente cada estado; el clic se reserva para revelar contenido nuevo sin avanzar jamás de pantalla automáticamente.
+- **Motor Matemático Exacto en Enteros $\mathbb{Z}_{27}$:**
+  - Alfabeto español de 27 letras (`A = 0`, `Ñ = 14`, `Z = 26`) y clave $K = [[2,3,1],[1,1,2],[3,2,1]]$, $\det(K) = 8$, $8^{-1} \equiv 17 \pmod{27}$.
+  - Regla de Sarrus con diagonales animadas, verificación por Laplace, cofactores 2×2, transposición física a $\text{Adj}(K)$, algoritmo de Euclides extendido y prueba $K \cdot K^{-1} \equiv I_3$.
+  - **Laboratorio de Cifrado Hill (Slide 28):** Permite cifrar/descifrar cualquier palabra, editar $K$ y ver el diagnóstico matemático completo cuando $\text{MCD}(\det K, 27) \neq 1$ (matrices singulares o múltiplos de 3).
+  - **Terminal Python (Slide 32):** Simula la salida exacta de los scripts del proyecto con cualquier texto ingresado y los casos de error `ValueError`.
+- **100% Frontend, Cero `.env`:** Sin backend ni variables de entorno; funciona directo con `npm run dev` y despliega automáticamente en **Vercel**.
 
 ---
 
-## Arquitectura del Proyecto
+## Estructura de las 35 Diapositivas
 
-```text
-├── python/                      # Los 4 scripts reales de Python del informe académico
-│   ├── Hill.py
-│   ├── Encriptacion y Desencriptacion Hill.py
-│   ├── Encriptacion y Desencriptacion Hill Paso a Paso.py
-│   └── Menu desifrado y cifrado Hill.py
-├── public/
-│   ├── docs/                    # Informe académico y Presentación exportada (35 págs. 16:9)
-│   │   ├── Presentacion_Cifrado_de_Hill_UNSAAC.pdf
-│   │   ├── Informe_Cifrado_de_Hill_UNSAAC.pdf
-│   │   └── Informe_Cifrado_de_Hill_UNSAAC.docx
-│   └── assets/                  # Logos oficiales UNSAAC/EPISI, og-preview y visuales IA
-│       ├── logo-unsaac.png
-│       ├── logo-informatica.jpg
-│       ├── og-preview.png
-│       ├── hero-banking-vault.jpg
-│       ├── hill-1929-monograph.jpg
-│       ├── caesar-cipher-wheel.jpg
-│       ├── z27-modular-ring.jpg
-│       └── modern-security-shield.png
-├── src/
-│   ├── components/
-│   │   ├── DeckShell.tsx        # Motor de presentación: viewport fijo, Fullscreen, rotación móvil, teclado, swipe, mapa y láser
-│   │   ├── MathBlocks.tsx       # Componentes matemáticos reutilizables: matrices, vectores, bloques Z27, ecuaciones y chips
-│   │   └── SlidePrimitives.tsx  # Cabecera editorial, separadores de sección y contenedores escalables sin scroll
-│   ├── data/
-│   │   └── pythonCode.ts        # Código fuente exacto de los 4 módulos Python (Anexo A) y trazas de consola (Anexo B)
-│   ├── lib/
-│   │   └── hillMath.ts          # Motor matemático exacto en enteros Z27 (Sarrus, cofactores, Euclides extendido, K⁻¹, cifrado/descifrado)
-│   ├── slides/
-│   │   ├── index.ts             # Registro ordenado de las 35 diapositivas con metadatos de sección y pasos
-│   │   ├── SlidesIntro.tsx      # Diapositivas 01–06 (Carátula, Problemática, SQLi/Rainbow, César, Hill 1929, Objetivos)
-│   │   ├── SlidesBackground.tsx # Diapositivas 07–09 (Antecedentes nacional e internacional)
-│   │   ├── SlidesTheory.tsx     # Diapositivas 10–17 (Espacios vectoriales, Reloj mod 12, Congruencia, Z27, Inverso, Anillo vs Cuerpo, Teorema K⁻¹, Ejemplo 2×2)
-│   │   ├── SlidesChallenge.tsx  # Diapositivas 18–22 (Escenario ERP/Cajero, Variables, Sarrus animado, Fase de Encriptación RED→XBL)
-│   │   ├── SlidesDecryption.tsx # Diapositivas 23–27 (Flujo 7 pasos + Laplace, 9 Cofactores + Adjunta, Euclides Extendido + K⁻¹, K·K⁻¹=I₃, Recuperación RED y SOL)
-│   │   ├── SlidesLabAndResults.tsx # Diapositivas 28–29 (Laboratorio Hill + Biyectividad y Difusión Poligráfica)
-│   │   ├── SlidesCode.tsx       # Diapositivas 30–32 (Arquitectura 4 módulos Python, Walkthrough animado de Hill.py y consola interactiva)
-│   │   └── SlidesClosing.tsx    # Diapositivas 33–35 (Conclusiones, Ataque Texto Claro Conocido vs Argon2id/AES-256-GCM, Referencias APA 7 y Cierre)
-│   ├── types/
-│   │   └── presentation.ts      # Tipos TypeScript para slides, pasos y secciones
-│   ├── App.tsx                  # Entrada principal de la aplicación
-│   ├── index.css                # Sistema de tokens diurnos, tipografía y curvas de animación
-│   └── main.tsx                 # Montaje React 19
-├── index.html                   # Fuentes Google (Bricolage Grotesque, Source Sans 3, JetBrains Mono) y metadatos viewport
-├── package.json                 # Scripts dev / build / preview (React 19 + Vite 6 + Tailwind v4 + Framer Motion)
-├── vercel.json                  # Rewrites SPA para despliegue inmediato en Vercel
-├── PRODUCT.md                   # Verdad de producto y requisitos académicos
-└── DESIGN.md                    # Sistema de diseño documentado
-```
+| Diapositivas | Bloque | Contenido |
+| --- | --- | --- |
+| **01** | Carátula | Portada UNSAAC, integrantes, docente, fecha (`Diciembre del 2026`), matriz animada y accesos (`Informe`, `Python`, `Repositorio`) |
+| **02 – 06** | Introducción y Objetivos | ¿Por qué este tema?, ciberseguridad (SQLi y tablas arcoíris), Cifrado César interactivo, Cifrado de Hill (1929), objetivos general y específicos |
+| **07 – 09** | Antecedentes | Evolución histórica de estudios previos (1929–2026), antecedente nacional (Herrera Damiani, 2014) e internacional (Eisenberg, 2001) |
+| **10 – 17** | Marco Teórico | Espacios vectoriales y matrices, reloj modular $\mathbb{Z}_{12}$, congruencia y negativos, alfabeto $\mathbb{Z}_{27}$, inverso multiplicativo, anillo vs. cuerpo, teorema de la inversa y ejemplo 2×2 `ALGEBRA` |
+| **18 – 20** | Reto Matemático | Escenario ERP/cajeros, variables del modelo, pregunta central y validación de $K$ por Regla de Sarrus ($\det K = 8$) |
+| **21 – 22** | Encriptación Matemática | Fase de encriptación y desarrollo fila por fila `RED → XBL` |
+| **23 – 27** | Desencriptación Matemática | Flujo en 7 pasos y Laplace, cofactores y adjunta, Euclides extendido ($8^{-1}\equiv 17$) y $K^{-1}$, verificación $K \cdot K^{-1} \equiv I_3$, recuperación `XBL → RED` y `NCQ → SOL` |
+| **28 – 29** | Laboratorio y Resultados | Laboratorio Hill en $\mathbb{Z}_{27}$, biyectividad sobre $27^3 = 19\,683$ bloques y difusión poligráfica |
+| **30 – 32** | Código Python | Arquitectura de 4 módulos + Tabla B1, recorrido de `Hill.py` (1/2) y bloques + Terminal (2/2) |
+| **33 – 35** | Cierre y Referencias | Conclusiones, ataque de texto claro conocido vs. Argon2id / AES-256-GCM, Referencias con enlaces directos y descarga PDF |
 
 ---
 
 ## Códigos Python Incluidos (`python/`)
 
-Este repositorio incluye los **4 módulos originales en Python + NumPy** del Anexo A del informe, listos para ejecutarse localmente:
+Los **4 scripts originales en Python + NumPy** del Anexo A se encuentran listos para ejecutarse:
 
-| Archivo | Propósito |
+| Archivo | Función |
 | --- | --- |
-| [`python/Hill.py`](python/Hill.py) | Núcleo algebraico en $\mathbb{Z}_{27}$ (alfabeto con `Ñ`, Sarrus entero, cofactores, adjunta, inversa modular y cifrado por bloques) |
-| [`python/Encriptacion y Desencriptacion Hill.py`](python/Encriptacion%20y%20Desencriptacion%20Hill.py) | Verificación mínima del reto (`RED` → `XBL` → `RED` y $K\cdot K^{-1}\equiv I_3$) |
-| [`python/Encriptacion y Desencriptacion Hill Paso a Paso.py`](python/Encriptacion%20y%20Desencriptacion%20Hill%20Paso%20a%20Paso.py) | Traza completa de los 5 pasos en consola para cualquier texto |
-| [`python/Menu desifrado y cifrado Hill.py`](python/Menu%20desifrado%20y%20cifrado%20Hill.py) | Menú interactivo de consola con 4 opciones y validación contra resultado esperado |
+| [`python/Hill.py`](python/Hill.py) | Librería base en $\mathbb{Z}_{27}$: alfabeto con `Ñ`, relleno con `X`, Sarrus entero, cofactores, adjunta, inversa modular y cifrado/descifrado por bloques |
+| [`python/Encriptacion y Desencriptacion Hill.py`](python/Encriptacion%20y%20Desencriptacion%20Hill.py) | Prueba directa del reto (`RED` → `XBL` → `RED`) y validación $K \cdot K^{-1} \equiv I_3$ |
+| [`python/Encriptacion y Desencriptacion Hill Paso a Paso.py`](python/Encriptacion%20y%20Desencriptacion%20Hill%20Paso%20a%20Paso.py) | Traza paso a paso en consola (Pasos 0 al 5) para cualquier texto |
+| [`python/Menu desifrado y cifrado Hill.py`](python/Menu%20desifrado%20y%20cifrado%20Hill.py) | Menú interactivo de consola con 4 opciones y comprobación contra resultado esperado |
 
 ```bash
 pip install numpy
@@ -116,7 +85,57 @@ python "python/Encriptacion y Desencriptacion Hill.py"
 
 ---
 
-## Instalación y Uso Local (Presentación Web)
+## Arquitectura del Proyecto
+
+```text
+├── python/                          # 4 scripts originales en Python + NumPy (Anexo A)
+│   ├── Hill.py
+│   ├── Encriptacion y Desencriptacion Hill.py
+│   ├── Encriptacion y Desencriptacion Hill Paso a Paso.py
+│   └── Menu desifrado y cifrado Hill.py
+├── public/
+│   ├── docs/                        # Documentos oficiales servidos por la web
+│   │   ├── Informe_Cifrado_de_Hill_UNSAAC.pdf
+│   │   └── Presentacion_Cifrado_de_Hill_UNSAAC.pdf
+│   └── assets/                      # Escudos UNSAAC/EPISI, og-preview e ilustraciones
+├── scripts/
+│   └── export-pdf.cjs               # Exportador reproducible del PDF vectorial 35 págs. 16:9
+├── src/
+│   ├── components/
+│   │   ├── DeckShell.tsx            # Motor del deck: 16:9, Fullscreen, cuartos de clic, persistencia URL, móvil y modo ?print=1
+│   │   ├── MathBlocks.tsx           # Matrices, vectores columna, fórmulas y contenedores revelables
+│   │   ├── MathMotion.tsx           # Animaciones de producto fila×columna, Sarrus SVG y transposición física
+│   │   ├── PythonSyntax.tsx         # Coloreado sintáctico de Python (tema claro)
+│   │   └── SlidePrimitives.tsx      # Cabeceras limpias, separadores y barra de controles inferior
+│   ├── data/
+│   │   └── pythonCode.ts            # Fragmentos de los 4 módulos Python y simulador exacto de consola
+│   ├── hooks/
+│   │   └── useAutoCycle.ts          # Bucles automáticos tipo GIF con pausa manual y soporte estático móvil/PDF
+│   ├── lib/
+│   │   └── hillMath.ts              # Álgebra lineal entera modular exacta en Z27 y diagnóstico de claves inválidas
+│   ├── slides/                      # Las 35 diapositivas agrupadas por bloque temático
+│   │   ├── index.ts
+│   │   ├── SlidesIntro.tsx          # 01–06
+│   │   ├── SlidesBackground.tsx     # 07–09
+│   │   ├── SlidesTheory.tsx         # 10–17
+│   │   ├── SlidesChallenge.tsx      # 18–22
+│   │   ├── SlidesDecryption.tsx     # 23–27
+│   │   ├── SlidesLabAndResults.tsx  # 28–29
+│   │   ├── SlidesCode.tsx           # 30–32
+│   │   └── SlidesClosing.tsx        # 33–35
+│   ├── types/
+│   │   └── presentation.ts
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+├── index.html                       # Favicon UNSAAC, metadatos Open Graph y Google Fonts
+├── package.json                     # React 19 + Vite 6 + Tailwind CSS v4 + Framer Motion
+└── vercel.json                      # Configuración SPA para Vercel
+```
+
+---
+
+## Instalación y Uso Local
 
 No se requiere archivo `.env` ni servidor backend.
 
@@ -124,43 +143,52 @@ No se requiere archivo `.env` ni servidor backend.
 # 1. Instalar dependencias
 npm install
 
-# 2. Iniciar servidor de desarrollo (expuesto también en red local para probar desde celular)
+# 2. Ejecutar en desarrollo local
 npm run dev
 
 # 3. Compilar para producción
 npm run build
 
-# 4. Previsualizar compilación de producción
+# 4. Previsualizar compilación de producción (puerto 4173)
 npm run preview
 ```
 
-### Atajos de Teclado durante la Exposición
+### Regenerar el PDF de 35 Diapositivas (opcional)
 
-| Tecla / Gesto | Acción |
+Si se edita alguna diapositiva, se puede regenerar el PDF 16:9 exacto con `npm run preview` activo:
+
+```bash
+npm run build
+node scripts/export-pdf.cjs
+npm run build
+```
+
+### Controles y Atajos durante la Exposición (Escritorio)
+
+| Control / Tecla | Acción |
 | --- | --- |
-| `→` · `Espacio` · `Enter` · Clic en lienzo | Avanzar al siguiente paso animado (o siguiente diapositiva) |
-| `←` · `Backspace` | Retroceder al paso anterior (o diapositiva anterior) |
-| `Shift + →` / `Shift + ←` | Saltar directamente a la siguiente / anterior diapositiva completa |
-| `F` o Botón **Play** superior | Iniciar / salir de pantalla completa (y rotar a horizontal en Android) |
-| `G` o `Esc` | Abrir / cerrar vista general de las 35 diapositivas |
-| `L` | Activar / desactivar puntero láser virtual |
+| **Cápsula `▶ Empezar`** (abajo izq.) o `F` | Entrar en pantalla completa (`Esc` para salir) |
+| **Clic en 1/4 derecho** · `→` · `Espacio` · `Enter` | Avanzar paso o diapositiva |
+| **Clic en 1/4 izquierdo** · `←` · `Backspace` | Retroceder paso o diapositiva |
+| **Clic en 2/4 centrales** | Zona neutra (no cambia de diapositiva) |
+| `Shift + →` / `Shift + ←` | Saltar directamente a la diapositiva siguiente / anterior |
+| `G` o contador **`01/35`** (abajo der.) | Abrir / cerrar índice visual de las 35 diapositivas |
+| `L` o botón de mira (abajo der.) | Activar / desactivar puntero láser virtual |
 | `Home` / `End` | Ir a la primera o última diapositiva |
-| Deslizar (*swipe*) izq/der | Navegar en dispositivos táctiles |
 
 ---
 
 ## Despliegue en Vercel
 
-1. Sube este repositorio a GitHub.
-2. Importa el repositorio en [Vercel](https://vercel.com/).
-3. Vercel detectará automáticamente **Vite**:
+1. Importar el repositorio [`LuisAnthony1/Cifrado-de-Hill`](https://github.com/LuisAnthony1/Cifrado-de-Hill) en [Vercel](https://vercel.com/).
+2. Configuración automática de **Vite**:
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-   - **Variables de entorno:** Ninguna requerida.
-4. Haz clic en **Deploy** y comparte el enlace público permanente.
+   - **Variables de entorno:** Ninguna.
+3. Hacer clic en **Deploy**.
 
 ---
 
 ## Licencia
 
-Proyecto académico desarrollado por estudiantes de Ingeniería Informática y de Sistemas — **UNSAAC (2026-II)**.
+Trabajo académico desarrollado por estudiantes de la Escuela Profesional de Ingeniería Informática y de Sistemas — **UNSAAC (Ciclo 2026-II)**.
