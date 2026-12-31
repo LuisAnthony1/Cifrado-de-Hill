@@ -142,7 +142,7 @@ export const Slide01Cover: React.FC<SlideProps> = ({ goToSlide }) => {
           </div>
 
           {/* Animated equation diagram cycling automatically in a GIF-like loop */}
-          <div className="flex items-center justify-center gap-3 py-2.5">
+          <div className="matrix-eq-row flex items-center justify-center gap-3 py-2.5">
             <MatrixGrid
               values={DEFAULT_KEY_K}
               label="K (Clave)"

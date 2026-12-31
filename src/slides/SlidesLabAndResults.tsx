@@ -42,8 +42,8 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
       sectionLabel="Laboratorio"
       bottomControls={
         <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs flex-wrap justify-center">
-          <span className="text-[12.5px] font-bold text-[#475569]">Ejemplos rápidos:</span>
-          {['RED', 'SOL', 'CUSCO', 'BANCO', 'SISTEMA', 'UNSAAC', 'INFORMATICA', 'ÑANDU'].map(
+          <span className="text-[12.5px] font-bold text-[#475569]">Ejemplos:</span>
+          {['RED', 'CUSCO', 'SISTEMA', 'BANCO SEGURO', 'ALGEBRA LINEAL', 'SEGURIDAD WEB'].map(
             (preset) => (
               <button
                 key={preset}
@@ -52,7 +52,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
                   setText(preset);
                   setSelectedBlockIdx(0);
                 }}
-                className={`pressable tabular-math text-[12.5px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
+                className={`pressable tabular-math text-[12px] font-bold px-2.5 py-1 rounded-full border cursor-pointer ${
                   text.toUpperCase() === preset
                     ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
                     : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE] hover:border-[#93C5FD]'
@@ -84,19 +84,19 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
               htmlFor="hill-live-input"
               className="block text-[13.5px] font-bold text-[#334155] mb-1.5"
             >
-              Texto de entrada o PIN (alfabeto A–Z, incluida Ñ)
+              Texto o frase de entrada (alfabeto A–Z, incluida Ñ; espacios se omiten)
             </label>
             <input
               id="hill-live-input"
               type="text"
               value={text}
-              maxLength={15}
+              maxLength={36}
               onChange={(e) => {
                 setText(e.target.value);
                 setSelectedBlockIdx(0);
               }}
-              placeholder="Ej. RED, SOL, CUSCO, SISTEMA"
-              className="w-full rounded-xl bg-[#F6F8FB] border border-[#CBD5E1] px-3.5 py-2 tabular-math text-[20px] font-bold tracking-wider uppercase text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white outline-none"
+              placeholder="Ej. RED, SISTEMA, BANCO SEGURO, ALGEBRA LINEAL"
+              className="w-full rounded-xl bg-[#F6F8FB] border border-[#CBD5E1] px-3.5 py-2 tabular-math text-[18px] font-bold tracking-wider uppercase text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white outline-none"
             />
           </div>
 
@@ -297,42 +297,57 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
               </div>
             </div>
 
-            {/* Live step-by-step arithmetic explainer for the selected block */}
-            <div className="col-span-6 rounded-2xl bg-[#F8FAFF] border border-[#BFDBFE] p-3 flex flex-col justify-center">
+            {/* Live step-by-step arithmetic breakdown (Paso 1, Paso 2, Paso 3 + Recuadro final) */}
+            <div className="col-span-6 rounded-2xl bg-[#F8FAFF] border border-[#BFDBFE] p-3 flex flex-col justify-between">
               {activeBlock ? (
                 <>
-                  <p className="text-[12px] font-bold text-[#1D4ED8] mb-1.5">
-                    Desarrollo del Bloque #{safeBlockIdx + 1} («{activeBlock.plainChars}» → «
-                    {activeBlock.cipherChars}»)
-                  </p>
-                  <div className="space-y-1 tabular-math text-[12px] text-[#0F172A]">
-                    {[0, 1, 2].map((r) => (
-                      <div key={r} className="flex items-center justify-between gap-1">
-                        <span className="truncate">
-                          c{r + 1}={matrix[r][0]}({activeBlock.plainVec[0]})+{matrix[r][1]}(
-                          {activeBlock.plainVec[1]})+{matrix[r][2]}({activeBlock.plainVec[2]})=
-                          <strong>{activeBlock.rawCipherVec[r]}</strong>
-                        </span>
-                        <span className="shrink-0 font-extrabold text-[#B45309]">
-                          ≡{activeBlock.cipherVec[r]}({activeBlock.cipherChars[r]})
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  {activeBlock.decryptedChars ? (
-                    <p className="mt-2 pt-1.5 border-t border-[#DBEAFE] tabular-math text-[12px] font-bold text-[#047857]">
-                      Descifrado K⁻¹·[{activeBlock.cipherVec.join(',')}] ≡ [
-                      {activeBlock.decryptedVec?.join(',')}] → «{activeBlock.decryptedChars}»
+                  <div>
+                    <p className="text-[11.8px] font-bold text-[#1D4ED8] mb-1">
+                      Paso 1 · Bloque #{safeBlockIdx + 1}: «{activeBlock.plainChars}» → P = [
+                      {activeBlock.plainVec.join(', ')}]
                     </p>
+                    <p className="text-[11px] font-bold text-[#B45309] mb-0.5">
+                      Paso 2 · Cifrado C ≡ K · P (mod 27):
+                    </p>
+                    <div className="space-y-0.5 tabular-math text-[11.3px] text-[#0F172A]">
+                      {[0, 1, 2].map((r) => (
+                        <div key={r} className="flex items-center justify-between gap-1">
+                          <span className="truncate">
+                            c{r + 1}={matrix[r][0]}({activeBlock.plainVec[0]})+{matrix[r][1]}(
+                            {activeBlock.plainVec[1]})+{matrix[r][2]}({activeBlock.plainVec[2]})=
+                            <strong>{activeBlock.rawCipherVec[r]}</strong>
+                          </span>
+                          <span className="shrink-0 font-extrabold text-[#B45309]">
+                            ≡{activeBlock.cipherVec[r]}({activeBlock.cipherChars[r]})
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {activeBlock.decryptedChars && activeBlock.rawDecryptedVec && result.analysis.invMatrix ? (
+                    <div className="mt-1.5 pt-1.5 border-t border-[#DBEAFE]">
+                      <p className="text-[11px] font-bold text-[#5B21B6] mb-0.5">
+                        Paso 3 · Descifrado P ≡ K⁻¹ · C (mod 27):
+                      </p>
+                      <div className="tabular-math text-[11px] text-[#334155]">
+                        K⁻¹·[{activeBlock.cipherVec.join(',')}] = [
+                        {activeBlock.rawDecryptedVec.join(', ')}] ≡ [
+                        {activeBlock.decryptedVec?.join(', ')}]
+                      </div>
+                      <div className="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#ECFDF5] border border-[#047857] px-2 py-0.5 tabular-math text-[11.5px] font-extrabold text-[#065F46]">
+                        ✓ Verificado: «{activeBlock.plainChars}» → «{activeBlock.cipherChars}» → «
+                        {activeBlock.decryptedChars}»
+                      </div>
+                    </div>
                   ) : (
-                    <p className="mt-2 pt-1.5 border-t border-[#FECDD3] text-[11.8px] font-semibold text-[#BE123C] leading-snug">
+                    <p className="mt-1.5 pt-1.5 border-t border-[#FECDD3] text-[11.5px] font-semibold text-[#BE123C] leading-snug">
                       K·P sí cifra («{activeBlock.plainChars}» → «{activeBlock.cipherChars}»), pero al no existir ({result.analysis.detMod})⁻¹ mod 27 hay colisiones y no se puede recuperar «{activeBlock.plainChars}».
                     </p>
                   )}
                 </>
               ) : (
                 <p className="text-[13px] text-[#64748B]">
-                  Escribe texto para ver las ecuaciones paso a paso.
+                  Escribe texto o una frase para ver las operaciones paso a paso.
                 </p>
               )}
             </div>
@@ -349,6 +364,7 @@ const DIFFUSION_CASES = [
   { label: 'Cambio última letra', pin: 'REE', pVec: '(18, 4, 4)', cVec: '(25, 3, 12)', cipher: 'YDM', diff: '3/3 letras cambian' },
   { label: 'Cambio primera letra', pin: 'SED', pVec: '(19, 4, 3)', cVec: '(26, 2, 14)', cipher: 'ZCÑ', diff: '3/3 letras cambian' },
   { label: 'Patrón repetido', pin: 'RRR', pVec: '(18, 18, 18)', cVec: '(0, 18, 0)', cipher: 'ARA', diff: 'Rompe patrón 1 a 1' },
+  { label: 'Palabra larga (3 blq)', pin: 'SISTEMA / O', pVec: '3 bloques', cVec: 'Bloque 3 cambia', cipher: '…ORR / …RGJ', diff: 'Difusión por bloque' },
 ];
 
 export const Slide29ResultsDiffusion: React.FC<SlideProps> = ({ step }) => (

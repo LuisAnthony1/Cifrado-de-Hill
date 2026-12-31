@@ -111,7 +111,7 @@ export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
             </div>
           </div>
 
-          <div className="flex items-center justify-around my-2">
+          <div className="matrix-eq-row flex items-center justify-around my-2">
             <MatrixGrid values={P_PRIME} label="P′" tone="slate" size="xs" />
             <MatrixGrid values={C_PRIME} label="C′" tone="amber" size="xs" />
             <MatrixGrid values={DEFAULT_KEY_K} label="K Expuesta" tone="crimson" size="xs" />
@@ -319,7 +319,7 @@ export const Slide35ReferencesClosing: React.FC<SlideProps> = ({ goToSlide }) =>
           </div>
         </div>
 
-        <div data-interactive="true" className="print-hide flex items-center gap-2 shrink-0">
+        <div data-interactive="true" className="print-hide closing-actions flex items-center gap-2 shrink-0">
           <a
             href="/docs/Presentacion_Cifrado_de_Hill_UNSAAC.pdf"
             download="Presentacion_Cifrado_de_Hill_UNSAAC.pdf"

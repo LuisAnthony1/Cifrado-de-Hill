@@ -100,7 +100,7 @@ export const Slide10VectorSpaces: React.FC<SlideProps> = () => {
                 2. Regla de Dimensiones: (3×3)·(3×1) = (3×1)
               </h2>
             </div>
-            <div className="my-1 flex items-center justify-around">
+            <div className="matrix-eq-row my-1 flex items-center justify-around">
               <MatrixGrid
                 values={DEFAULT_KEY_K}
                 label="K (3×3)"
@@ -784,54 +784,96 @@ export const Slide16InverseTheorem: React.FC<SlideProps> = ({ step }) => (
   </SlideLayout>
 );
 
-/* ── SLIDE 17: EJEMPLO DIDÁCTICO 2x2 ("ALGEBRA" -> "BVLÑMKMU") CON NÚMEROS EN MOVIMIENTO Y CONTROLES ABAJO ── */
-const ALGEBRA_BLOCKS = [
-  { block: 'AL', v: [0, 11], letters: ['A', 'L'], out: ['B', 'V'], kp: '(55, 22)', mod: '(1, 22)' },
-  { block: 'GE', v: [6, 4], letters: ['G', 'E'], out: ['L', 'Ñ'], kp: '(38, 14)', mod: '(11, 14)' },
-  { block: 'BR', v: [1, 18], letters: ['B', 'R'], out: ['M', 'K'], kp: '(93, 37)', mod: '(12, 10)' },
-  { block: 'AX', v: [0, 24], letters: ['A', 'X'], out: ['M', 'U'], kp: '(120, 48)', mod: '(12, 21)' },
-];
+/* ── SLIDE 17: EJEMPLO DIDÁCTICO 2x2 (PALABRA «ALGEBRA» Y FRASE «HOLA MUNDO») ── */
+const EXAMPLE_2X2_CASES = {
+  algebra: {
+    label: 'ALGEBRA (4 bloques)',
+    question: 'Cifrar «ALGEBRA» en ℤ₂₇ con clave K (2×2), det(K) = 1.',
+    prep: 'ALGEBRA (7) + relleno X → ALGEBRAX (4 bloques)',
+    finalSummary: 'ALGEBRA → BVLÑMKMU',
+    blocks: [
+      { block: 'AL', v: [0, 11], letters: ['A', 'L'], out: ['B', 'V'], kp: '(55, 22)', mod: '(1, 22)' },
+      { block: 'GE', v: [6, 4], letters: ['G', 'E'], out: ['L', 'Ñ'], kp: '(38, 14)', mod: '(11, 14)' },
+      { block: 'BR', v: [1, 18], letters: ['B', 'R'], out: ['M', 'K'], kp: '(93, 37)', mod: '(12, 10)' },
+      { block: 'AX', v: [0, 24], letters: ['A', 'X'], out: ['M', 'U'], kp: '(120, 48)', mod: '(12, 21)' },
+    ],
+  },
+  holamundo: {
+    label: 'HOLA MUNDO (5 bloques)',
+    question: 'Cifrar la frase «HOLA MUNDO» en ℤ₂₇ con clave K (2×2), det(K) = 1.',
+    prep: 'Sin espacio: HOLAMUNDO (9) + relleno X → HOLAMUNDOX (5 bloques)',
+    finalSummary: 'HOLA MUNDO → OKGLGAASDJ',
+    blocks: [
+      { block: 'HO', v: [7, 15], letters: ['H', 'O'], out: ['O', 'K'], kp: '(96, 37)', mod: '(15, 10)' },
+      { block: 'LA', v: [11, 0], letters: ['L', 'A'], out: ['G', 'L'], kp: '(33, 11)', mod: '(6, 11)' },
+      { block: 'MU', v: [12, 21], letters: ['M', 'U'], out: ['G', 'A'], kp: '(141, 54)', mod: '(6, 0)' },
+      { block: 'ND', v: [13, 3], letters: ['N', 'D'], out: ['A', 'S'], kp: '(54, 19)', mod: '(0, 19)' },
+      { block: 'OX', v: [15, 24], letters: ['O', 'X'], out: ['D', 'J'], kp: '(165, 63)', mod: '(3, 9)' },
+    ],
+  },
+} as const;
+
 const K_2X2 = [
   [3, 5],
   [1, 2],
 ];
 
 export const Slide17Example2x2: React.FC<SlideProps> = () => {
-  const { index: activeBlockIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(
-    ALGEBRA_BLOCKS.length,
+  const [caseId, setCaseId] = useState<'algebra' | 'holamundo'>('algebra');
+  const activeCase = EXAMPLE_2X2_CASES[caseId];
+  const { index: rawIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(
+    activeCase.blocks.length,
     2200,
     0,
   );
-  const current = ALGEBRA_BLOCKS[activeBlockIdx];
+  const activeBlockIdx = rawIdx % activeCase.blocks.length;
+  const current = activeCase.blocks[activeBlockIdx];
 
   return (
     <SlideLayout
-      title="Calentamiento Didáctico 2×2: Cifrado de «ALGEBRA»"
+      title={`Calentamiento Didáctico 2×2: «${caseId === 'algebra' ? 'ALGEBRA' : 'HOLA MUNDO'}»`}
       subtitle="División en bloques de longitud 2 con relleno «X» y multiplicación matricial por clave unimodular 2×2 (det K = 1) en ℤ₂₇."
       slideNumber={17}
-      sectionLabel="Marco Matemático"
+      sectionLabel="Marco Teórico"
       bottomControls={
-        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
-          <span className="text-[13px] font-bold text-[#475569]">Bloque activo:</span>
-          {ALGEBRA_BLOCKS.map((b, idx) => (
+        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs flex-wrap justify-center">
+          {(['algebra', 'holamundo'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setCaseId(id);
+                resumeAuto();
+              }}
+              className={`pressable text-[12.5px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
+                caseId === id
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-[#F8FAFC] text-[#334155] border-[#DCE3EE]'
+              }`}
+            >
+              {EXAMPLE_2X2_CASES[id].label}
+            </button>
+          ))}
+          <span className="w-[1px] h-4 bg-[#DCE3EE] mx-0.5" />
+          {activeCase.blocks.map((b, idx) => (
             <button
               key={b.block}
               type="button"
               onClick={() => selectManual(idx)}
-              className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
+              className={`pressable tabular-math text-[12.5px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
                 activeBlockIdx === idx
                   ? 'bg-[#B45309] text-white border-[#B45309]'
                   : 'bg-[#F8FAFC] text-[#334155] border-[#DCE3EE]'
               }`}
             >
-              {b.block} → {b.out.join('')}
+              {b.block}→{b.out.join('')}
             </button>
           ))}
           {!isAuto && (
             <button
               type="button"
               onClick={resumeAuto}
-              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+              className="pressable inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
             >
               <Play className="w-3 h-3 fill-current" /> Auto
             </button>
@@ -839,31 +881,34 @@ export const Slide17Example2x2: React.FC<SlideProps> = () => {
         </div>
       }
     >
-      <div className="flex flex-col gap-3.5 h-full justify-center">
+      <div className="flex flex-col gap-3 h-full justify-center">
         <div className="grid grid-cols-12 gap-5 items-center">
-          <div className="col-span-4 surface-elevated rounded-2xl p-4 flex flex-col items-center">
-            <MatrixGrid values={K_2X2} label="Clave K (2×2)" tone="cobalt" size="sm" highlightRow={0} />
-            <div className="mt-2.5 text-center tabular-math text-[13px] font-bold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-3 py-1">
+          <div className="col-span-4 surface-elevated rounded-2xl p-4 flex flex-col items-center gap-2">
+            <p className="text-[12.5px] font-bold text-[#1D4ED8] text-center leading-snug">
+              {activeCase.question}
+            </p>
+            <MatrixGrid values={K_2X2} label="Clave K (2×2)" tone="cobalt" size="xs" highlightRow={0} />
+            <div className="text-center tabular-math text-[12.5px] font-bold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg px-2.5 py-1">
               det(K) = 3·2 − 5·1 = 1 · MCD(1, 27) = 1
             </div>
-            <p className="mt-2 text-center text-[14px] text-[#475569]">
-              <strong>ALGEBRA</strong> (7 letras) + relleno <strong className="text-[#B45309]">X</strong> → 4 bloques
+            <p className="text-center text-[12.5px] text-[#475569] leading-snug">
+              <strong>Paso 1:</strong> {activeCase.prep}
             </p>
           </div>
 
           <div className="col-span-8 surface-card rounded-2xl overflow-hidden">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#EDF2F8] text-[13px] font-bold text-[#334155]">
-                  <th className="py-2.5 px-4">Bloque</th>
-                  <th className="py-2.5 px-4">Vector P</th>
-                  <th className="py-2.5 px-4">K · P</th>
-                  <th className="py-2.5 px-4">Módulo 27</th>
-                  <th className="py-2.5 px-4">Salida</th>
+                <tr className="bg-[#EDF2F8] text-[12.5px] font-bold text-[#334155]">
+                  <th className="py-2 px-3.5">Bloque</th>
+                  <th className="py-2 px-3.5">Vector P</th>
+                  <th className="py-2 px-3.5">K · P</th>
+                  <th className="py-2 px-3.5">Módulo 27</th>
+                  <th className="py-2 px-3.5">Salida</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2F8] tabular-math text-[15px]">
-                {ALGEBRA_BLOCKS.map((row, idx) => (
+              <tbody className="divide-y divide-[#EDF2F8] tabular-math text-[14px]">
+                {activeCase.blocks.map((row, idx) => (
                   <tr
                     key={row.block}
                     data-interactive="true"
@@ -872,11 +917,11 @@ export const Slide17Example2x2: React.FC<SlideProps> = () => {
                       activeBlockIdx === idx ? 'bg-[#FFFBEB]' : 'bg-white hover:bg-[#F8FAFC]'
                     }`}
                   >
-                    <td className="py-2.5 px-4 font-extrabold text-[#047857]">{row.block}</td>
-                    <td className="py-2.5 px-4 text-[#334155]">({row.v.join(', ')})</td>
-                    <td className="py-2.5 px-4 text-[#1D4ED8] font-bold">{row.kp}</td>
-                    <td className="py-2.5 px-4 font-bold text-[#0F172A]">{row.mod}</td>
-                    <td className="py-2.5 px-4">
+                    <td className="py-2 px-3.5 font-extrabold text-[#047857]">{row.block}</td>
+                    <td className="py-2 px-3.5 text-[#334155]">({row.v.join(', ')})</td>
+                    <td className="py-2 px-3.5 text-[#1D4ED8] font-bold">{row.kp}</td>
+                    <td className="py-2 px-3.5 font-bold text-[#0F172A]">{row.mod}</td>
+                    <td className="py-2 px-3.5">
                       <span className="px-2.5 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] font-extrabold">
                         {row.out.join('')}
                       </span>
@@ -885,20 +930,22 @@ export const Slide17Example2x2: React.FC<SlideProps> = () => {
                 ))}
               </tbody>
             </table>
-            <div className="px-4 py-2.5 bg-[#FFFBEB] border-t border-[#FDE68A] flex items-center justify-between text-[15px]">
-              <span className="font-semibold text-[#92400E]">Resultado completo (Tabla 2)</span>
-              <span className="tabular-math font-extrabold text-[#B45309]">ALGEBRA → BVLÑMKMU</span>
+            <div className="px-4 py-2 bg-[#ECFDF5] border-t-2 border-[#047857]/30 flex items-center justify-between text-[14px]">
+              <span className="font-bold text-[#065F46]">Respuesta verificada (K⁻¹ · C ≡ P)</span>
+              <span className="tabular-math font-extrabold text-[#047857] bg-white border border-[#047857] rounded-lg px-2.5 py-0.5">
+                {activeCase.finalSummary}
+              </span>
             </div>
           </div>
         </div>
 
         {/* Moving numbers row for active 2x2 block */}
         <FlyingDotProductBar
-          animKey={`alg-${current.block}`}
+          animKey={`alg-${caseId}-${current.block}`}
           rowLabel={`Fila 1 × ${current.block}`}
           rowValues={K_2X2[0]}
-          colValues={current.v}
-          colLetters={current.letters}
+          colValues={[...current.v]}
+          colLetters={[...current.letters]}
           resultLetter={current.out[0]}
         />
       </div>

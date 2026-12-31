@@ -6,6 +6,7 @@ import { SlideLayout } from '../components/SlidePrimitives';
 import { MatrixGrid, StepReveal, VectorColumn } from '../components/MathBlocks';
 import { AnimatedTransposeMatrix, FlyingDotProductBar } from '../components/MathMotion';
 import { calcularCofactores, DEFAULT_INV_K, DEFAULT_KEY_K } from '../lib/hillMath';
+import { DECRYPT_EXAMPLES, formatRowArithmetic } from '../data/phraseExamples';
 import { useAutoCycle } from '../hooks/useAutoCycle';
 
 /* ── SLIDE 23: FLUJO DE DESENCRIPTACIÓN (7 PASOS) Y LAPLACE ── */
@@ -167,7 +168,7 @@ export const Slide24CofactorsAdjugate: React.FC<SlideProps> = () => {
       <div className="grid grid-cols-12 gap-5 h-full items-center">
         {/* Left: Interactive K + animated extracted 2x2 minor */}
         <div className="col-span-6 flex flex-col gap-3.5">
-          <div className="surface-elevated rounded-2xl p-4 flex items-center justify-around">
+          <div className="matrix-eq-row surface-elevated rounded-2xl p-4 flex items-center justify-around">
             <MatrixGrid
               values={DEFAULT_KEY_K}
               label="Matriz K (3×3)"
@@ -321,7 +322,7 @@ export const Slide25ExtendedEuclid: React.FC<SlideProps> = ({ step }) => {
           </StepReveal>
 
           <StepReveal visible={step >= 3} dimmedWhenHidden>
-            <div className="surface-elevated rounded-2xl p-4 border-[#DDD6FE] flex items-center justify-around">
+            <div className="matrix-eq-row surface-elevated rounded-2xl p-4 border-[#DDD6FE] flex items-center justify-around">
               <span className="tabular-math text-xl font-extrabold text-[#5B21B6]">17 ·</span>
               <MatrixGrid values={adjMatrix} label="Adj(K)" tone="amber" size="sm" />
               <span className="tabular-math text-xl font-extrabold text-[#64748B]">≡</span>
@@ -401,7 +402,7 @@ export const Slide26IdentityCheck: React.FC<SlideProps> = () => {
       }
     >
       <div className="flex flex-col gap-4 h-full justify-center">
-        <div className="surface-card rounded-2xl p-4 flex items-center justify-center gap-3.5">
+        <div className="matrix-eq-row surface-card rounded-2xl p-4 flex items-center justify-center gap-3.5">
           <MatrixGrid values={DEFAULT_KEY_K} label="K" tone="cobalt" highlightRow={r} size="sm" />
           <span className="tabular-math text-xl font-bold text-[#64748B]">·</span>
           <MatrixGrid values={DEFAULT_INV_K} label="K⁻¹" tone="violet" highlightCol={c} size="sm" />
@@ -448,106 +449,137 @@ export const Slide26IdentityCheck: React.FC<SlideProps> = () => {
   );
 };
 
-/* ── SLIDE 27: RECUPERACIÓN EXACTA CON NÚMEROS EN MOVIMIENTO Y CONTROLES ABAJO ── */
-const RECOVERY_EXAMPLES = {
-  red: {
-    cipherLabel: '«XBL»',
-    plainLabel: '«RED»',
-    cVec: [24, 1, 11],
-    cLetters: ['X', 'B', 'L'],
-    pVec: [18, 4, 3],
-    pLetters: ['R', 'E', 'D'],
-    rows: [
-      { row: '[3, 10, 4]', expr: '3(24) + 10(1) + 4(11) = 72 + 10 + 44', total: 126, div: '4×27 + 18', rem: 18, ch: 'R' },
-      { row: '[4, 10, 3]', expr: '4(24) + 10(1) + 3(11) = 96 + 10 + 33', total: 139, div: '5×27 + 4', rem: 4, ch: 'E' },
-      { row: '[10, 4, 10]', expr: '10(24) + 4(1) + 10(11) = 240 + 4 + 110', total: 354, div: '13×27 + 3', rem: 3, ch: 'D' },
-    ],
-  },
-  sol: {
-    cipherLabel: '«NCQ»',
-    plainLabel: '«SOL»',
-    cVec: [13, 2, 17],
-    cLetters: ['N', 'C', 'Q'],
-    pVec: [19, 15, 11],
-    pLetters: ['S', 'O', 'L'],
-    rows: [
-      { row: '[3, 10, 4]', expr: '3(13) + 10(2) + 4(17) = 39 + 20 + 68', total: 127, div: '4×27 + 19', rem: 19, ch: 'S' },
-      { row: '[4, 10, 3]', expr: '4(13) + 10(2) + 3(17) = 52 + 20 + 51', total: 123, div: '4×27 + 15', rem: 15, ch: 'O' },
-      { row: '[10, 4, 10]', expr: '10(13) + 4(2) + 10(17) = 130 + 8 + 170', total: 308, div: '11×27 + 11', rem: 11, ch: 'L' },
-    ],
-  },
-};
-
+/* ── SLIDE 27: RECUPERACIÓN EXACTA PASO A PASO (RED, SOL, SISTEMA, BANCO SEGURO, ALGEBRA LINEAL) ── */
 export const Slide27PinRecovery: React.FC<SlideProps> = ({ step, setStep }) => {
-  const { index: rowIdx, isAuto, selectManual, resumeAuto } = useAutoCycle(3, 2200, 0);
-  const effectiveKey = step >= 1 ? 'sol' : 'red';
-  const ex = RECOVERY_EXAMPLES[effectiveKey];
+  const [customExIdx, setCustomExIdx] = useState<number | null>(null);
+  const exampleIdx = customExIdx !== null ? customExIdx : step >= 1 ? 1 : 0;
+  const example = DECRYPT_EXAMPLES[exampleIdx];
+  const isMultiBlock = example.blocks.length > 1;
+
+  const {
+    index: rawBlockIdx,
+    isAuto: isBlockAuto,
+    selectManual: selectBlockManual,
+    resumeAuto: resumeBlockAuto,
+  } = useAutoCycle(example.blocks.length, 2600, 0, !isMultiBlock);
+  const activeBlockIdx = isMultiBlock ? rawBlockIdx % example.blocks.length : 0;
+  const block = example.blocks[activeBlockIdx];
+
+  const { index: rowIdx, isAuto: isRowAuto, selectManual: selectRowManual, resumeAuto: resumeRowAuto } =
+    useAutoCycle(3, 2100, 0);
+
+  const rows = ([0, 1, 2] as const).map((i) => {
+    const calc = formatRowArithmetic(DEFAULT_INV_K[i], block.cipherVec);
+    return {
+      row: `[${DEFAULT_INV_K[i].join(', ')}]`,
+      expr: calc.expr,
+      total: calc.total,
+      div: calc.divText,
+      rem: calc.remainder,
+      ch: block.decryptedChars?.[i] ?? block.plainChars[i],
+    };
+  });
+
+  const handleSelectExample = (idx: number) => {
+    if (idx === 0) {
+      setCustomExIdx(null);
+      setStep(0);
+    } else if (idx === 1) {
+      setCustomExIdx(null);
+      setStep(1);
+    } else {
+      setCustomExIdx(idx);
+    }
+    resumeBlockAuto();
+    resumeRowAuto();
+  };
 
   return (
     <SlideLayout
-      title={`Recuperación Exacta: ${ex.cipherLabel} → ${ex.plainLabel}`}
-      subtitle="Aplicación del producto matricial P ≡ K⁻¹ · C (mod 27) para reconstruir íntegramente el bloque original sin pérdida."
+      title={`Recuperación Exacta: «${example.cipherText}» → «${example.originalInput}»`}
+      subtitle={example.questionDecrypt}
       slideNumber={27}
-      sectionLabel="Desencriptación"
+      sectionLabel="Desencriptación Matemática"
       bottomControls={
-        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
-          <button
-            type="button"
-            onClick={() => {
-              setStep(0);
-              resumeAuto();
-            }}
-            className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
-              effectiveKey === 'red'
-                ? 'bg-[#047857] text-white border-[#047857]'
-                : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
-            }`}
-          >
-            Reto: XBL → RED
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStep(1);
-              resumeAuto();
-            }}
-            className={`pressable tabular-math text-[13px] font-bold px-3.5 py-1 rounded-full border cursor-pointer ${
-              effectiveKey === 'sol'
-                ? 'bg-[#047857] text-white border-[#047857]'
-                : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
-            }`}
-          >
-            2.º Bloque: NCQ → SOL
-          </button>
-          <span className="w-[1px] h-4 bg-[#DCE3EE] mx-1" />
+        <div className="flex items-center gap-1.5 bg-white border border-[#DCE3EE] rounded-full px-3.5 py-1.5 shadow-xs flex-wrap justify-center">
+          {DECRYPT_EXAMPLES.map((ex, idx) => (
+            <button
+              key={ex.id}
+              type="button"
+              onClick={() => handleSelectExample(idx)}
+              className={`pressable text-[12px] font-bold px-2.5 py-1 rounded-full border cursor-pointer ${
+                exampleIdx === idx
+                  ? 'bg-[#047857] text-white border-[#047857]'
+                  : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
+              }`}
+            >
+              {ex.shortLabel}
+            </button>
+          ))}
+          <span className="w-[1px] h-4 bg-[#DCE3EE] mx-0.5" />
           {[0, 1, 2].map((i) => (
             <button
               key={i}
               type="button"
-              onClick={() => selectManual(i)}
-              className={`pressable tabular-math text-[13px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
+              onClick={() => selectRowManual(i)}
+              className={`pressable tabular-math text-[12px] font-bold px-2.5 py-1 rounded-full border cursor-pointer ${
                 rowIdx === i
                   ? 'bg-[#5B21B6] text-white border-[#5B21B6]'
                   : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
               }`}
             >
-              Fila {i + 1} → {ex.pLetters[i]}
+              F{i + 1}→{rows[i].ch}
             </button>
           ))}
-          {!isAuto && (
+          {(!isRowAuto || (isMultiBlock && !isBlockAuto)) && (
             <button
               type="button"
-              onClick={resumeAuto}
-              className="pressable inline-flex items-center gap-1 text-[12.5px] font-bold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+              onClick={() => {
+                resumeRowAuto();
+                resumeBlockAuto();
+              }}
+              className="pressable inline-flex items-center gap-1 text-[11.5px] font-bold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
             >
-              <Play className="w-3 h-3 fill-current" /> Auto
+              <Play className="w-2.5 h-2.5 fill-current" /> Auto
             </button>
           )}
         </div>
       }
     >
-      <div className="flex flex-col gap-3.5 h-full justify-center">
-        <div className="surface-card rounded-2xl py-3 px-6 flex items-center justify-center gap-6">
+      <div className="flex flex-col gap-2.5 h-full justify-center">
+        {/* Paso 1: Bloques del criptograma + Recuadro final verificado (para palabras/frases largas) */}
+        {isMultiBlock && (
+          <div className="surface-card rounded-2xl px-4 py-2 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap text-[12.5px]">
+              <span className="font-bold text-[#5B21B6]">Paso 1 · Bloques C:</span>
+              {example.blocks.map((b, bIdx) => (
+                <button
+                  key={b.blockIndex}
+                  type="button"
+                  data-interactive="true"
+                  onClick={() => selectBlockManual(bIdx)}
+                  className={`pressable tabular-math text-[12px] font-bold px-2 py-0.5 rounded-lg border cursor-pointer ${
+                    activeBlockIdx === bIdx
+                      ? 'bg-[#ECFDF5] border-[#047857] text-[#065F46]'
+                      : 'bg-[#F8FAFC] border-[#DCE3EE] text-[#475569]'
+                  }`}
+                >
+                  B{bIdx + 1}: {b.cipherChars} → {b.plainChars}
+                </button>
+              ))}
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-xl bg-[#ECFDF5] border-2 border-[#047857] px-3 py-1 tabular-math text-[12px] font-extrabold text-[#065F46]">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#047857] shrink-0" />
+              <span>
+                Recuperado: {example.recoveredText}
+                {example.padCount > 0 ? ` → «${example.originalInput}»` : ''}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Paso 2: Producto matricial K⁻¹ · C ≡ P */}
+        <div className="matrix-eq-row surface-card rounded-2xl py-2.5 px-5 flex items-center justify-center gap-5">
           <MatrixGrid
             values={DEFAULT_INV_K}
             label="K⁻¹ (mod 27)"
@@ -555,65 +587,66 @@ export const Slide27PinRecovery: React.FC<SlideProps> = ({ step, setStep }) => {
             size="xs"
             highlightRow={rowIdx}
           />
-          <span className="tabular-math text-2xl font-bold text-[#64748B]">·</span>
+          <span className="tabular-math text-xl font-bold text-[#64748B]">·</span>
           <VectorColumn
-            values={ex.cVec}
-            letters={ex.cLetters}
-            label={`C ${ex.cipherLabel}`}
+            values={[...block.cipherVec]}
+            letters={[...block.cipherChars]}
+            label={`C${isMultiBlock ? ` · B${activeBlockIdx + 1}` : ''} «${block.cipherChars}»`}
             tone="amber"
             size="xs"
           />
-          <span className="tabular-math text-lg font-bold text-[#047857]">≡ (mod 27)</span>
+          <span className="tabular-math text-base font-bold text-[#047857]">≡ (mod 27)</span>
           <VectorColumn
-            values={ex.pVec}
-            letters={ex.pLetters}
-            label={`P ${ex.plainLabel}`}
+            values={[...block.plainVec]}
+            letters={[...block.plainChars]}
+            label={`P «${block.plainChars}»`}
             tone="emerald"
             size="xs"
             highlightIndex={rowIdx}
           />
         </div>
 
-        {/* Moving numbers decryption pairing */}
+        {/* Paso 3: Movimiento fila × vector */}
         <FlyingDotProductBar
-          animKey={`dec-${effectiveKey}-${rowIdx}`}
-          rowLabel={`Fila ${rowIdx + 1}(K⁻¹) × C`}
+          animKey={`dec-${example.id}-${activeBlockIdx}-${rowIdx}`}
+          rowLabel={`Fila ${rowIdx + 1}(K⁻¹) × ${block.cipherChars}`}
           rowValues={DEFAULT_INV_K[rowIdx]}
-          colValues={ex.cVec}
-          colLetters={ex.cLetters}
-          resultLetter={ex.pLetters[rowIdx]}
+          colValues={[...block.cipherVec]}
+          colLetters={[...block.cipherChars]}
+          resultLetter={rows[rowIdx].ch}
           rowTone="violet"
           colTone="amber"
           resultTone="emerald"
         />
 
+        {/* Tabla completa sin saltarse cálculos */}
         <div className="surface-card rounded-2xl overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#EDF2F8] text-[13px] font-bold text-[#334155]">
-                <th className="py-2 px-4">Fila K⁻¹</th>
-                <th className="py-2 px-4">Producto Fila × C</th>
-                <th className="py-2 px-4">Total</th>
-                <th className="py-2 px-4">División mod 27</th>
-                <th className="py-2 px-4">Letra</th>
+              <tr className="bg-[#EDF2F8] text-[12.5px] font-bold text-[#334155]">
+                <th className="py-1.5 px-3.5">Fila K⁻¹</th>
+                <th className="py-1.5 px-3.5">Producto (Fila × C)</th>
+                <th className="py-1.5 px-3.5">Suma</th>
+                <th className="py-1.5 px-3.5">÷ 27</th>
+                <th className="py-1.5 px-3.5">Letra</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F8] tabular-math text-[15px]">
-              {ex.rows.map((row, i) => (
+            <tbody className="divide-y divide-[#EDF2F8] tabular-math text-[14px]">
+              {rows.map((row, i) => (
                 <tr
-                  key={row.ch}
+                  key={`${example.id}-${activeBlockIdx}-${i}`}
                   data-interactive="true"
-                  onClick={() => selectManual(i)}
+                  onClick={() => selectRowManual(i)}
                   className={`cursor-pointer ${
                     rowIdx === i ? 'bg-[#ECFDF5]' : 'bg-white hover:bg-[#F8FAFC]'
                   }`}
                 >
-                  <td className="py-2.5 px-4 font-bold text-[#5B21B6]">{row.row}</td>
-                  <td className="py-2.5 px-4 text-[#0F172A]">{row.expr}</td>
-                  <td className="py-2.5 px-4 font-bold">{row.total}</td>
-                  <td className="py-2.5 px-4 text-[#475569]">{row.div}</td>
-                  <td className="py-2.5 px-4">
-                    <span className="px-3 py-0.5 rounded-lg bg-[#D1FAE5] text-[#065F46] font-extrabold">
+                  <td className="py-2 px-3.5 font-bold text-[#5B21B6]">{row.row}</td>
+                  <td className="py-2 px-3.5 text-[#0F172A]">{row.expr}</td>
+                  <td className="py-2 px-3.5 font-bold">{row.total}</td>
+                  <td className="py-2 px-3.5 text-[#475569]">{row.div}</td>
+                  <td className="py-2 px-3.5">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-[#D1FAE5] text-[#065F46] font-extrabold">
                       {row.rem} → {row.ch}
                     </span>
                   </td>

@@ -47,7 +47,7 @@ export const FlyingDotProductBar: React.FC<{
   return (
     <div
       data-interactive="true"
-      className="surface-elevated rounded-2xl px-5 py-3.5 border-[#CBD5E1] flex items-center justify-between gap-4"
+      className="dot-product-bar surface-elevated rounded-2xl px-5 py-3.5 border-[#CBD5E1] flex items-center justify-between gap-4"
     >
       <div className="flex items-center gap-3 flex-wrap">
         <span className={`tabular-math text-xs font-extrabold px-2.5 py-1 rounded-lg ${rPal.badgeBg}`}>
@@ -193,7 +193,7 @@ export const SarrusMovingDiagram: React.FC<{
     groups.some((g) => g.some(([gr, gc]) => gr === r && gc === c));
 
   return (
-    <div className="relative inline-block rounded-2xl bg-white border border-[#DCE3EE] p-3 shadow-xs">
+    <div className="sarrus-stage relative inline-block rounded-2xl bg-white border border-[#DCE3EE] p-3 shadow-xs">
       <div className="relative" style={{ width: padX * 2 + 5 * cellW + 4 * gap, height: padY * 2 + 3 * cellH + 2 * gap }}>
         {/* Animated SVG diagonal lines */}
         <svg

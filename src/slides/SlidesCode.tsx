@@ -400,8 +400,8 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = () => {
             </button>
           ))}
           <span className="w-[1px] h-4 bg-[#DCE3EE] mx-1" />
-          <span className="text-[12.5px] font-bold text-[#475569]">Probar palabra:</span>
-          {['RED', 'SISTEMA', 'CUSCO', 'INFORMATICA'].map((w) => (
+          <span className="text-[12.5px] font-bold text-[#475569]">Probar:</span>
+          {['RED', 'SISTEMA', 'BANCO SEGURO', 'ALGEBRA LINEAL'].map((w) => (
             <button
               key={w}
               type="button"
@@ -508,14 +508,14 @@ export const Slide32CodeWalkthrough2: React.FC<SlideProps> = () => {
               <input
                 type="text"
                 value={liveInput}
-                maxLength={12}
+                maxLength={28}
                 aria-label="Texto de entrada para ejecutar en consola Python"
                 onChange={(e) => {
                   setLiveInput(e.target.value);
                   if (runnerMode === 'error') setRunnerMode('step');
                 }}
-                placeholder="Texto..."
-                className="w-28 rounded-lg bg-white border border-[#CBD5E1] px-2.5 py-1 code-literal text-[12px] font-bold uppercase text-[#0F172A] focus:border-[#1D4ED8] outline-none"
+                placeholder="Palabra o frase..."
+                className="w-36 rounded-lg bg-white border border-[#CBD5E1] px-2.5 py-1 code-literal text-[12px] font-bold uppercase text-[#0F172A] focus:border-[#1D4ED8] outline-none"
               />
               <button
                 type="button"

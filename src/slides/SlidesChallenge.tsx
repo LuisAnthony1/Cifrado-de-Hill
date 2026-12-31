@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, HelpCircle, Landmark, Variable } from 'lucide-react';
+import { CheckCircle2, HelpCircle, Landmark, Play, Variable } from 'lucide-react';
 import { SlideProps } from '../types/presentation';
 import { SlideLayout, SectionDivider } from '../components/SlidePrimitives';
 import { MatrixGrid, StepReveal, VectorColumn } from '../components/MathBlocks';
 import { FlyingDotProductBar, SarrusMovingDiagram } from '../components/MathMotion';
 import { DEFAULT_KEY_K } from '../lib/hillMath';
+import { ENCRYPT_EXAMPLES, formatRowArithmetic } from '../data/phraseExamples';
+import { useAutoCycle } from '../hooks/useAutoCycle';
 
 /* ── SLIDE 18: SEPARADOR 03 · PONIENDO EN PRÁCTICA EL RETO ── */
 export const Slide18ChallengeDivider: React.FC<SlideProps> = ({ step }) => (
@@ -242,69 +244,145 @@ export const Slide21EncryptDivider: React.FC<SlideProps> = ({ step }) => (
   />
 );
 
-/* ── SLIDE 22: ENCRIPTACIÓN ANIMADA CON NÚMEROS VOLANDO + CONTROLES ABAJO ── */
-const ENCRYPT_ROWS = [
-  {
-    rowIdx: 0,
-    rowName: 'Fila 1',
-    expr: '2(18) + 3(4) + 1(3) = 36 + 12 + 3',
-    total: 51,
-    div: '1 × 27 + 24',
-    rem: 24,
-    letter: 'X',
-  },
-  {
-    rowIdx: 1,
-    rowName: 'Fila 2',
-    expr: '1(18) + 1(4) + 2(3) = 18 + 4 + 6',
-    total: 28,
-    div: '1 × 27 + 1',
-    rem: 1,
-    letter: 'B',
-  },
-  {
-    rowIdx: 2,
-    rowName: 'Fila 3',
-    expr: '3(18) + 2(4) + 1(3) = 54 + 8 + 3',
-    total: 65,
-    div: '2 × 27 + 11',
-    rem: 11,
-    letter: 'L',
-  },
-];
-
+/* ── SLIDE 22: DESARROLLO DE ENCRIPTACIÓN PASO A PASO (PIN «RED», PALABRA «SISTEMA» Y FRASES COMPLETAS) ── */
 export const Slide22EncryptSteps: React.FC<SlideProps> = ({ step, setStep }) => {
-  const activeRow = step >= 1 && step <= 3 ? step - 1 : 0;
-  const highlightRow = step >= 1 ? activeRow : null;
+  const [exampleIdx, setExampleIdx] = useState(0);
+  const example = ENCRYPT_EXAMPLES[exampleIdx];
+  const isBaseRed = exampleIdx === 0;
+
+  const {
+    index: rawBlockIdx,
+    isAuto: isBlockAuto,
+    selectManual: selectBlockManual,
+    resumeAuto: resumeBlockAuto,
+  } = useAutoCycle(example.blocks.length, 2600, 0, isBaseRed);
+
+  const activeBlockIdx = isBaseRed ? 0 : rawBlockIdx % example.blocks.length;
+  const block = example.blocks[activeBlockIdx];
+
+  const {
+    index: autoRowIdx,
+    selectManual: selectRowManual,
+  } = useAutoCycle(3, 1800, 0, isBaseRed);
+
+  const activeRow = isBaseRed ? (step >= 1 && step <= 3 ? step - 1 : 0) : autoRowIdx;
+  const highlightRow = isBaseRed ? (step >= 1 ? activeRow : null) : activeRow;
+
+  const rowsData = ([0, 1, 2] as const).map((rIdx) => {
+    const calc = formatRowArithmetic(DEFAULT_KEY_K[rIdx], block.plainVec);
+    return {
+      rowIdx: rIdx,
+      rowName: `Fila ${rIdx + 1}`,
+      expr: calc.expr,
+      total: calc.total,
+      div: calc.divText,
+      rem: calc.remainder,
+      letter: block.cipherChars[rIdx],
+    };
+  });
 
   return (
     <SlideLayout
-      title="Desarrollo de Encriptación: «RED» → «XBL»"
-      subtitle="Producto matricial fila por columna C ≡ K · P (mod 27) aplicado al vector P = (18, 4, 3)ᵀ del PIN «RED»."
+      title={`Desarrollo de Encriptación: «${example.originalInput}» → «${example.cipherText}»`}
+      subtitle={example.questionEncrypt}
       slideNumber={22}
-      sectionLabel="Encriptación"
+      sectionLabel="Encriptación Matemática"
       bottomControls={
-        <div className="flex items-center gap-2 bg-white border border-[#DCE3EE] rounded-full px-4 py-1.5 shadow-xs">
-          {[0, 1, 2, 3].map((s) => (
+        <div className="flex items-center gap-1.5 bg-white border border-[#DCE3EE] rounded-full px-3.5 py-1.5 shadow-xs flex-wrap justify-center">
+          {ENCRYPT_EXAMPLES.map((ex, idx) => (
             <button
-              key={s}
+              key={ex.id}
               type="button"
-              onClick={() => setStep(s)}
-              className={`pressable tabular-math text-[13.5px] font-bold px-4 py-1.5 rounded-full border cursor-pointer ${
-                step === s
-                  ? 'bg-[#B45309] text-white border-[#B45309]'
-                  : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
+              onClick={() => {
+                setExampleIdx(idx);
+                resumeBlockAuto();
+              }}
+              className={`pressable text-[12px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
+                exampleIdx === idx
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-[#F8FAFC] text-[#334155] border-[#DCE3EE]'
               }`}
             >
-              {s === 0 ? 'Planteo' : `Fila ${s} → ${ENCRYPT_ROWS[s - 1].letter}`}
+              {ex.shortLabel}
             </button>
           ))}
+          <span className="w-[1px] h-4 bg-[#DCE3EE] mx-0.5" />
+          {isBaseRed ? (
+            [0, 1, 2, 3].map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setStep(s)}
+                className={`pressable tabular-math text-[12px] font-bold px-3 py-1 rounded-full border cursor-pointer ${
+                  step === s
+                    ? 'bg-[#B45309] text-white border-[#B45309]'
+                    : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
+                }`}
+              >
+                {s === 0 ? 'Planteo' : `Fila ${s}→${rowsData[s - 1].letter}`}
+              </button>
+            ))
+          ) : (
+            <>
+              {example.blocks.map((b, bIdx) => (
+                <button
+                  key={b.blockIndex}
+                  type="button"
+                  onClick={() => selectBlockManual(bIdx)}
+                  className={`pressable tabular-math text-[12px] font-bold px-2.5 py-1 rounded-full border cursor-pointer ${
+                    activeBlockIdx === bIdx
+                      ? 'bg-[#B45309] text-white border-[#B45309]'
+                      : 'bg-[#F8FAFC] text-[#475569] border-[#DCE3EE]'
+                  }`}
+                >
+                  B{bIdx + 1}:{b.plainChars}→{b.cipherChars}
+                </button>
+              ))}
+              {!isBlockAuto && (
+                <button
+                  type="button"
+                  onClick={resumeBlockAuto}
+                  className="pressable inline-flex items-center gap-1 text-[11.5px] font-bold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] cursor-pointer"
+                >
+                  <Play className="w-2.5 h-2.5 fill-current" /> Auto
+                </button>
+              )}
+            </>
+          )}
         </div>
       }
     >
-      <div className="flex flex-col gap-3.5 h-full justify-center">
-        {/* Matrix equation */}
-        <div className="surface-card rounded-2xl px-6 py-3 flex items-center justify-center gap-5">
+      <div className="flex flex-col gap-2.5 h-full justify-center">
+        {/* Paso 1: Bloques y Respuesta Final en recuadro para frases/palabras largas */}
+        {!isBaseRed && (
+          <div className="surface-card rounded-2xl px-4 py-2 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-1.5 flex-wrap text-[12.5px]">
+              <span className="font-bold text-[#1D4ED8]">Paso 1 · Bloques (3×1):</span>
+              {example.blocks.map((b, bIdx) => (
+                <button
+                  key={b.blockIndex}
+                  type="button"
+                  data-interactive="true"
+                  onClick={() => selectBlockManual(bIdx)}
+                  className={`pressable tabular-math text-[12px] font-bold px-2 py-0.5 rounded-lg border cursor-pointer ${
+                    activeBlockIdx === bIdx
+                      ? 'bg-[#FFFBEB] border-[#B45309] text-[#92400E]'
+                      : 'bg-[#F8FAFC] border-[#DCE3EE] text-[#475569]'
+                  }`}
+                >
+                  B{bIdx + 1}: {b.plainChars} → {b.cipherChars}
+                </button>
+              ))}
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-xl bg-[#ECFDF5] border-2 border-[#047857] px-3 py-1 tabular-math text-[12.5px] font-extrabold text-[#065F46]">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#047857] shrink-0" />
+              <span>Respuesta: {example.cipherText}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Paso 2: Ecuación matricial (en móvil apila de una matriz en una vía .matrix-eq-row) */}
+        <div className="matrix-eq-row surface-card rounded-2xl px-5 py-2.5 flex items-center justify-center gap-4">
           <MatrixGrid
             values={DEFAULT_KEY_K}
             label="K (3×3)"
@@ -312,78 +390,78 @@ export const Slide22EncryptSteps: React.FC<SlideProps> = ({ step, setStep }) => 
             size="xs"
             highlightRow={highlightRow}
           />
-          <span className="tabular-math text-2xl font-bold text-[#64748B]">·</span>
+          <span className="tabular-math text-xl font-bold text-[#64748B]">·</span>
           <VectorColumn
-            values={[18, 4, 3]}
-            letters={['R', 'E', 'D']}
-            label="P (PIN)"
+            values={[...block.plainVec]}
+            letters={[...block.plainChars]}
+            label={`P${isBaseRed ? '' : ` · B${activeBlockIdx + 1}`} (${block.plainChars})`}
             tone="emerald"
             size="xs"
           />
-          <span className="tabular-math text-2xl font-bold text-[#64748B]">=</span>
+          <span className="tabular-math text-xl font-bold text-[#64748B]">=</span>
           <VectorColumn
-            values={[51, 28, 65]}
+            values={[...block.rawCipherVec]}
             label="K · P"
             tone="slate"
             size="xs"
             highlightIndex={highlightRow}
           />
-          <span className="tabular-math text-lg font-bold text-[#B45309]">mod 27 ≡</span>
+          <span className="tabular-math text-base font-bold text-[#B45309]">mod 27 ≡</span>
           <VectorColumn
-            values={[24, 1, 11]}
-            letters={['X', 'B', 'L']}
-            label="C (Cifrado)"
+            values={[...block.cipherVec]}
+            letters={[...block.cipherChars]}
+            label={`C (${block.cipherChars})`}
             tone="amber"
             size="xs"
             highlightIndex={highlightRow}
           />
         </div>
 
-        {/* Live flying-number pairing choreography */}
+        {/* Paso 3: Producto fila × columna con números en movimiento */}
         <FlyingDotProductBar
-          animKey={`enc-${step}`}
-          rowLabel={step === 0 ? 'Fila 1 × P' : `Fila ${activeRow + 1} × P`}
+          animKey={`enc-${example.id}-${activeBlockIdx}-${activeRow}-${step}`}
+          rowLabel={`Fila ${activeRow + 1} × ${block.plainChars}`}
           rowValues={DEFAULT_KEY_K[activeRow]}
-          colValues={[18, 4, 3]}
-          colLetters={['R', 'E', 'D']}
-          resultLetter={ENCRYPT_ROWS[activeRow].letter}
+          colValues={[...block.plainVec]}
+          colLetters={[...block.plainChars]}
+          resultLetter={rowsData[activeRow].letter}
         />
 
-        {/* Breakdown summary table */}
+        {/* Tabla completa sin saltarse cálculos + recuadro de verificación */}
         <div className="surface-card rounded-2xl overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#EDF2F8] text-[13px] font-bold text-[#334155]">
-                <th className="py-2 px-4">Fila K</th>
-                <th className="py-2 px-4">Producto Lineal (Fila × P)</th>
-                <th className="py-2 px-4">Total</th>
-                <th className="py-2 px-4">División (÷ 27)</th>
-                <th className="py-2 px-4">Residuo</th>
-                <th className="py-2 px-4">Letra</th>
+              <tr className="bg-[#EDF2F8] text-[12.5px] font-bold text-[#334155]">
+                <th className="py-1.5 px-3.5">Fila</th>
+                <th className="py-1.5 px-3.5">Producto (Fila × P)</th>
+                <th className="py-1.5 px-3.5">Suma</th>
+                <th className="py-1.5 px-3.5">÷ 27</th>
+                <th className="py-1.5 px-3.5">Mod</th>
+                <th className="py-1.5 px-3.5">Letra</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F8] tabular-math text-[15px]">
-              {ENCRYPT_ROWS.map((r, idx) => {
-                const isRevealed = step >= idx + 1;
+            <tbody className="divide-y divide-[#EDF2F8] tabular-math text-[14px]">
+              {rowsData.map((r, idx) => {
+                const isRevealed = isBaseRed ? step >= idx + 1 : true;
                 const isFocus = highlightRow === idx;
                 return (
                   <motion.tr
-                    key={r.rowName}
+                    key={`${example.id}-${activeBlockIdx}-${r.rowName}`}
                     data-interactive="true"
-                    onClick={() => setStep(idx + 1)}
+                    onClick={() => (isBaseRed ? setStep(idx + 1) : selectRowManual(idx))}
                     animate={{ opacity: isRevealed ? 1 : 0.3 }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: 0.2 }}
                     className={`cursor-pointer ${
                       isFocus ? 'bg-[#FFFBEB]' : 'bg-white hover:bg-[#F8FAFC]'
                     }`}
                   >
-                    <td className="py-2.5 px-4 font-bold text-[#1D4ED8]">{r.rowName}</td>
-                    <td className="py-2.5 px-4 text-[#0F172A]">{r.expr}</td>
-                    <td className="py-2.5 px-4 font-bold text-[#0F172A]">{r.total}</td>
-                    <td className="py-2.5 px-4 text-[#475569]">{r.div}</td>
-                    <td className="py-2.5 px-4 font-extrabold text-[#B45309]">{r.rem}</td>
-                    <td className="py-2.5 px-4">
-                      <span className="inline-flex w-8 h-8 rounded-lg bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] font-extrabold items-center justify-center">
+                    <td className="py-2 px-3.5 font-bold text-[#1D4ED8]">{r.rowName}</td>
+                    <td className="py-2 px-3.5 text-[#0F172A]">{r.expr}</td>
+                    <td className="py-2 px-3.5 font-bold text-[#0F172A]">{r.total}</td>
+                    <td className="py-2 px-3.5 text-[#475569]">{r.div}</td>
+                    <td className="py-2 px-3.5 font-extrabold text-[#B45309]">{r.rem}</td>
+                    <td className="py-2 px-3.5">
+                      <span className="inline-flex w-7 h-7 rounded-lg bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] font-extrabold items-center justify-center">
                         {r.letter}
                       </span>
                     </td>
