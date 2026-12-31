@@ -14,54 +14,68 @@ import { SlideLayout } from '../components/SlidePrimitives';
 import { MatrixGrid, StepReveal } from '../components/MathBlocks';
 import { DEFAULT_KEY_K } from '../lib/hillMath';
 
-/* ── SLIDE 33: CONCLUSIONES ── */
+/* ── SLIDE 33: CONCLUSIONES CON TRAZABILIDAD A OBJETIVOS Y EVIDENCIAS ── */
 const CONCLUSIONS = [
   {
     num: '01',
-    title: 'Respuesta a la Pregunta Central',
+    mapsTo: 'Pregunta Central',
+    title: 'Invertibilidad y Reversibilidad Comprobada',
     tone: 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]',
-    body: 'La matriz clave K sí es invertible en ℤ₂₇ (det K = 8, MCD(8, 27) = 1, 8⁻¹ ≡ 17), logrando cifrar el PIN «RED» en «XBL» y recuperarlo exactamente sin pérdida de información.',
+    body: 'La matriz clave K sí es invertible en ℤ₂₇ (det K = 8, MCD(8, 27) = 1, 8⁻¹ ≡ 17), cifrando «RED» en «XBL» y recuperándolo exactamente sin pérdida.',
+    proof: 'det(K) = 8 · 8⁻¹ ≡ 17 · RED ↔ XBL · BANCO SEGURO ↔ OAPÑBBTYRXAA',
   },
   {
     num: '02',
-    title: 'Validación Teórico-Computacional',
+    mapsTo: 'OE2 · OE3 (Python)',
+    title: 'Exactitud Teórico-Computacional (100%)',
     tone: 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]',
-    body: 'Los 4 módulos Python (Sarrus, cofactores, adjunta y Euclides extendido) reproducen al 100% el desarrollo manual y confirman la identidad K · K⁻¹ ≡ I₃ (mod 27).',
+    body: 'Los 4 módulos Python (Sarrus entero, cofactores, adjunta y Euclides extendido) reproducen sin error decimal el desarrollo manual y confirman K · K⁻¹ ≡ I₃.',
+    proof: 'Tabla B1: 100% coincidencia · K · K⁻¹ ≡ I₃ (mod 27) = True',
   },
   {
     num: '03',
+    mapsTo: 'OE1 · Resultados',
     title: 'Biyectividad y Difusión Poligráfica',
     tone: 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]',
     body: 'La transformación es biyectiva sobre los 19 683 vectores de ℤ₂₇³ y oculta frecuencias individuales de letras (RED→XBL vs REE→YDM; RRR→ARA).',
+    proof: '27³ = 19 683 bloques sin colisión · 1 letra alterada cambia 3/3',
   },
   {
     num: '04',
-    title: 'Alcance Didáctico vs. Producción',
+    mapsTo: 'Alcance Crítico',
+    title: 'Valor Didáctico vs. Sistemas en Producción',
     tone: 'bg-[#F5F3FF] border-[#DDD6FE] text-[#5B21B6]',
-    body: 'Por ser lineal, determinista y tener un espacio reducido de PINs, Hill cumple un rol académico clave; en producción exige Argon2id, AES-256-GCM y consultas parametrizadas.',
+    body: 'Por ser lineal, determinista y vulnerable a texto claro conocido, Hill cumple un rol formativo; en producción se requieren Argon2id, AES-256-GCM y SQL parametrizado.',
+    proof: '3 pares conocidos rompen K · Producción: Argon2id + AES-256-GCM',
   },
 ];
 
 export const Slide33Conclusions: React.FC<SlideProps> = ({ step }) => (
   <SlideLayout
     title="Conclusiones de la Investigación"
-    subtitle="Síntesis fundamentada que responde directamente a la pregunta central y a los tres objetivos específicos."
+    subtitle="Síntesis fundamentada que responde directamente a la pregunta central y a cada objetivo específico."
     slideNumber={33}
     sectionLabel="Conclusiones"
   >
-    <div className="grid grid-cols-2 gap-5 h-full items-center">
+    <div className="grid grid-cols-2 gap-4.5 h-full items-center">
       {CONCLUSIONS.map((c, idx) => (
         <StepReveal key={c.num} visible={step >= idx} dimmedWhenHidden className="h-full">
-          <div className="surface-card rounded-2xl p-6 h-full flex flex-col justify-between">
+          <div className="surface-card rounded-2xl p-5 h-full flex flex-col justify-between gap-3">
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className={`tabular-math text-[13px] font-extrabold px-3.5 py-1 rounded-full border ${c.tone}`}>
-                  Conclusión {c.num}
-                </span>
-                <CheckCircle2 className="w-5 h-5 text-[#047857]" />
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <div className="flex items-center gap-2">
+                  <span className={`tabular-math text-[12.5px] font-extrabold px-3 py-0.5 rounded-full border ${c.tone}`}>
+                    Conclusión {c.num}
+                  </span>
+                  <span className="text-[12px] font-bold text-[#64748B]">{c.mapsTo}</span>
+                </div>
+                <CheckCircle2 className="w-5 h-5 text-[#047857] shrink-0" />
               </div>
-              <h2 className="font-display text-[22px] font-bold text-[#0F172A]">{c.title}</h2>
-              <p className="mt-2.5 text-[17px] text-[#334155] leading-relaxed">{c.body}</p>
+              <h2 className="font-display text-[20px] font-bold text-[#0F172A]">{c.title}</h2>
+              <p className="mt-2 text-[15.5px] text-[#334155] leading-relaxed">{c.body}</p>
+            </div>
+            <div className="rounded-xl bg-[#F8FAFC] border border-[#DCE3EE] px-3 py-1.5 tabular-math text-[12px] font-bold text-[#475569]">
+              {c.proof}
             </div>
           </div>
         </StepReveal>
@@ -91,84 +105,107 @@ export const Slide34AttackAndStandards: React.FC<SlideProps> = ({ step }) => {
       sectionLabel="Recomendaciones"
     >
       <div className="grid grid-cols-12 gap-5 h-full items-stretch">
-        {/* Left: Known-plaintext attack proof */}
-        <div className="col-span-6 rounded-2xl bg-[#FFF8F9] border border-[#FECDD3] p-6 flex flex-col justify-between">
+        {/* Left: Known-plaintext attack proof in 3 clear conceptual steps */}
+        <div className="col-span-6 rounded-2xl bg-[#FFF8F9] border border-[#FECDD3] p-5 flex flex-col justify-between gap-2.5">
           <div>
-            <div className="flex items-center gap-2 text-[#BE123C] mb-2">
-              <AlertTriangle className="w-5 h-5" />
-              <h2 className="font-display text-[21px] font-bold">
-                Ataque de Texto Claro Conocido (Known-Plaintext)
+            <div className="flex items-center gap-2 text-[#BE123C] mb-1.5">
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+              <h2 className="font-display text-[20px] font-bold">
+                ¿Por qué se rompe Hill? · Ataque de Texto Claro Conocido
               </h2>
             </div>
-            <p className="text-[15.5px] text-[#334155] leading-relaxed">
-              Por ser lineal, bastan <strong>3 pares conocidos</strong> linealmente independientes (
-              <span className="tabular-math font-bold">RED→XBL</span>,{' '}
-              <span className="tabular-math font-bold">SOL→NCQ</span>,{' '}
-              <span className="tabular-math font-bold">MES→BAJ</span>) para recuperar la clave K:
-            </p>
-            <div className="mt-3 rounded-xl bg-[#FFE4E6]/80 px-4 py-2.5 text-center tabular-math text-[15.5px] font-bold text-[#9F1239]">
-              K ≡ C′ · (P′)⁻¹ (mod 27) &nbsp;·&nbsp; det(P′) = 3 110 ≡ 5 (coprimo)
+            <div className="space-y-1 text-[13.8px] text-[#334155]">
+              <p>
+                <strong className="text-[#9F1239]">Paso 1:</strong> Reunir 3 pares conocidos independientes:{' '}
+                <span className="tabular-math font-bold">RED→XBL</span>,{' '}
+                <span className="tabular-math font-bold">SOL→NCQ</span>,{' '}
+                <span className="tabular-math font-bold">MES→BAJ</span>.
+              </p>
+              <p>
+                <strong className="text-[#9F1239]">Paso 2:</strong> Invertir <span className="tabular-math font-bold">P′</span> en ℤ₂₇ (<span className="tabular-math">det P′ = 3 110 ≡ 5</span>, coprimo con 27).
+              </p>
+              <p>
+                <strong className="text-[#9F1239]">Paso 3:</strong> Despejar la matriz secreta completa en un producto:
+              </p>
+            </div>
+            <div className="mt-2 rounded-xl bg-[#FFE4E6]/85 border border-[#FECDD3] px-4 py-2 text-center tabular-math text-[15px] font-extrabold text-[#9F1239]">
+              C′ ≡ K · P′ &nbsp;⇒&nbsp; K ≡ C′ · (P′)⁻¹ (mod 27)
             </div>
           </div>
 
-          <div className="matrix-eq-row flex items-center justify-around my-2">
-            <MatrixGrid values={P_PRIME} label="P′" tone="slate" size="xs" />
-            <MatrixGrid values={C_PRIME} label="C′" tone="amber" size="xs" />
+          <div className="matrix-eq-row flex items-center justify-around my-1">
+            <MatrixGrid values={P_PRIME} label="P′ (Conocido)" tone="slate" size="xs" />
+            <MatrixGrid values={C_PRIME} label="C′ (Interceptado)" tone="amber" size="xs" />
             <MatrixGrid values={DEFAULT_KEY_K} label="K Expuesta" tone="crimson" size="xs" />
           </div>
 
-          <p className="text-[14.5px] font-semibold text-[#9F1239] pt-3 border-t border-[#FECDD3]">
-            Conclusión práctica: nunca usar Hill en producción para contraseñas ni credenciales reales.
+          <p className="text-[13.5px] font-bold text-[#9F1239] pt-2 border-t border-[#FECDD3]">
+            Regla de seguridad: nunca usar cifrados puramente lineales para contraseñas reales.
           </p>
         </div>
 
-        {/* Right: Modern Production Stack + AI illustration */}
+        {/* Right: Modern Production Stack + conceptual role tags */}
         <StepReveal
           visible={step >= 1}
           dimmedWhenHidden
-          className="col-span-6 surface-elevated rounded-2xl p-6 flex flex-col justify-center gap-4 border-[#DDD6FE]"
+          className="col-span-6 surface-elevated rounded-2xl p-5 flex flex-col justify-center gap-3 border-[#DDD6FE]"
         >
-          <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#EDF2F8]">
+          <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-[#EDF2F8]">
             <div className="flex-1">
               <div className="flex items-center gap-2 text-[#5B21B6] mb-1">
-                <ShieldCheck className="w-5 h-5" />
-                <h2 className="font-display text-[21px] font-bold text-[#0F172A]">
+                <ShieldCheck className="w-5 h-5 shrink-0" />
+                <h2 className="font-display text-[20px] font-bold text-[#0F172A]">
                   Arquitectura Recomendada en Producción
                 </h2>
               </div>
-              <p className="text-[14.5px] text-[#475569] leading-snug">
-                Estándares vigentes <strong>NIST</strong> & <strong>OWASP</strong> resistentes a
-                ataques algebraicos y GPU:
+              <p className="text-[14px] text-[#475569] leading-snug">
+                Estándares vigentes <strong>NIST</strong> & <strong>OWASP</strong> según la función de
+                cada capa de seguridad:
               </p>
             </div>
             <img
               src="/assets/modern-security-shield.jpg"
               alt="Bloques 4x4 en anillo cerámico representando AES-256 y Argon2id"
-              className="w-40 h-28 object-cover rounded-2xl shrink-0"
+              className="w-36 h-24 object-cover rounded-2xl shrink-0"
             />
           </div>
 
-          <div className="space-y-2.5 text-[15px] leading-snug">
-            <div className="rounded-xl bg-[#F5F3FF] px-4 py-3">
-              <strong className="text-[#5B21B6]">1. Argon2id (NIST SP 800-63B-4):</strong>{' '}
-              <span className="text-[#334155]">
-                Hash lento resistente a GPU con <em>salt</em> único por usuario; neutraliza tablas
-                arcoíris y no es reversible.
-              </span>
+          <div className="space-y-2.5 text-[14px] leading-snug">
+            <div className="rounded-xl bg-[#F5F3FF] border border-[#EDE9FE] px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <strong className="text-[#5B21B6]">1. Argon2id (NIST SP 800-63B-4)</strong>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#5B21B6] border border-[#DDD6FE]">
+                  Hash irreversible · Contraseñas
+                </span>
+              </div>
+              <p className="text-[#334155]">
+                Hash lento en memoria con <em>salt</em> único por usuario; las claves se verifican sin
+                descifrarse, neutralizando tablas arcoíris y GPU.
+              </p>
             </div>
-            <div className="rounded-xl bg-[#EFF6FF] px-4 py-3">
-              <strong className="text-[#1D4ED8]">2. AES-256-GCM (NIST FIPS 197):</strong>{' '}
-              <span className="text-[#334155]">
-                Conserva multiplicación matricial (MixColumns 4×4 en GF(2⁸)), pero intercala{' '}
-                <strong>SubBytes no lineal</strong> en 14 rondas.
-              </span>
+            <div className="rounded-xl bg-[#EFF6FF] border border-[#DBEAFE] px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <strong className="text-[#1D4ED8]">2. AES-256-GCM (NIST FIPS 197)</strong>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#1D4ED8] border border-[#BFDBFE]">
+                  Cifrado no lineal · Datos
+                </span>
+              </div>
+              <p className="text-[#334155]">
+                Hereda la multiplicación matricial de Hill (<code>MixColumns</code> 4×4 en GF(2⁸)), pero
+                rompe la linealidad con <code>SubBytes</code> en 14 rondas.
+              </p>
             </div>
-            <div className="rounded-xl bg-[#ECFDF5] px-4 py-3">
-              <strong className="text-[#047857]">3. Consultas Parametrizadas (OWASP):</strong>{' '}
-              <span className="text-[#334155]">
-                Defensa primaria frente a SQLi + línea futura académica: matrices n×n con vector de
-                inicialización (IV).
-              </span>
+            <div className="rounded-xl bg-[#ECFDF5] border border-[#D1FAE5] px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <strong className="text-[#047857]">3. Consultas Parametrizadas (OWASP)</strong>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-[#047857] border border-[#A7F3D0]">
+                  Defensa SQLi · Base de Datos
+                </span>
+              </div>
+              <p className="text-[#334155]">
+                Separa la consulta SQL de los datos del usuario para frenar SQLi de raíz. Trabajo futuro:
+                Hill n×n con vector de inicialización (IV).
+              </p>
             </div>
           </div>
         </StepReveal>

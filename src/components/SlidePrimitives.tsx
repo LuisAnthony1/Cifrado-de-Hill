@@ -53,7 +53,7 @@ export const SlideLayout: React.FC<{
 };
 
 /**
- * Architectural section divider slide — bold daylight typography + bespoke AI artwork.
+ * Architectural section divider slide — bold daylight typography + custom artwork.
  */
 export const SectionDivider: React.FC<{
   indexNumber?: string;

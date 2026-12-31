@@ -381,7 +381,7 @@ export const Slide03Cybersecurity: React.FC<SlideProps> = ({ step }) => {
   );
 };
 
-/* ── SLIDE 04: EVOLUCIÓN · CIFRADO CÉSAR INTERACTIVO + DISCO CÉSAR IA + CONTROLES ABAJO ── */
+/* ── SLIDE 04: EVOLUCIÓN · CIFRADO CÉSAR INTERACTIVO + DISCO CÉSAR + CONTROLES ABAJO ── */
 const CAESAR_WORD = 'HOLA';
 const FREQ_DATA = [
   { letter: 'E', pct: 13.7 },

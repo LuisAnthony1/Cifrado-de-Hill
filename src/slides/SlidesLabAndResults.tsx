@@ -37,7 +37,7 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
   return (
     <SlideLayout
       title="Laboratorio de Cifrado Hill en ℤ₂₇"
-      subtitle="Validación modular en tiempo real de matrices clave 3×3 en ℤ₂₇, cifrado por bloques y análisis de invertibilidad."
+      subtitle="Prueba palabras o frases completas y edita la matriz clave K para comprobar la validación modular, el cifrado por bloques y su recuperación exacta."
       slideNumber={28}
       sectionLabel="Laboratorio"
       bottomControls={
@@ -80,12 +80,17 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
         {/* Left column: Input text + Editable 3x3 key */}
         <div className="col-span-5 flex flex-col gap-3 justify-between min-h-0">
           <div className="surface-card rounded-2xl p-3.5">
-            <label
-              htmlFor="hill-live-input"
-              className="block text-[13.5px] font-bold text-[#334155] mb-1.5"
-            >
-              Texto o frase de entrada (alfabeto A–Z, incluida Ñ; espacios se omiten)
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label
+                htmlFor="hill-live-input"
+                className="block text-[13px] font-bold text-[#334155]"
+              >
+                Texto o frase (A–Z, Ñ; espacios omitidos)
+              </label>
+              <span className="tabular-math text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
+                P→K·P→K⁻¹·C
+              </span>
+            </div>
             <input
               id="hill-live-input"
               type="text"
@@ -98,6 +103,12 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
               placeholder="Ej. RED, SISTEMA, BANCO SEGURO, ALGEBRA LINEAL"
               className="w-full rounded-xl bg-[#F6F8FB] border border-[#CBD5E1] px-3.5 py-2 tabular-math text-[18px] font-bold tracking-wider uppercase text-[#0F172A] focus:border-[#1D4ED8] focus:bg-white outline-none"
             />
+            <p className="mt-1.5 text-[11px] text-[#64748B]">
+              <strong className="text-[#047857]">P</strong>: vector claro ·{' '}
+              <strong className="text-[#1D4ED8]">K</strong>: clave 3×3 ·{' '}
+              <strong className="text-[#B45309]">C</strong>: cifrado ·{' '}
+              <strong className="text-[#5B21B6]">K⁻¹</strong>: inversa mod 27
+            </p>
           </div>
 
           <div className="surface-card rounded-2xl p-3.5 flex-1 flex flex-col justify-between min-h-0">
@@ -360,84 +371,114 @@ export const Slide28LiveLab: React.FC<SlideProps> = ({ goToSlide }) => {
 
 /* ── SLIDE 29: INTERPRETACIÓN DE RESULTADOS · BIYECTIVIDAD Y DIFUSIÓN ── */
 const DIFFUSION_CASES = [
-  { label: 'PIN Base', pin: 'RED', pVec: '(18, 4, 3)', cVec: '(24, 1, 11)', cipher: 'XBL', diff: 'Referencia' },
-  { label: 'Cambio última letra', pin: 'REE', pVec: '(18, 4, 4)', cVec: '(25, 3, 12)', cipher: 'YDM', diff: '3/3 letras cambian' },
-  { label: 'Cambio primera letra', pin: 'SED', pVec: '(19, 4, 3)', cVec: '(26, 2, 14)', cipher: 'ZCÑ', diff: '3/3 letras cambian' },
-  { label: 'Patrón repetido', pin: 'RRR', pVec: '(18, 18, 18)', cVec: '(0, 18, 0)', cipher: 'ARA', diff: 'Rompe patrón 1 a 1' },
-  { label: 'Palabra larga (3 blq)', pin: 'SISTEMA / O', pVec: '3 bloques', cVec: 'Bloque 3 cambia', cipher: '…ORR / …RGJ', diff: 'Difusión por bloque' },
+  { label: 'PIN Base', prefix: 'RE', changed: 'D', suffix: '', pVec: '(18, 4, 3)', cipher: 'XBL', diff: 'Referencia' },
+  { label: 'Cambio 3.ª letra', prefix: 'RE', changed: 'E', suffix: '', pVec: '(18, 4, 4)', cipher: 'YDM', diff: '3/3 letras cambian (100%)' },
+  { label: 'Cambio 1.ª letra', prefix: '', changed: 'S', suffix: 'ED', pVec: '(19, 4, 3)', cipher: 'ZCÑ', diff: '3/3 letras cambian (100%)' },
+  { label: 'Letras repetidas', prefix: '', changed: 'RRR', suffix: '', pVec: '(18, 18, 18)', cipher: 'ARA', diff: 'Rompe patrón 1 a 1' },
+  { label: 'Frase / palabra (3 blq)', prefix: 'SISTEM', changed: 'A→O', suffix: '', pVec: '3 bloques', cipher: '…ORR → …RGJ', diff: 'Cambia todo el bloque 3' },
 ];
 
 export const Slide29ResultsDiffusion: React.FC<SlideProps> = ({ step }) => (
   <SlideLayout
     title="Interpretación de Resultados: Biyectividad y Difusión Poligráfica"
-    subtitle="Significado algebraico de la transformación sobre ℤ₂₇³ y límites estructurales del modelo lineal."
+    subtitle="Qué garantizan los resultados obtenidos sobre el espacio ℤ₂₇³ y cuáles son los límites estructurales del modelo lineal."
     slideNumber={29}
     sectionLabel="Resultados"
   >
-    <div className="grid grid-cols-12 gap-6 h-full items-center">
-      <div className="col-span-5 flex flex-col gap-4">
-        <div className="surface-elevated rounded-2xl p-6 border-[#BFDBFE] bg-[#F8FAFF]">
-          <p className="text-[13.5px] font-bold text-[#1D4ED8]">Espacio de Vectores ℤ₂₇³</p>
-          <p className="mt-1 tabular-math text-[48px] leading-none font-extrabold text-[#0F172A]">
+    <div className="grid grid-cols-12 gap-5 h-full items-center">
+      <div className="col-span-5 flex flex-col gap-3.5">
+        <div className="surface-elevated rounded-2xl p-5 border-[#BFDBFE] bg-[#F8FAFF]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12.5px] font-bold text-[#1D4ED8]">
+              Concepto 1 · Biyectividad en ℤ₂₇³
+            </span>
+            <span className="tabular-math text-[11.5px] font-bold px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
+              1 entrada ↔ 1 salida
+            </span>
+          </div>
+          <p className="mt-1 tabular-math text-[42px] leading-none font-extrabold text-[#0F172A]">
             19 683
           </p>
-          <p className="mt-2.5 text-[16px] text-[#334155]">
-            Vectores únicos de 3 letras (<span className="tabular-math font-bold">27³</span>) con
-            correspondencia <strong>biyectiva sin colisiones</strong>:
+          <p className="mt-2 text-[14.5px] text-[#334155] leading-snug">
+            Bloques posibles de 3 letras (<span className="tabular-math font-bold">27³</span>). Al
+            ser <span className="tabular-math font-bold">det(K) = 8</span> coprimo con 27:
           </p>
-          <ul className="mt-3 space-y-1.5 text-[14.5px] font-semibold text-[#065F46]">
-            <li>• Inyectiva: dos PIN distintos nunca generan el mismo criptograma.</li>
-            <li>• Reversible: K · K⁻¹ ≡ I₃ garantiza descifrado único.</li>
+          <ul className="mt-2 space-y-1 text-[13.5px] font-semibold text-[#065F46]">
+            <li>• <strong>Inyectiva:</strong> dos PIN distintos nunca colisionan en el mismo cifrado.</li>
+            <li>• <strong>Reversible:</strong> K · K⁻¹ ≡ I₃ garantiza recuperación única sin pérdida.</li>
           </ul>
         </div>
 
         <StepReveal visible={step >= 2} dimmedWhenHidden>
-          <div className="rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-5">
-            <p className="text-[14px] font-bold text-[#BE123C]">Limitaciones del Modelo Lineal</p>
-            <ul className="mt-2 space-y-1.5 text-[14.5px] text-[#9F1239] leading-relaxed">
-              <li>• <strong>Linealidad fija:</strong> <span className="tabular-math font-bold">«AAA» = (0,0,0)ᵀ</span> siempre cifra como <span className="tabular-math font-bold">«AAA»</span>.</li>
-              <li>• <strong>Determinismo:</strong> bloques iguales producen salidas iguales.</li>
-              <li>• <strong>Fuerza bruta:</strong> 19 683 PINs se agotan en milisegundos.</li>
+          <div className="rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-4.5">
+            <p className="text-[13.5px] font-bold text-[#BE123C]">
+              Limitaciones del Modelo Lineal (Análisis Crítico)
+            </p>
+            <ul className="mt-1.5 space-y-1.5 text-[13.8px] text-[#9F1239] leading-snug">
+              <li>
+                • <strong>Vector nulo fijo:</strong> <span className="tabular-math font-bold">«AAA» = (0,0,0)ᵀ</span> siempre cifra como <span className="tabular-math font-bold">«AAA»</span> porque <span className="tabular-math">K·0 = 0</span>.
+              </li>
+              <li>
+                • <strong>Determinismo por bloque:</strong> bloques iguales producen siempre la misma salida (sin vector inicial IV).
+              </li>
+              <li>
+                • <strong>Fuerza bruta:</strong> 19 683 PINs de 3 letras se prueban en milisegundos.
+              </li>
             </ul>
           </div>
         </StepReveal>
       </div>
 
-      <div className="col-span-7 flex flex-col gap-4">
+      <div className="col-span-7 flex flex-col gap-3.5">
+        {/* Concept banner for Shannon Diffusion */}
+        <div className="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] px-4.5 py-2.5 flex items-center justify-between gap-3">
+          <p className="text-[14px] text-[#78350F] leading-snug">
+            <strong className="text-[#B45309]">Concepto 2 · Difusión Poligráfica (Shannon):</strong>{' '}
+            alterar <strong>una sola letra</strong> del bloque original redistribuye y modifica las{' '}
+            <strong>tres letras</strong> del bloque cifrado.
+          </p>
+        </div>
+
         <div className="surface-card rounded-2xl overflow-hidden">
-          <div className="px-5 py-3 bg-[#EDF2F8] flex items-center justify-between">
-            <span className="text-[14px] font-bold text-[#0F172A]">
-              Tabla 10 · Efecto de Difusión Poligráfica (Principio de Shannon)
+          <div className="px-4 py-2.5 bg-[#EDF2F8] flex items-center justify-between">
+            <span className="text-[13.5px] font-bold text-[#0F172A]">
+              Tabla 10 · Pruebas de Difusión con Clave Oficial K
             </span>
-            <span className="text-[13px] font-bold text-[#1D4ED8]">Clave K oficial</span>
+            <span className="tabular-math text-[12.5px] font-bold text-[#1D4ED8]">det(K) = 8</span>
           </div>
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#DCE3EE] text-[13px] font-bold text-[#64748B]">
-                <th className="py-2.5 px-4">Caso de Prueba</th>
-                <th className="py-2.5 px-3">PIN</th>
-                <th className="py-2.5 px-3">Vector P</th>
-                <th className="py-2.5 px-3">Cifrado</th>
-                <th className="py-2.5 px-4">Impacto</th>
+              <tr className="border-b border-[#DCE3EE] text-[12.5px] font-bold text-[#64748B]">
+                <th className="py-2 px-3.5">Caso de Prueba</th>
+                <th className="py-2 px-3">Entrada</th>
+                <th className="py-2 px-3">Vector P</th>
+                <th className="py-2 px-3">Cifrado</th>
+                <th className="py-2 px-3.5">Efecto</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF2F8] text-[15.5px]">
+            <tbody className="divide-y divide-[#EDF2F8] text-[14.5px]">
               {DIFFUSION_CASES.map((row, idx) => (
                 <tr
-                  key={row.pin}
+                  key={row.label}
                   className={`transition-opacity duration-200 ${
                     step >= 1 || idx === 0 ? 'opacity-100 bg-white' : 'opacity-25 bg-[#F8FAFC]'
                   }`}
                 >
-                  <td className="py-3 px-4 font-medium text-[#334155]">{row.label}</td>
-                  <td className="py-3 px-3 tabular-math font-extrabold text-[#047857]">{row.pin}</td>
-                  <td className="py-3 px-3 tabular-math text-[14px] text-[#64748B]">{row.pVec}</td>
-                  <td className="py-3 px-3">
-                    <span className="tabular-math font-extrabold px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#92400E]">
+                  <td className="py-2.5 px-3.5 font-medium text-[#334155]">{row.label}</td>
+                  <td className="py-2.5 px-3 tabular-math font-extrabold text-[#047857]">
+                    {row.prefix}
+                    <span className={idx === 0 ? '' : 'px-1 rounded bg-[#FFE4E6] text-[#BE123C]'}>
+                      {row.changed}
+                    </span>
+                    {row.suffix}
+                  </td>
+                  <td className="py-2.5 px-3 tabular-math text-[13px] text-[#64748B]">{row.pVec}</td>
+                  <td className="py-2.5 px-3">
+                    <span className="tabular-math font-extrabold px-2 py-0.5 rounded-lg bg-[#FEF3C7] text-[#92400E]">
                       {row.cipher}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-[14px] font-bold text-[#1D4ED8]">{row.diff}</td>
+                  <td className="py-2.5 px-3.5 text-[13px] font-bold text-[#1D4ED8]">{row.diff}</td>
                 </tr>
               ))}
             </tbody>
@@ -445,10 +486,10 @@ export const Slide29ResultsDiffusion: React.FC<SlideProps> = ({ step }) => (
         </div>
 
         <StepReveal visible={step >= 1} dimmedWhenHidden>
-          <div className="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-4.5 text-[16px] text-[#1E3A8A]">
-            <strong>Hallazgo clave:</strong> Alterar una sola letra (<span className="tabular-math font-bold">RED → REE</span>)
-            modifica simultáneamente las tres letras cifradas (<span className="tabular-math font-bold">XBL → YDM</span>),
-            superando el análisis de frecuencias monoalfabético.
+          <div className="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] px-4.5 py-3 text-[14.5px] text-[#1E3A8A]">
+            <strong>Conclusión de difusión:</strong> cambiar 1 letra (<span className="tabular-math font-bold">RED → REE</span>)
+            altera el 100% del bloque (<span className="tabular-math font-bold">XBL → YDM</span>), superando
+            el análisis de frecuencias monoalfabético del Cifrado César.
           </div>
         </StepReveal>
       </div>

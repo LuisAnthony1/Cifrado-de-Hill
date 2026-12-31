@@ -191,6 +191,35 @@ input[type='number'] {
   }
 }
 
+/* Same native-scroll reading mode for phones held in landscape (coarse pointer, short viewport) */
+html.mobile-reading-root:not(.mobile-present-lock):not(.print-mode-root),
+html.mobile-reading-root:not(.mobile-present-lock):not(.print-mode-root) body,
+html.mobile-reading-root:not(.mobile-present-lock):not(.print-mode-root) #root {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: auto !important;
+}
+
+/* Immersive mobile presentation: nothing but the slide, no page scroll, no rubber-band */
+html.mobile-present-lock,
+html.mobile-present-lock body,
+html.mobile-present-lock #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-canvas);
+}
+
+.mobile-immersive {
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+}
+
 .mobile-deck {
   width: 100%;
   min-height: 100dvh;

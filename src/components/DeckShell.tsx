@@ -99,6 +99,11 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
   );
   const [mobilePresentMode, setMobilePresentMode] = useState(false);
   const [mobileZoom, setMobileZoom] = useState(1);
+  const [mobileControlsVisible, setMobileControlsVisible] = useState(false);
+  const [iosFullscreenHint, setIosFullscreenHint] = useState(false);
+  const controlsTimer = useRef<number | null>(null);
+  const presentAreaRef = useRef<HTMLDivElement | null>(null);
+  const [presentBox, setPresentBox] = useState<{ w: number; h: number } | null>(null);
   const [viewportSize, setViewportSize] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : STAGE_WIDTH,
     h: typeof window !== 'undefined' ? window.innerHeight : STAGE_HEIGHT,
@@ -162,15 +167,18 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
   const currentSlide = slides[slideIdx];
 
   const computeLayout = useCallback(() => {
+    const vv = window.visualViewport;
     const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    setIsMobileView(vw < MOBILE_BREAKPOINT);
-    setViewportSize({ w: vw, h: vh });
-    setScale(Math.min(vw / STAGE_WIDTH, vh / STAGE_HEIGHT));
+    const vh = vv ? Math.round(vv.height * (vv.scale || 1)) : window.innerHeight;
+    const coarse =
+      typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    setIsMobileView(vw < MOBILE_BREAKPOINT || (coarse && Math.min(vw, vh) < 560));
+    setViewportSize({ w: vw, h: window.innerHeight });
+    setScale(Math.min(vw / STAGE_WIDTH, window.innerHeight / STAGE_HEIGHT));
   }, []);
 
   useEffect(() => {
-    if (isMobileView && mobilePresentMode) {
+    if (mobilePresentMode) {
       document.documentElement.classList.add('mobile-present-lock');
     } else {
       document.documentElement.classList.remove('mobile-present-lock');
@@ -178,7 +186,50 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     return () => {
       document.documentElement.classList.remove('mobile-present-lock');
     };
+  }, [mobilePresentMode]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isMobileView && !mobilePresentMode) root.classList.add('mobile-reading-root');
+    else root.classList.remove('mobile-reading-root');
+    return () => root.classList.remove('mobile-reading-root');
   }, [isMobileView, mobilePresentMode]);
+
+  // Measure the real drawable area (inside safe-area insets) of the immersive mobile stage
+  useEffect(() => {
+    if (!mobilePresentMode) return;
+    const el = presentAreaRef.current;
+    if (!el) return;
+    const measure = () => {
+      const cs = window.getComputedStyle(el);
+      const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      setPresentBox({ w: Math.max(200, w), h: Math.max(150, h) });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.visualViewport?.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, [mobilePresentMode]);
+
+  const showMobileControls = useCallback((autoHide = true) => {
+    setMobileControlsVisible(true);
+    if (controlsTimer.current) window.clearTimeout(controlsTimer.current);
+    if (autoHide) {
+      controlsTimer.current = window.setTimeout(() => setMobileControlsVisible(false), 3200);
+    }
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (controlsTimer.current) window.clearTimeout(controlsTimer.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     computeLayout();
@@ -299,23 +350,63 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     setStep(0);
     setMobileZoom(1);
     setMobilePresentMode(true);
-    // Attempt Fullscreen API gracefully (works on Android; iOS Safari falls back cleanly to CSS fixed fullscreen)
+    showMobileControls(true);
+    // Real fullscreen (Android Chrome, Samsung Internet, Firefox, iPad Safari) + landscape lock
     const el = document.documentElement as FullscreenEl;
+    let fullscreenOk = false;
     try {
       if (el.requestFullscreen) {
-        await el.requestFullscreen();
+        await el.requestFullscreen({ navigationUI: 'hide' });
+        fullscreenOk = true;
       } else if (el.webkitRequestFullscreen) {
         await el.webkitRequestFullscreen();
+        fullscreenOk = true;
       }
     } catch {
-      // iPhone Safari / restricted browsers stay smoothly in CSS immersive presentation mode
+      fullscreenOk = false;
     }
-  }, [slideIdx, slides.length]);
+    if (fullscreenOk) {
+      try {
+        const orientation = screen.orientation as ScreenOrientation & {
+          lock?: (o: string) => Promise<void>;
+        };
+        await orientation.lock?.('landscape');
+      } catch {
+        // Orientation lock not available: the stage still fits any orientation
+      }
+      return;
+    }
+    // iPhone (Safari / Chrome / Edge on iOS) does not expose the Fullscreen API to web pages.
+    // When the deck is opened from the Home Screen icon (standalone), there is no browser UI at all.
+    const nav = window.navigator as Navigator & { standalone?: boolean };
+    const standalone =
+      nav.standalone === true || window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+    if (!standalone) {
+      let alreadyShown = false;
+      try {
+        alreadyShown = window.sessionStorage.getItem('hill-ios-fs-hint') === '1';
+        window.sessionStorage.setItem('hill-ios-fs-hint', '1');
+      } catch {
+        alreadyShown = false;
+      }
+      if (!alreadyShown) {
+        setIosFullscreenHint(true);
+        window.setTimeout(() => setIosFullscreenHint(false), 9000);
+      }
+    }
+  }, [showMobileControls, slideIdx, slides.length]);
 
   const exitMobilePresentation = useCallback(async () => {
     const targetSlideNumber = slideIdx + 1;
     setMobilePresentMode(false);
     setMobileZoom(1);
+    setIosFullscreenHint(false);
+    setMobileControlsVisible(false);
+    try {
+      screen.orientation?.unlock?.();
+    } catch {
+      // ignore
+    }
     const doc = document as FullscreenDoc;
     try {
       if (doc.exitFullscreen && doc.fullscreenElement) {
@@ -511,15 +602,16 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
     );
   }
 
-  /* ── MOBILE PRESENTATION MODE (iPhone 15 Safari + Android): Universal 16:9 deck with pinch-to-zoom & tactile zoom buttons ── */
-  if (isMobileView && mobilePresentMode) {
+  /* ── MOBILE IMMERSIVE PRESENTATION MODE: edge-to-edge 16:9 stage (like a video), auto-hiding controls ── */
+  if (mobilePresentMode && !isPrintMode) {
     const MobileSlideComp = currentSlide.component;
-    const usableW = Math.max(300, viewportSize.w - 16);
-    const usableH = Math.max(220, viewportSize.h - 116);
-    const baseFitScale = Math.min(usableW / STAGE_WIDTH, usableH / STAGE_HEIGHT);
+    const boxW = presentBox?.w ?? viewportSize.w;
+    const boxH = presentBox?.h ?? viewportSize.h;
+    const baseFitScale = Math.min(boxW / STAGE_WIDTH, boxH / STAGE_HEIGHT);
     const effectiveScale = baseFitScale * mobileZoom;
-    const scaledW = Math.round(STAGE_WIDTH * effectiveScale);
-    const scaledH = Math.round(STAGE_HEIGHT * effectiveScale);
+    const scaledW = Math.floor(STAGE_WIDTH * effectiveScale);
+    const scaledH = Math.floor(STAGE_HEIGHT * effectiveScale);
+    const zoomed = mobileZoom > 1.02;
 
     const onPresentTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
       if (e.touches.length === 2) {
@@ -543,6 +635,7 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
         const ratio = dist / pinchStartDist.current;
         const nextZoom = Math.max(1, Math.min(2.6, Math.round(pinchStartZoom.current * ratio * 20) / 20));
         setMobileZoom(nextZoom);
+        showMobileControls(true);
       }
     };
 
@@ -555,47 +648,60 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
       }
     };
 
+    // Tap zones: outer left 1/4 = previous, outer right 1/4 = next, center 2/4 = show / hide controls
+    const onPresentTap = (e: React.MouseEvent<HTMLDivElement>) => {
+      if (showOverview) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest(
+          '[data-interactive="true"], button, input, textarea, select, a, label, [role="button"]',
+        )
+      ) {
+        showMobileControls(true);
+        return;
+      }
+      if (zoomed) {
+        if (mobileControlsVisible) setMobileControlsVisible(false);
+        else showMobileControls(true);
+        return;
+      }
+      const ratio = e.clientX / Math.max(1, window.innerWidth);
+      if (ratio < 0.25) {
+        retreat();
+      } else if (ratio > 0.75) {
+        advance();
+      } else if (mobileControlsVisible) {
+        setMobileControlsVisible(false);
+      } else {
+        showMobileControls(true);
+      }
+    };
+
+    const glassBtn =
+      'pressable pointer-events-auto rounded-full bg-white/85 backdrop-blur-md border border-[#DCE3EE] shadow-md text-[#0F172A] flex items-center justify-center cursor-pointer';
+
     return (
-      <div className="fixed inset-0 z-50 bg-[#F6F8FB] flex flex-col overflow-hidden select-none">
-        {/* Top bar respecting iPhone Dynamic Island safe area */}
+      <div className="mobile-immersive fixed inset-0 z-50 bg-[#F6F8FB] overflow-hidden select-none">
+        {/* Edge-to-edge stage area (only safe-area insets for notch / Dynamic Island / Home indicator) */}
         <div
-          data-interactive="true"
-          style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}
-          className="px-3 pb-2 flex items-center justify-between bg-white/90 backdrop-blur-md border-b border-[#DCE3EE] shrink-0"
-        >
-          <button
-            type="button"
-            onClick={() => void exitMobilePresentation()}
-            className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#EDF2F8] text-[#0F172A] px-3 py-1.5 text-[12px] font-bold cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-            Lectura
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowOverview(true)}
-            className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] px-3 py-1.5 text-[12px] tabular-math font-bold cursor-pointer"
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            {String(slideIdx + 1).padStart(2, '0')} / {slides.length}
-          </button>
-        </div>
-
-        {/* Zoomable & swipeable 16:9 stage */}
-        <div
+          ref={presentAreaRef}
           onTouchStart={onPresentTouchStart}
           onTouchMove={onPresentTouchMove}
           onTouchEnd={onPresentTouchEnd}
-          className={`flex-1 min-h-0 flex ${
-            mobileZoom > 1.02
-              ? 'overflow-auto items-start justify-start p-2'
-              : 'overflow-hidden items-center justify-center p-2'
+          onClick={onPresentTap}
+          style={{
+            paddingTop: 'env(safe-area-inset-top)',
+            paddingBottom: 'env(safe-area-inset-bottom)',
+            paddingLeft: 'env(safe-area-inset-left)',
+            paddingRight: 'env(safe-area-inset-right)',
+          }}
+          className={`absolute inset-0 flex ${
+            zoomed ? 'overflow-auto items-start justify-start' : 'overflow-hidden items-center justify-center'
           }`}
         >
           <div
             style={{ width: `${scaledW}px`, height: `${scaledH}px` }}
-            className="relative shrink-0 bg-[#F6F8FB] rounded-xl border border-[#DCE3EE] shadow-md overflow-hidden"
+            className="relative shrink-0 bg-[#F6F8FB] overflow-hidden"
           >
             <div
               style={{
@@ -616,78 +722,141 @@ export const DeckShell: React.FC<DeckShellProps> = ({ slides }) => {
           </div>
         </div>
 
-        {/* Bottom tactile zoom + prev/next bar respecting iPhone Home indicator */}
+        {/* Hairline progress bar, always visible like a video timeline */}
+        <div className="pointer-events-none absolute left-0 right-0 bottom-0 h-[3px] bg-[#1D4ED8]/10">
+          <div
+            className="h-full bg-[#1D4ED8] transition-[width] duration-300 ease-out"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        {/* Auto-hiding floating controls */}
         <div
-          data-interactive="true"
-          style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
-          className="px-3 pt-2 bg-white/95 backdrop-blur-md border-t border-[#DCE3EE] flex items-center justify-between gap-2 shrink-0"
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ease-out ${
+            mobileControlsVisible ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{ visibility: mobileControlsVisible ? 'visible' : 'hidden' }}
         >
-          {/* Zoom controls */}
-          <div className="flex items-center gap-1 rounded-full bg-[#F8FAFC] border border-[#DCE3EE] px-1.5 py-1">
+          <div
+            data-interactive="true"
+            style={{
+              top: 'max(10px, env(safe-area-inset-top))',
+              left: 'max(10px, env(safe-area-inset-left))',
+              right: 'max(10px, env(safe-area-inset-right))',
+            }}
+            className="absolute flex items-center justify-between"
+          >
             <button
               type="button"
-              onClick={() => setMobileZoom((z) => Math.max(1, Math.round((z - 0.25) * 100) / 100))}
-              disabled={mobileZoom <= 1}
-              aria-label="Alejar zoom"
-              className="pressable w-7 h-7 rounded-full flex items-center justify-center text-[#334155] disabled:opacity-30 cursor-pointer"
+              onClick={() => void exitMobilePresentation()}
+              aria-label="Salir de la presentación"
+              className={`${glassBtn} w-9 h-9`}
             >
-              <ZoomOut className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
             <button
               type="button"
-              onClick={() => setMobileZoom(1)}
-              className="tabular-math text-[11.5px] font-bold text-[#1D4ED8] px-1.5 cursor-pointer"
+              onClick={() => {
+                setShowOverview(true);
+                showMobileControls(false);
+              }}
+              className={`${glassBtn} gap-1.5 px-3 h-9 text-[12px] tabular-math font-bold text-[#1D4ED8]`}
             >
-              {Math.round(mobileZoom * 100)}%
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileZoom((z) => Math.min(2.5, Math.round((z + 0.25) * 100) / 100))}
-              disabled={mobileZoom >= 2.5}
-              aria-label="Acercar zoom"
-              className="pressable w-7 h-7 rounded-full flex items-center justify-center text-[#334155] disabled:opacity-30 cursor-pointer"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-3.5 h-3.5" />
+              {String(slideIdx + 1).padStart(2, '0')} / {slides.length}
             </button>
           </div>
 
-          {/* Step dots if any */}
-          {currentSlide.maxStep > 0 && (
-            <div className="flex items-center gap-1">
-              {Array.from({ length: currentSlide.maxStep + 1 }).map((_, idx) => (
-                <span
-                  key={idx}
-                  className={`h-1.5 rounded-full ${
-                    idx === step ? 'w-4 bg-[#1D4ED8]' : 'w-1.5 bg-[#CBD5E1]'
-                  }`}
-                />
-              ))}
+          <div
+            data-interactive="true"
+            style={{
+              bottom: 'max(12px, env(safe-area-inset-bottom))',
+              left: 'max(10px, env(safe-area-inset-left))',
+              right: 'max(10px, env(safe-area-inset-right))',
+            }}
+            className="absolute flex items-center justify-between gap-2"
+          >
+            <div className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-white/85 backdrop-blur-md border border-[#DCE3EE] shadow-md px-1 py-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileZoom((z) => Math.max(1, Math.round((z - 0.25) * 100) / 100));
+                  showMobileControls(true);
+                }}
+                disabled={mobileZoom <= 1}
+                aria-label="Alejar zoom"
+                className="pressable w-8 h-8 rounded-full flex items-center justify-center text-[#334155] disabled:opacity-30 cursor-pointer"
+              >
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileZoom(1);
+                  showMobileControls(true);
+                }}
+                className="tabular-math text-[11.5px] font-bold text-[#1D4ED8] px-1 cursor-pointer"
+              >
+                {Math.round(mobileZoom * 100)}%
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileZoom((z) => Math.min(2.5, Math.round((z + 0.25) * 100) / 100));
+                  showMobileControls(true);
+                }}
+                disabled={mobileZoom >= 2.5}
+                aria-label="Acercar zoom"
+                className="pressable w-8 h-8 rounded-full flex items-center justify-center text-[#334155] disabled:opacity-30 cursor-pointer"
+              >
+                <ZoomIn className="w-4 h-4" />
+              </button>
             </div>
-          )}
 
-          {/* Prev / Next tactile buttons */}
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => retreat()}
-              disabled={slideIdx === 0 && step === 0}
-              aria-label="Anterior"
-              className="pressable h-8 px-3 rounded-full bg-[#EDF2F8] text-[#0F172A] flex items-center gap-1 text-[12px] font-bold disabled:opacity-30 cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => advance()}
-              disabled={slideIdx === slides.length - 1 && step === currentSlide.maxStep}
-              aria-label="Siguiente"
-              className="pressable h-8 px-3.5 rounded-full bg-[#1D4ED8] text-white flex items-center gap-1 text-[12px] font-bold disabled:opacity-30 cursor-pointer"
-            >
-              <span>Sig.</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  retreat();
+                  showMobileControls(true);
+                }}
+                disabled={slideIdx === 0 && step === 0}
+                aria-label="Anterior"
+                className={`${glassBtn} w-10 h-10 disabled:opacity-30`}
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  advance();
+                  showMobileControls(true);
+                }}
+                disabled={slideIdx === slides.length - 1 && step === currentSlide.maxStep}
+                aria-label="Siguiente"
+                className="pressable pointer-events-auto w-10 h-10 rounded-full bg-[#1D4ED8] text-white shadow-md flex items-center justify-center disabled:opacity-30 cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </div>
+
+        {/* iPhone: the browser does not let web pages hide its bars; explain the Home Screen option once */}
+        {iosFullscreenHint && (
+          <div
+            data-interactive="true"
+            onClick={() => setIosFullscreenHint(false)}
+            style={{ bottom: 'max(64px, calc(env(safe-area-inset-bottom) + 56px))' }}
+            className="absolute left-1/2 -translate-x-1/2 w-[min(92vw,460px)] rounded-2xl bg-[#0F172A]/90 backdrop-blur-md text-white px-4 py-3 shadow-xl"
+          >
+            <p className="text-[12.5px] leading-snug">
+              En iPhone, Safari y Chrome no permiten que una página oculte la barra del navegador.
+              Para verla en pantalla completa: <strong>Compartir → Agregar a pantalla de inicio</strong> y
+              abrir desde el ícono UNSAAC.
+            </p>
+          </div>
+        )}
 
         {/* Slide overview modal reusable in mobile presentation mode */}
         {showOverview && (

@@ -1,0 +1,16 @@
+{
+  "name": "Cifrado de Hill en Z27 · UNSAAC",
+  "short_name": "Cifrado Hill",
+  "description": "Presentación de 35 diapositivas: Implementación Matricial del Cifrado de Hill en Z27. UNSAAC 2026-II.",
+  "lang": "es-PE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#F6F8FB",
+  "theme_color": "#F6F8FB",
+  "icons": [
+    { "src": "/assets/logo-unsaac.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}

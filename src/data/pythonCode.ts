@@ -26,26 +26,29 @@ MOD = 27                                    # Módulo Z27
 BLOQUE = 3                                  # Tamaño de bloque
 
 def determinante_sarrus(M):
+    # Determinante 3x3 por Sarrus (enteros exactos)
     a, b, c = M[0]
     d, e, f = M[1]
     g, h, i = M[2]
     return int(a*e*i + b*f*g + c*d*h - c*e*g - a*f*h - b*d*i)
 
 def matriz_cofactores(M):
-    cof = np.zeros((3, 3), dtype=int)
+    # Matriz de cofactores (menores 2x2 con signo)
+    cof = np.zeros((3, 3), dtype=int)        # Matriz 3x3 de ceros
     for i in range(3):
         for j in range(3):
             menor = np.delete(np.delete(M, i, axis=0), j, axis=1)
             det_menor = menor[0, 0]*menor[1, 1] - menor[0, 1]*menor[1, 0]
-            cof[i, j] = ((-1) ** (i + j)) * det_menor
+            cof[i, j] = ((-1) ** (i + j)) * det_menor   # Signo (-1)^(i+j)
     return cof % MOD
 
 def inversa_modular(M, verbose=False):
+    # M⁻¹ = (det M)⁻¹ · Adj(M)  mod 27
     det = determinante_sarrus(M) % MOD
-    if gcd(det, MOD) != 1:
+    if gcd(det, MOD) != 1:                   # det debe ser coprimo con 27
         raise ValueError(f"M no es invertible mod 27: MCD({det}, 27) != 1")
-    inv_det = pow(det, -1, MOD)
-    adjunta = matriz_cofactores(M).T
+    inv_det = pow(det, -1, MOD)              # Inverso modular: 8⁻¹ = 17
+    adjunta = matriz_cofactores(M).T         # Adj(M) = Cofᵀ
     return (inv_det * adjunta) % MOD, det, inv_det`;
 
 export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
@@ -62,7 +65,7 @@ export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
   {
     step: 1,
     title: 'Cálculo del determinante (Sarrus)',
-    lines: [8, 12],
+    lines: [8, 13],
     accent: 'cobalt',
     badge: 'Sin decimales',
     explanation:
@@ -72,7 +75,7 @@ export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
   {
     step: 2,
     title: 'Matriz de cofactores',
-    lines: [14, 21],
+    lines: [15, 23],
     accent: 'violet',
     badge: 'Cofactores',
     explanation:
@@ -82,7 +85,7 @@ export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
   {
     step: 3,
     title: 'Validación y matriz inversa K⁻¹',
-    lines: [23, 29],
+    lines: [25, 32],
     accent: 'emerald',
     badge: 'Inversa K⁻¹',
     explanation:
@@ -92,6 +95,7 @@ export const HILL_CORE_ANNOTATIONS: CodeAnnotation[] = [
 ];
 
 export const HILL_BLOCKS_CODE = `def texto_a_vector(texto):
+    # Texto -> vector numérico
     texto = texto.upper().replace(" ", "")
     for c in texto:
         if c not in ALFABETO:
@@ -99,23 +103,26 @@ export const HILL_BLOCKS_CODE = `def texto_a_vector(texto):
     return np.array([ALFABETO.index(c) for c in texto], dtype=int)
 
 def rellenar_bloque(vector):
-    faltan = (-len(vector)) % BLOQUE
+    # Rellena con 'X' hasta múltiplo de BLOQUE
+    faltan = (-len(vector)) % BLOQUE         # Letras que faltan
     if faltan:
         relleno = np.full(faltan, ALFABETO.index("X"), dtype=int)
         vector = np.concatenate([vector, relleno])
     return vector
 
 def cifrar_bloque(M, P):
-    return (M @ P) % MOD        # C = M · P  mod 27
+    # C = M · P  mod 27
+    return (M @ P) % MOD
 
 def descifrar_bloque(M_inv, C):
-    return (M_inv @ C) % MOD    # P = M⁻¹ · C  mod 27`;
+    # P = M⁻¹ · C  mod 27
+    return (M_inv @ C) % MOD`;
 
 export const HILL_BLOCKS_ANNOTATIONS: CodeAnnotation[] = [
   {
     step: 0,
     title: 'Convertir texto a números',
-    lines: [1, 6],
+    lines: [1, 7],
     accent: 'violet',
     badge: 'Texto → Vector',
     explanation:
@@ -125,7 +132,7 @@ export const HILL_BLOCKS_ANNOTATIONS: CodeAnnotation[] = [
   {
     step: 1,
     title: 'Completar bloques de 3 letras',
-    lines: [8, 13],
+    lines: [9, 15],
     accent: 'amber',
     badge: 'Relleno "X"',
     explanation:
@@ -135,7 +142,7 @@ export const HILL_BLOCKS_ANNOTATIONS: CodeAnnotation[] = [
   {
     step: 2,
     title: 'Cifrar y descifrar cada bloque',
-    lines: [15, 19],
+    lines: [17, 23],
     accent: 'cobalt',
     badge: 'Producto K · P',
     explanation:
@@ -151,6 +158,9 @@ export interface ScriptSnippet {
   role: string;
   accent: 'cobalt' | 'emerald' | 'amber' | 'violet';
   modulePurpose: string;
+  inputLabel: string;
+  processLabel: string;
+  outputLabel: string;
   keyFunctions: string[];
   code: string;
 }
@@ -163,7 +173,10 @@ export const REAL_SCRIPTS: ScriptSnippet[] = [
     role: 'Funciones principales',
     accent: 'cobalt',
     modulePurpose:
-      'Es el archivo base del proyecto: reúne todas las operaciones matemáticas (Sarrus, cofactores, matriz inversa K⁻¹ y manejo de bloques) para que los demás programas solo las importen y las usen.',
+      'Archivo base del proyecto: concentra todas las operaciones matemáticas puras en ℤ₂₇ para que los otros tres programas las importen sin duplicar código.',
+    inputLabel: 'Matriz clave K (3×3) y texto A–Z (con Ñ)',
+    processLabel: 'Sarrus entero, cofactores, K⁻¹ y bloques 3×1',
+    outputLabel: 'Vectores cifrados/descifrados y validación MCD',
     keyFunctions: [
       'determinante_sarrus(M)',
       'matriz_cofactores(M)',
@@ -177,9 +190,10 @@ ALFABETO = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"
 MOD, BLOQUE = 27, 3
 
 def cifrar(M, vector, verbose=False):
+    # Cifra por bloques de 3
     res = []
     for ini in range(0, len(vector), BLOQUE):
-        P = vector[ini:ini + BLOQUE]
+        P = vector[ini:ini + BLOQUE]       # Bloque actual 3x1
         C = (M @ P) % MOD          # C ≡ K · P (mod 27)
         res.extend(C.tolist())
     return np.array(res, dtype=int)`,
@@ -191,7 +205,10 @@ def cifrar(M, vector, verbose=False):
     role: 'Prueba del reto RED',
     accent: 'emerald',
     modulePurpose:
-      'Ejecuta directamente el ejemplo principal del trabajo: transforma el PIN «RED» en «XBL», usa la matriz inversa K⁻¹ para recuperar «RED» y confirma que K · K⁻¹ devuelve la matriz identidad.',
+      'Ejecuta directamente el caso central del informe: cifra el PIN «RED» en «XBL», aplica la inversa K⁻¹ para recuperar «RED» y verifica K · K⁻¹ ≡ I₃.',
+    inputLabel: 'PIN = "RED" y matriz oficial K (det = 8)',
+    processLabel: 'inversa_modular(K) → cifrar → descifrar',
+    outputLabel: 'XBL → RED y verificación K · K⁻¹ = True',
     keyFunctions: [
       'PIN "RED" → "XBL" → "RED"',
       'det(K) = 8 · inverso = 17',
@@ -220,15 +237,18 @@ print("K·K⁻¹ = I (mod 27):", np.array_equal((K @ K_inv) % MOD, np.eye(3, dty
     role: 'Desarrollo paso a paso',
     accent: 'amber',
     modulePurpose:
-      'Pide cualquier texto y muestra en pantalla cada cálculo en orden igual que en el informe: relleno con «X», determinante, cofactores, matriz inversa K⁻¹, cifrado por bloques y verificación final.',
+      'Recibe cualquier palabra o frase y muestra en orden las seis etapas del informe: relleno «X», determinante, cofactores, K⁻¹, cifrado por bloques y verificación.',
+    inputLabel: 'Cualquier texto o frase (ej. "BANCO SEGURO")',
+    processLabel: 'Relleno X + traza detallada (Pasos 0 al 5)',
+    outputLabel: 'Criptograma por bloque y texto recuperado 100%',
     keyFunctions: [
       'Relleno automático con "X"',
-      'Muestra cada paso en consola',
-      'Comprueba el resultado final',
+      'Traza paso a paso en consola',
+      'Comprobación final K · K⁻¹',
     ],
     code: `texto = input("Ingrese el texto a cifrar: ").strip()
-vector_original = texto_a_vector(texto)
-vector = rellenar_bloque(vector_original.copy())
+vector_original = texto_a_vector(texto)  # Texto -> números
+vector = rellenar_bloque(vector_original.copy())  # Relleno X
 
 det_bruto = determinante_sarrus(K)
 det = det_bruto % MOD
@@ -246,19 +266,24 @@ identidad = (K @ K_inv) % MOD            # Debe ser I₃`,
     role: 'Menú interactivo',
     accent: 'violet',
     modulePurpose:
-      'Presenta un menú sencillo en consola con 4 opciones: cifrar un texto, descifrar un código, ver las matrices K y K⁻¹ o comparar el resultado obtenido frente a uno esperado.',
+      'Ofrece un menú de consola con 4 opciones para operar con frases o códigos, inspeccionar K y K⁻¹ y contrastar resultados frente a un texto esperado.',
+    inputLabel: 'Opción (1–4) + palabra/frase del usuario',
+    processLabel: 'Bucle interactivo usando funciones de Hill.py',
+    outputLabel: 'Cifrado, descifrado o auditoría de K / K⁻¹',
     keyFunctions: [
-      '1) Cifrar cualquier texto',
+      '1) Cifrar cualquier frase',
       '2) Descifrar con K⁻¹',
-      '3) Ver K, K⁻¹ y validar',
+      '3) Mostrar K, K⁻¹ y validar',
     ],
     code: `def menu():
+    # Menú principal con las 4 opciones
     print("  1) Cifrar un texto")
     print("  2) Descifrar un texto")
     print("  3) Mostrar matriz K y su inversa K⁻¹")
     print("  4) Salir")
 
 def opcion_cifrar():
+    # Opción 1: cifrar texto y comparar con el esperado
     vector = rellenar_bloque(texto_a_vector(texto))
     K_inv, det, inv_det = inversa_modular(K)
     C = cifrar(K, vector, verbose=True)
